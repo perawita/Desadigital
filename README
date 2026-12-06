@@ -1,0 +1,32 @@
+# Desa Digital
+
+Platform Sistem Informasi Desa berbasis multi-tenant yang terdiri dari tiga modul utama: manajemen pusat (`admin_controllers`), portal publik (`portal_public`), dan aplikasi portal desa (`desa_terpadu`).
+
+## Struktur Proyek
+
+```text
+Desadigital/
+├── admin_controllers/   # Backend pusat & panel admin (Laravel)
+├── portal_public/       # Landing page, pembelian & portal login (React + Vite)
+└── desa_terpadu/        # Aplikasi portal desa multi-tenant (Laravel)
+```
+
+---
+
+## Modul Utama
+
+### 1. `admin_controllers`
+- **Teknologi:** Laravel 12 (PHP ^8.2), Laravel Sanctum
+- **Deskripsi:** Backend API dan panel admin pusat yang digunakan untuk mengelola sistem serta mengatur informasi yang ditampilkan pada `portal_public`.
+
+### 2. `portal_public`
+- **Teknologi:** React 18, TypeScript, Vite 6, Tailwind CSS
+- **Deskripsi:** Halaman utama (landing page) untuk menampilkan informasi platform, alur pembelian/layanan, serta halaman login bagi admin dan tenant menuju website masing-masing.
+
+### 3. `desa_terpadu`
+- **Teknologi:** Laravel 13 (PHP ^8.3)
+- **Deskripsi:** Aplikasi portal informasi dan layanan desa untuk masing-masing tenant dengan pembagian hak akses (*permission*) yang dikonfigurasi oleh tenant:
+  - **Admin:** Mengelola informasi dan data desa.
+  - **Kepala Desa (Kades):** Memberikan persetujuan atas permintaan dan pengajuan desa.
+  - **Staf:** Mengakses dan menggunakan fitur sesuai *permission* yang diberikan oleh tenant.
+  - **Warga:** Mengajukan permohonan pembuatan surat.

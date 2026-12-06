@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F0F8F5;
+    color: #183D35;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+}
+
+/* Custom Scrollbar bernuansa Forest/Lime */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F0F8F5;
+}
+::-webkit-scrollbar-thumb {
+  background: #A5CE58;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #93B94C;
+}
