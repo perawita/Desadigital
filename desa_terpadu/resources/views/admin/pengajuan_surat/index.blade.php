@@ -1,3 +1,8 @@
+@php
+    $prefix = $routePrefix ?? 'admin';
+    $canCreate = $canCreate ?? ($prefix === 'admin');
+@endphp
+
 <x-app-layout>
     <x-slot name="header">Daftar Pengajuan Surat</x-slot>
 
@@ -22,7 +27,7 @@
                 <span style="font-weight:700">Perhatian!</span>
                 Terdapat <strong style="color:#b45309">{{ $jumlahMenunggu }} pengajuan surat</strong> yang menunggu verifikasi Anda.
             </div>
-            <a href="{{ route('admin.pengajuan_surat.index', ['status' => 'Menunggu']) }}"
+            <a href="{{ route($prefix . '.pengajuan_surat.index', ['status' => 'Menunggu']) }}"
                style="flex-shrink:0;padding:6px 14px;background:#d97706;color:#fff;border-radius:7px;font-size:.78rem;font-weight:700;text-decoration:none;white-space:nowrap">
                 Lihat Sekarang →
             </a>
@@ -33,16 +38,18 @@
         <div class="g-card-header">
             <div>
                 <h3>Daftar Pengajuan Masuk</h3>
-                <p>Verifikasi, kelola, dan terbitkan surat resmi PDF dari permohonan atau input langsung admin</p>
+                <p>Verifikasi, kelola, dan proses pengajuan surat warga</p>
             </div>
-            <a href="{{ route('admin.pengajuan_surat.create') }}" class="btn btn-yellow">
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Buat / Terbitkan Surat
-            </a>
+            @if($canCreate)
+                <a href="{{ route($prefix . '.pengajuan_surat.create') }}" class="btn btn-yellow">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Buat / Terbitkan Surat
+                </a>
+            @endif
         </div>
 
         <div style="padding:14px 18px;border-bottom:1px solid #f3f4f6">
-            <form method="GET" action="{{ route('admin.pengajuan_surat.index') }}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <form method="GET" action="{{ route($prefix . '.pengajuan_surat.index') }}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                 <div style="position:relative;flex:1;min-width:200px">
                     <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af">
                         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,7 +71,7 @@
 
                 <button type="submit" class="btn btn-primary">Cari</button>
                 @if($search || $status)
-                    <a href="{{ route('admin.pengajuan_surat.index') }}" class="btn btn-outline">Reset</a>
+                    <a href="{{ route($prefix . '.pengajuan_surat.index') }}" class="btn btn-outline">Reset</a>
                 @endif
             </form>
         </div>
@@ -119,7 +126,7 @@
                             </td>
                             <td style="text-align:center">
                                 <div style="display:flex;align-items:center;justify-content:center;gap:6px">
-                                    <a href="{{ route('admin.pengajuan_surat.show', $p->id_pengajuan_surat) }}" class="btn btn-sm btn-primary">Detail</a>
+                                    <a href="{{ route($prefix . '.pengajuan_surat.show', $p->id_pengajuan_surat) }}" class="btn btn-sm btn-primary">Detail</a>
                                     @if($p->status === 'Disetujui' && $p->surat)
                                         <a href="{{ asset('storage/' . $p->surat->file_pdf) }}" target="_blank" class="btn btn-sm btn-yellow">PDF</a>
                                     @endif
@@ -130,7 +137,9 @@
                         <tr>
                             <td colspan="6" style="text-align:center;padding:60px 0;color:#9ca3af">
                                 <p style="font-weight:600;color:#6b7280">Belum ada pengajuan surat</p>
-                                <a href="{{ route('admin.pengajuan_surat.create') }}" style="font-size:.82rem;color:#15803d;font-weight:600;margin-top:6px;display:inline-block">+ Buat Surat Baru</a>
+                                @if($canCreate)
+                                    <a href="{{ route($prefix . '.pengajuan_surat.create') }}" style="font-size:.82rem;color:#15803d;font-weight:600;margin-top:6px;display:inline-block">+ Buat Surat Baru</a>
+                                @endif
                             </td>
                         </tr>
                     @endforelse

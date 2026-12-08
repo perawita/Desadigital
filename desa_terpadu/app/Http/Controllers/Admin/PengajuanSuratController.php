@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Auth;
 
 class PengajuanSuratController extends Controller
 {
+    private function routePrefix(): string
+    {
+        return request()->routeIs('sekdes.*') ? 'sekdes' : 'admin';
+    }
+
     public function index(Request $request)
     {
         $search = $request->input('search');
@@ -40,15 +45,20 @@ class PengajuanSuratController extends Controller
             ->paginate(10)
             ->appends($request->query());
 
-        return view('admin.pengajuan_surat.index', compact('pengajuans', 'search', 'status'));
+        $routePrefix = $this->routePrefix();
+        $canCreate = $routePrefix === 'admin';
+
+        return view('admin.pengajuan_surat.index', compact('pengajuans', 'search', 'status', 'routePrefix', 'canCreate'));
     }
 
     public function create()
     {
         $penduduks = Penduduk::orderBy('nama')->get();
         $jenisSurats = JenisSurat::orderBy('id_jenis_surat')->get();
+        $routePrefix = $this->routePrefix();
+        $canDirectApprove = $routePrefix === 'admin';
 
-        return view('admin.pengajuan_surat.create', compact('penduduks', 'jenisSurats'));
+        return view('admin.pengajuan_surat.create', compact('penduduks', 'jenisSurats', 'routePrefix', 'canDirectApprove'));
     }
 
     public function store(Request $request, SuratGeneratorService $generator)
@@ -110,6 +120,8 @@ class PengajuanSuratController extends Controller
             }
         }
 
+        $prefix = $this->routePrefix();
+
         $pengajuan = PengajuanSurat::create([
             'id_user'           => $penduduk->user?->id_user ?? (Auth::guard('web')->check() ? Auth::guard('web')->id() : null),
             'id_penduduk'       => $penduduk->id_penduduk,
@@ -117,24 +129,35 @@ class PengajuanSuratController extends Controller
             'keperluan'         => $request->keperluan,
             'data_pemohon'      => $dataPemohon,
             'file_persyaratan'  => $filePath,
-            'status'            => 'Menunggu',
+            'status'            => $request->boolean('teruskan_kades') ? 'Menunggu Kades' : 'Menunggu',
             'tanggal_pengajuan' => now(),
         ]);
 
-        if ($request->boolean('terbitkan_langsung')) {
+        if ($prefix === 'admin' && $request->boolean('terbitkan_langsung')) {
             $surat = $generator->generateAndApprove($pengajuan);
 
             return redirect()->route('admin.pengajuan_surat.show', $pengajuan->id_pengajuan_surat)
                 ->with('success', "Surat berhasil dibuat & diterbitkan (Nomor: {$surat->nomor_surat}).");
         }
 
-        return redirect()->route('admin.pengajuan_surat.show', $pengajuan->id_pengajuan_surat)
+        if ($request->boolean('teruskan_kades')) {
+            return redirect()->route("{$prefix}.pengajuan_surat.show", $pengajuan->id_pengajuan_surat)
+                ->with('success', 'Pengajuan surat berhasil dibuat dan diteruskan ke Kepala Desa.');
+        }
+
+        return redirect()->route("{$prefix}.pengajuan_surat.show", $pengajuan->id_pengajuan_surat)
             ->with('success', 'Pengajuan surat berhasil ditambahkan.');
     }
 
     public function show(string $id)
     {
-        $pengajuan = PengajuanSurat::with(['user', 'user.penduduk', 'penduduk', 'jenisSurat', 'surat'])->findOrFail($id);
+        $pengajuan = PengajuanSurat::with([
+            'user',
+            'user.penduduk',
+            'penduduk',
+            'jenisSurat',
+            'surat',
+        ])->findOrFail($id);
 
         $zipEntries = [];
         $filePath = $pengajuan->file_persyaratan;
@@ -156,7 +179,22 @@ class PengajuanSuratController extends Controller
             }
         }
 
-        return view('admin.pengajuan_surat.show', compact('pengajuan', 'zipEntries'));
+        $routePrefix = $this->routePrefix();
+        $canDirectApprove = $routePrefix === 'admin';
+        $user = Auth::guard('web')->user();
+        $canForwardKades = $routePrefix === 'admin' || ($user?->hasStaffPermission('verifikasi_surat.forward_kades') ?? false);
+        $canReturnFix = $routePrefix === 'admin' || ($user?->hasStaffPermission('verifikasi_surat.return_fix') ?? false);
+        $canReject = $routePrefix === 'admin' || ($user?->hasStaffPermission('verifikasi_surat.reject') ?? false);
+
+        return view('admin.pengajuan_surat.show', compact(
+            'pengajuan',
+            'zipEntries',
+            'routePrefix',
+            'canDirectApprove',
+            'canForwardKades',
+            'canReturnFix',
+            'canReject'
+        ));
     }
 
     public function downloadSyarat(string $id, int $index)
@@ -194,14 +232,32 @@ class PengajuanSuratController extends Controller
 
     public function verify(Request $request, string $id, SuratGeneratorService $generator)
     {
+        $prefix = $this->routePrefix();
+        $allowedStatuses = $prefix === 'sekdes'
+            ? 'Menunggu Kades,Ditolak,Perbaikan'
+            : 'Disetujui,Menunggu Kades,Ditolak,Perbaikan';
+
         $request->validate([
-            'status'     => 'required|in:Disetujui,Menunggu Kades,Ditolak,Perbaikan',
+            'status'     => "required|in:{$allowedStatuses}",
             'keterangan' => 'nullable|string',
         ]);
 
+        if ($prefix === 'sekdes') {
+            $user = Auth::guard('web')->user();
+            $requiredAction = match ($request->status) {
+                'Menunggu Kades' => 'verifikasi_surat.forward_kades',
+                'Perbaikan'      => 'verifikasi_surat.return_fix',
+                'Ditolak'        => 'verifikasi_surat.reject',
+                default          => 'verifikasi_surat.view',
+            };
+            if (!$user || !$user->hasStaffPermission($requiredAction)) {
+                abort(403, 'Anda tidak memiliki hak akses untuk aksi verifikasi surat ini.');
+            }
+        }
+
         $pengajuan = PengajuanSurat::with(['user', 'user.penduduk', 'penduduk', 'jenisSurat'])->findOrFail($id);
 
-        if ($request->status === 'Disetujui') {
+        if ($prefix === 'admin' && $request->status === 'Disetujui') {
             $pengajuan->keterangan = $request->keterangan;
             $surat = $generator->generateAndApprove($pengajuan);
 
@@ -214,13 +270,13 @@ class PengajuanSuratController extends Controller
         $pengajuan->save();
 
         if ($request->status === 'Menunggu Kades') {
-            return redirect()->route('admin.pengajuan_surat.index')->with('success', 'Pengajuan diteruskan ke Kepala Desa untuk ditandatangani.');
+            return redirect()->route("{$prefix}.pengajuan_surat.index")->with('success', 'Pengajuan diteruskan ke Kepala Desa untuk ditandatangani.');
         }
 
         if ($request->status === 'Perbaikan') {
-            return redirect()->route('admin.pengajuan_surat.index')->with('success', 'Status pengajuan dikembalikan ke warga untuk perbaikan.');
+            return redirect()->route("{$prefix}.pengajuan_surat.index")->with('success', 'Status pengajuan dikembalikan ke warga untuk perbaikan.');
         }
 
-        return redirect()->route('admin.pengajuan_surat.index')->with('success', 'Status pengajuan surat berhasil ditolak.');
+        return redirect()->route("{$prefix}.pengajuan_surat.index")->with('success', 'Status pengajuan surat berhasil ditolak.');
     }
 }

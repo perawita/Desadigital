@@ -1,6 +1,10 @@
 @php
     $routePrefix = $routePrefix ?? 'staf.jenis_surat';
     $isReadOnly = $isReadOnly ?? false;
+    $canCreate = $canCreate ?? !$isReadOnly;
+    $canEdit = $canEdit ?? !$isReadOnly;
+    $canDelete = $canDelete ?? !$isReadOnly;
+    $hasRowAction = $canEdit || $canDelete;
 @endphp
 
 <x-app-layout>
@@ -19,12 +23,12 @@
                 <h3>Daftar Jenis Surat</h3>
                 <p>{{ $isReadOnly ? 'Lihat daftar jenis surat yang dapat diterbitkan desa (dikelola Staf Desa)' : 'Kelola jenis-jenis surat yang dapat diterbitkan desa' }}</p>
             </div>
-            @unless($isReadOnly)
+            @if($canCreate)
                 <a href="{{ route($routePrefix . '.create') }}" class="btn btn-yellow">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     Tambah Jenis Surat
                 </a>
-            @endunless
+            @endif
         </div>
 
         <div style="padding:14px 18px;border-bottom:1px solid #f3f4f6">
@@ -58,9 +62,9 @@
                         <th style="width:40px">No</th>
                         <th style="width:140px">Kode Surat</th>
                         <th>Nama Surat</th>
-                        @unless($isReadOnly)
+                        @if($hasRowAction)
                             <th style="text-align:center;width:160px">Aksi</th>
-                        @endunless
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -69,21 +73,25 @@
                             <td style="color:#9ca3af;font-weight:600">{{ $jenisSurats->firstItem() + $i }}</td>
                             <td><span class="badge-green">{{ $j->kode_surat }}</span></td>
                             <td style="font-weight:500;color:#111827">{{ $j->nama_surat }}</td>
-                            @unless($isReadOnly)
+                            @if($hasRowAction)
                                 <td style="text-align:center">
                                     <div style="display:flex;align-items:center;justify-content:center;gap:8px">
-                                        <a href="{{ route($routePrefix . '.edit', $j->id_jenis_surat) }}" class="btn btn-sm btn-primary">Edit</a>
-                                        <form action="{{ route($routePrefix . '.destroy', $j->id_jenis_surat) }}" method="POST" onsubmit="return confirm('Hapus jenis surat ini?')">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                        </form>
+                                        @if($canEdit)
+                                            <a href="{{ route($routePrefix . '.edit', $j->id_jenis_surat) }}" class="btn btn-sm btn-primary">Edit</a>
+                                        @endif
+                                        @if($canDelete)
+                                            <form action="{{ route($routePrefix . '.destroy', $j->id_jenis_surat) }}" method="POST" onsubmit="return confirm('Hapus jenis surat ini?')">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
-                            @endunless
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $isReadOnly ? 3 : 4 }}" style="text-align:center;padding:60px 0;color:#9ca3af">
+                            <td colspan="{{ $hasRowAction ? 4 : 3 }}" style="text-align:center;padding:60px 0;color:#9ca3af">
                                 <p style="font-weight:600;color:#6b7280">Belum ada jenis surat</p>
                             </td>
                         </tr>

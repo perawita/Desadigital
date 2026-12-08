@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             KepalaDesaSeeder::class,
             StafDesaSeeder::class,
             JenisSuratSeeder::class,
+            PerangkatDesaSeeder::class,
         ]);
 
         KopSurat::getSettings();

@@ -1,3 +1,8 @@
+@php
+    $prefix = $routePrefix ?? 'admin';
+    $canDirectApprove = $canDirectApprove ?? ($prefix === 'admin');
+@endphp
+
 <x-app-layout>
     <x-slot name="header">Buat / Terbitkan Surat</x-slot>
 
@@ -7,10 +12,10 @@
                 <h3>Buat Pengajuan / Terbitkan Surat Resmi</h3>
                 <p>Pilih warga dari database penduduk terpadu dan jenis surat yang akan dibuat</p>
             </div>
-            <a href="{{ route('admin.pengajuan_surat.index') }}" class="btn btn-outline btn-sm">← Kembali</a>
+            <a href="{{ route($prefix . '.pengajuan_surat.index') }}" class="btn btn-outline btn-sm">← Kembali</a>
         </div>
 
-        <form action="{{ route('admin.pengajuan_surat.store') }}" method="POST" enctype="multipart/form-data" style="padding:24px;display:flex;flex-direction:column;gap:18px">
+        <form action="{{ route($prefix . '.pengajuan_surat.store') }}" method="POST" enctype="multipart/form-data" style="padding:24px;display:flex;flex-direction:column;gap:18px">
             @csrf
             @if($errors->any())
                 <div class="alert-error">
@@ -136,8 +141,13 @@
             </div>
 
             <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:10px;border-top:1px solid #f3f4f6">
-                <button type="submit" name="terbitkan_langsung" value="0" class="btn btn-outline">Simpan (Status Menunggu)</button>
-                <button type="submit" name="terbitkan_langsung" value="1" class="btn btn-primary">Buat &amp; Terbitkan PDF Resmi Sekarang</button>
+                @if($canDirectApprove)
+                    <button type="submit" name="terbitkan_langsung" value="0" class="btn btn-outline">Simpan (Status Menunggu)</button>
+                    <button type="submit" name="terbitkan_langsung" value="1" class="btn btn-primary">Buat &amp; Terbitkan PDF Resmi Sekarang</button>
+                @else
+                    <button type="submit" name="teruskan_kades" value="0" class="btn btn-outline">Simpan (Status Menunggu)</button>
+                    <button type="submit" name="teruskan_kades" value="1" class="btn btn-primary">Simpan &amp; Teruskan ke Kepala Desa</button>
+                @endif
             </div>
         </form>
     </div>

@@ -41,6 +41,11 @@ class LaporanController extends Controller
             array_unshift($tahunList, (int) now()->year);
         }
 
+        $routePrefix = request()->routeIs('sekdes.*') ? 'sekdes' : 'admin';
+        $webUser = auth('web')->user();
+        $canCetak = $routePrefix === 'admin' || ($webUser?->hasStaffPermission('laporan_surat.cetak') ?? false);
+        $canExport = $routePrefix === 'admin' || ($webUser?->hasStaffPermission('laporan_surat.export') ?? false);
+
         return view('admin.laporan.index', compact(
             'laporanPerJenis',
             'summary',
@@ -51,7 +56,10 @@ class LaporanController extends Controller
             'nama',
             'status',
             'jenisSurats',
-            'jenisSuratId'
+            'jenisSuratId',
+            'routePrefix',
+            'canCetak',
+            'canExport'
         ));
     }
 

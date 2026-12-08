@@ -1,11 +1,13 @@
 <x-app-layout>
     @php
         $wargaRoutePrefix = $wargaRoutePrefix ?? 'staf.warga';
+        $canWargaUpload = $canWargaUpload ?? true;
     @endphp
     <x-slot name="header">Upload Dataset Excel</x-slot>
     @include('data-warga.partials.assets')
 
     <div class="max-w-4xl mx-auto space-y-6">
+        @if($canWargaUpload)
         <div class="g-card">
             <div class="g-card-header">
                 <div>
@@ -47,6 +49,7 @@
                 </div>
             </form>
         </div>
+        @endif
 
         @if (session()->has('dw_upload_status'))
             @php
@@ -103,12 +106,14 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                     Detail &amp; Sync
                                 </a>
-                                <form action="{{ route($wargaRoutePrefix . '.upload.store') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus dataset {{ $item['filename'] }} dari server?');">
-                                    @csrf
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="filename" value="{{ $item['filename'] }}">
-                                    <button type="submit" class="btn btn-danger text-xs py-1 px-2.5">Hapus</button>
-                                </form>
+                                @if($canWargaUpload)
+                                    <form action="{{ route($wargaRoutePrefix . '.upload.store') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus dataset {{ $item['filename'] }} dari server?');">
+                                        @csrf
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="filename" value="{{ $item['filename'] }}">
+                                        <button type="submit" class="btn btn-danger text-xs py-1 px-2.5">Hapus</button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
                     @endforeach

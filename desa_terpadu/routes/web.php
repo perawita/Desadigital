@@ -23,10 +23,13 @@ use App\Http\Controllers\KepalaDesa\LaporanController as KadesLaporanController;
 use App\Http\Controllers\KepalaDesa\PendudukController as KadesPendudukController;
 use App\Http\Controllers\KepalaDesa\PersetujuanController as KadesPersetujuanController;
 use App\Http\Controllers\KepalaDesa\TemplateSuratController as KadesTemplateSuratController;
+use App\Http\Controllers\Masyarakat\InfoDesaController;
 use App\Http\Controllers\Masyarakat\PengajuanController;
+use App\Http\Controllers\Sekdes\DashboardController as SekdesDashboardController;
 use App\Http\Controllers\StorageFileController;
 use App\Http\Controllers\VerifikasiSuratController;
 use App\Models\PengajuanSurat;
+use App\Models\PerangkatDesa;
 use App\Models\PortalSetting;
 use App\Models\TemplateSurat;
 use Illuminate\Support\Facades\Auth;
@@ -45,8 +48,9 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
             ->orderBy('id_template_surat')
             ->get()
         : collect();
+    $strukturOrganisasi = PerangkatDesa::getStrukturOrganisasi();
 
-    return view('welcome', compact('portal', 'layananTemplates'));
+    return view('welcome', compact('portal', 'layananTemplates', 'strukturOrganisasi'));
 })->name('portal');
 
 Route::get('/verifikasi/{kode}', [VerifikasiSuratController::class, 'show'])->name('verifikasi.surat');
@@ -96,7 +100,7 @@ Route::get('/dashboard', function () {
     }
 
     if (Auth::guard('web')->user()->role === 'staf_desa') {
-        return redirect()->route('staf.dashboard');
+        return redirect()->route(Auth::guard('web')->user()->homeRouteName());
     }
 
     Auth::shouldUse('web');
@@ -121,6 +125,10 @@ Route::middleware(['auth:web,admin', 'role:masyarakat'])->prefix('pengajuan')->n
     Route::put('/{id}', [PengajuanController::class, 'update'])->name('update');
 });
 
+Route::middleware(['auth:web,admin', 'role:masyarakat'])->prefix('warga')->name('warga.')->group(function () {
+    Route::get('/info-desa', [InfoDesaController::class, 'index'])->name('info-desa');
+});
+
 // ── Panel Kepala Desa ──
 Route::middleware(['auth:web,admin', 'role:kepala_desa'])->prefix('kepala-desa')->name('kades.')->group(function () {
     Route::get('/dashboard', [KadesDashboardController::class, 'index'])->name('dashboard');
@@ -143,37 +151,136 @@ Route::middleware(['auth:web,admin', 'role:kepala_desa'])->prefix('kepala-desa')
     Route::get('/template-surat/{id}', [KadesTemplateSuratController::class, 'show'])->name('template_surat.show');
 });
 
-// ── Panel Staf Desa (Pengelola Eksklusif Manajemen Data Warga) ──
+// ── Panel Verifikasi & Laporan Surat (Sekdes / Staf Berizin) ──
+Route::middleware(['auth:web,admin', 'role:staf_desa'])->prefix('sekdes')->name('sekdes.')->group(function () {
+    Route::get('/dashboard', [SekdesDashboardController::class, 'index'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('dashboard');
+
+    Route::get('/pengajuan-surat', [PengajuanSuratController::class, 'index'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('pengajuan_surat.index');
+    Route::get('/pengajuan-surat/{id}', [PengajuanSuratController::class, 'show'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('pengajuan_surat.show');
+    Route::put('/pengajuan-surat/{id}/verify', [PengajuanSuratController::class, 'verify'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('pengajuan_surat.verify');
+    Route::get('/pengajuan-surat/{id}/syarat/{index}', [PengajuanSuratController::class, 'downloadSyarat'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('pengajuan_surat.syarat.download');
+
+    Route::get('/laporan', [AdminLaporanController::class, 'index'])
+        ->middleware('perm:laporan_surat.view')
+        ->name('laporan.index');
+    Route::get('/laporan/cetak', [AdminLaporanController::class, 'cetak'])
+        ->middleware('perm:laporan_surat.cetak')
+        ->name('laporan.cetak');
+    Route::get('/laporan/excel', [AdminLaporanController::class, 'eksporExcel'])
+        ->middleware('perm:laporan_surat.export')
+        ->name('laporan.excel');
+
+    Route::get('/data-penduduk', [KadesPendudukController::class, 'index'])
+        ->middleware('perm:warga_data.view')
+        ->name('warga.list');
+    Route::get('/data-penduduk/export', [KadesPendudukController::class, 'export'])
+        ->middleware('perm:warga_data.export')
+        ->name('warga.export');
+
+    Route::get('/template-surat', [KadesTemplateSuratController::class, 'index'])
+        ->middleware('perm:template_surat.view')
+        ->name('template_surat.index');
+    Route::get('/template-surat/{id}', [KadesTemplateSuratController::class, 'show'])
+        ->middleware('perm:template_surat.view')
+        ->name('template_surat.show');
+});
+
+// ── Panel Staf Desa (Hak Akses Halaman & Aksi Diatur oleh Admin) ──
 Route::middleware(['auth:web,admin', 'role:staf_desa'])->prefix('staf-desa')->name('staf.')->group(function () {
-    Route::get('/dashboard', [WargaDashboardController::class, 'index'])->name('dashboard');
+    Route::view('/akses-terbatas', 'staf.no-access')->name('no-access');
+
+    Route::get('/dashboard', [WargaDashboardController::class, 'index'])
+        ->middleware('perm:dashboard_staf.view')
+        ->name('dashboard');
 
     Route::prefix('warga')->name('warga.')->group(function () {
-        Route::get('/', [WargaDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/', [WargaDashboardController::class, 'index'])
+            ->middleware('perm:dashboard_staf.view')
+            ->name('dashboard');
         Route::post('/', [WargaDashboardController::class, 'action'])->name('dashboard.action');
 
-        Route::get('/data', [WargaResidentController::class, 'index'])->name('list');
+        Route::get('/data', [WargaResidentController::class, 'index'])
+            ->middleware('perm:warga_data.view')
+            ->name('list');
         Route::post('/data', [WargaResidentController::class, 'action'])->name('list.action');
-        Route::post('/data/{id}/pindah', [WargaResidentController::class, 'tandaiPindah'])->name('pindah');
-        Route::patch('/data/{id}/batalkan-pindah', [WargaResidentController::class, 'batalkanPindah'])->name('batalkan-pindah');
+        Route::post('/data/{id}/pindah', [WargaResidentController::class, 'tandaiPindah'])
+            ->middleware('perm:warga_data.pindah')
+            ->name('pindah');
+        Route::patch('/data/{id}/batalkan-pindah', [WargaResidentController::class, 'batalkanPindah'])
+            ->middleware('perm:warga_data.pindah')
+            ->name('batalkan-pindah');
 
-        Route::get('/upload', [WargaUploadController::class, 'index'])->name('upload');
-        Route::post('/upload', [WargaUploadController::class, 'store'])->name('upload.store');
+        Route::get('/upload', [WargaUploadController::class, 'index'])
+            ->middleware('perm:warga_upload.view')
+            ->name('upload');
+        Route::post('/upload', [WargaUploadController::class, 'store'])
+            ->middleware('perm:warga_upload.upload')
+            ->name('upload.store');
 
-        Route::get('/dataset', [WargaDatasetController::class, 'show'])->name('dataset');
+        Route::get('/dataset', [WargaDatasetController::class, 'show'])
+            ->middleware('perm:warga_upload.view')
+            ->name('dataset');
         Route::post('/dataset', [WargaDatasetController::class, 'action'])->name('dataset.action');
 
-        Route::get('/export', [WargaExportController::class, 'export'])->name('export');
+        Route::get('/export', [WargaExportController::class, 'export'])
+            ->middleware('perm:warga_data.export')
+            ->name('export');
     });
 
-    // ── Master Surat (Pengelolaan Penuh oleh Staf Desa) ──
-    Route::resource('jenis_surat', JenisSuratController::class)->except(['show']);
+    // ── Master Surat ──
+    Route::get('/jenis_surat', [JenisSuratController::class, 'index'])
+        ->middleware('perm:jenis_surat.view')
+        ->name('jenis_surat.index');
+    Route::get('/jenis_surat/create', [JenisSuratController::class, 'create'])
+        ->middleware('perm:jenis_surat.create')
+        ->name('jenis_surat.create');
+    Route::post('/jenis_surat', [JenisSuratController::class, 'store'])
+        ->middleware('perm:jenis_surat.create')
+        ->name('jenis_surat.store');
+    Route::get('/jenis_surat/{jenis_surat}/edit', [JenisSuratController::class, 'edit'])
+        ->middleware('perm:jenis_surat.edit')
+        ->name('jenis_surat.edit');
+    Route::put('/jenis_surat/{jenis_surat}', [JenisSuratController::class, 'update'])
+        ->middleware('perm:jenis_surat.edit')
+        ->name('jenis_surat.update');
+    Route::patch('/jenis_surat/{jenis_surat}', [JenisSuratController::class, 'update'])
+        ->middleware('perm:jenis_surat.edit');
+    Route::delete('/jenis_surat/{jenis_surat}', [JenisSuratController::class, 'destroy'])
+        ->middleware('perm:jenis_surat.delete')
+        ->name('jenis_surat.destroy');
 
-    Route::get('/template_surat', [TemplateSuratController::class, 'index'])->name('template_surat.index');
-    Route::get('/template_surat/create', [TemplateSuratController::class, 'create'])->name('template_surat.create');
-    Route::post('/template_surat', [TemplateSuratController::class, 'store'])->name('template_surat.store');
-    Route::get('/template_surat/{id}/edit', [TemplateSuratController::class, 'edit'])->name('template_surat.edit');
-    Route::patch('/template_surat/{id}', [TemplateSuratController::class, 'update'])->name('template_surat.update');
-    Route::delete('/template_surat/{id}', [TemplateSuratController::class, 'destroy'])->name('template_surat.destroy');
+    Route::get('/template_surat', [TemplateSuratController::class, 'index'])
+        ->middleware('perm:template_surat.view')
+        ->name('template_surat.index');
+    Route::get('/template_surat/create', [TemplateSuratController::class, 'create'])
+        ->middleware('perm:template_surat.create')
+        ->name('template_surat.create');
+    Route::post('/template_surat', [TemplateSuratController::class, 'store'])
+        ->middleware('perm:template_surat.create')
+        ->name('template_surat.store');
+    Route::get('/template_surat/{id}', [TemplateSuratController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('perm:template_surat.view')
+        ->name('template_surat.show');
+    Route::get('/template_surat/{id}/edit', [TemplateSuratController::class, 'edit'])
+        ->middleware('perm:template_surat.edit')
+        ->name('template_surat.edit');
+    Route::patch('/template_surat/{id}', [TemplateSuratController::class, 'update'])
+        ->middleware('perm:template_surat.edit')
+        ->name('template_surat.update');
+    Route::delete('/template_surat/{id}', [TemplateSuratController::class, 'destroy'])
+        ->middleware('perm:template_surat.delete')
+        ->name('template_surat.destroy');
 });
 
 // ── Panel Admin (Autentikasi dari Database Admin Terpisah) ──
@@ -199,6 +306,9 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
 
     Route::get('/portal_setting', [PortalSettingController::class, 'edit'])->name('portal_setting.edit');
     Route::patch('/portal_setting', [PortalSettingController::class, 'update'])->name('portal_setting.update');
+    Route::post('/portal_setting/perangkat', [PortalSettingController::class, 'storePerangkat'])->name('portal_setting.perangkat.store');
+    Route::patch('/portal_setting/perangkat/{id}', [PortalSettingController::class, 'updatePerangkat'])->name('portal_setting.perangkat.update');
+    Route::delete('/portal_setting/perangkat/{id}', [PortalSettingController::class, 'destroyPerangkat'])->name('portal_setting.perangkat.destroy');
 
     Route::get('/template_surat', [TemplateSuratController::class, 'index'])->name('template_surat.index');
     Route::get('/template_surat/{id}', [TemplateSuratController::class, 'show'])->name('template_surat.show');
@@ -213,6 +323,8 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
 
     // ── Kelola Pengguna (Karombo) ──
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users/staf', [UserController::class, 'storeStaf'])->name('users.staf.store');
+    Route::patch('/users/staf/{id}', [UserController::class, 'updateStaf'])->name('users.staf.update');
     Route::patch('/users/{id}/link', [UserController::class, 'linkPenduduk'])->name('users.link');
     Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
 

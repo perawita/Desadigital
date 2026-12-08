@@ -43,7 +43,13 @@ class PersetujuanController extends Controller
 
     public function show($id)
     {
-        $pengajuan = PengajuanSurat::with(['user', 'user.penduduk', 'penduduk', 'jenisSurat', 'surat'])
+        $pengajuan = PengajuanSurat::with([
+            'user',
+            'user.penduduk',
+            'penduduk',
+            'jenisSurat',
+            'surat',
+        ])
             ->whereIn('status', ['Menunggu Kades', 'Disetujui', 'Ditolak'])
             ->findOrFail($id);
 

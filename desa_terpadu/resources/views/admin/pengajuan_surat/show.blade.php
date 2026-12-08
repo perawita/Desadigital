@@ -1,3 +1,12 @@
+@php
+    $prefix = $routePrefix ?? 'admin';
+    $canDirectApprove = $canDirectApprove ?? ($prefix === 'admin');
+    $canForwardKades = $canForwardKades ?? true;
+    $canReturnFix = $canReturnFix ?? true;
+    $canReject = $canReject ?? true;
+    $hasAnyVerifyAction = $canDirectApprove || $canForwardKades || $canReturnFix || $canReject;
+@endphp
+
 <x-app-layout>
     <x-slot name="header">Detail Pengajuan Surat</x-slot>
 
@@ -12,7 +21,7 @@
                     <h3>Data Pengajuan / Pemohon</h3>
                     <p>Informasi lengkap pemohon dan jenis surat</p>
                 </div>
-                <a href="{{ route('admin.pengajuan_surat.index') }}" class="btn btn-outline btn-sm">← Kembali ke Daftar</a>
+                <a href="{{ route($prefix . '.pengajuan_surat.index') }}" class="btn btn-outline btn-sm">← Kembali ke Daftar</a>
             </div>
             <div class="p-6 text-gray-900">
                 @php
@@ -110,7 +119,7 @@
                                             @foreach($zipEntries as $entry)
                                                 <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #d1fae5;border-radius:8px;padding:10px 14px">
                                                     <span style="font-size:.82rem;font-weight:600;color:#111827">Berkas {{ $loop->iteration }}: {{ $entry['name'] }}</span>
-                                                    <a href="{{ route('admin.pengajuan_surat.syarat.download', [$pengajuan->id_pengajuan_surat, $entry['index']]) }}" target="_blank" class="btn btn-sm btn-primary">Buka</a>
+                                                    <a href="{{ route($prefix . '.pengajuan_surat.syarat.download', [$pengajuan->id_pengajuan_surat, $entry['index']]) }}" target="_blank" class="btn btn-sm btn-primary">Buka</a>
                                                 </div>
                                             @endforeach
                                         </div>
@@ -147,20 +156,28 @@
                     </div>
                 </div>
 
-                @if(in_array($pengajuan->status, ['Menunggu', 'Menunggu Kades']))
-                    <form action="{{ route('admin.pengajuan_surat.verify', $pengajuan->id_pengajuan_surat) }}" method="POST" class="mt-4 border-t pt-4">
+                @if($hasAnyVerifyAction && ($pengajuan->status === 'Menunggu' || ($canDirectApprove && $pengajuan->status === 'Menunggu Kades')))
+                    <form action="{{ route($prefix . '.pengajuan_surat.verify', $pengajuan->id_pengajuan_surat) }}" method="POST" class="mt-4 border-t pt-4">
                         @csrf
                         @method('PUT')
-                        <h4 class="font-medium text-md mb-4 text-gray-800">Verifikasi &amp; Penerbitan Surat</h4>
+                        <h4 class="font-medium text-md mb-4 text-gray-800">Verifikasi &amp; {{ $canDirectApprove ? 'Penerbitan' : 'Penerusan' }} Surat</h4>
 
                         <div class="mb-4">
                             <x-input-label for="status" value="Aksi Verifikasi" />
                             <select id="status" name="status" class="f-input mt-1" required onchange="toggleKeterangan()">
                                 <option value="">-- Pilih Aksi --</option>
-                                <option value="Disetujui">Setujui &amp; Terbitkan Surat PDF Resmi (QR Code)</option>
-                                <option value="Menunggu Kades">Data Benar, Teruskan ke Kepala Desa</option>
-                                <option value="Perbaikan">Data Tidak Lengkap, Kembalikan untuk Diperbaiki</option>
-                                <option value="Ditolak">Tolak Pengajuan (Fatal)</option>
+                                @if($canDirectApprove)
+                                    <option value="Disetujui">Setujui &amp; Terbitkan Surat PDF Resmi (QR Code)</option>
+                                @endif
+                                @if($canForwardKades)
+                                    <option value="Menunggu Kades">Data Benar, Teruskan ke Kepala Desa</option>
+                                @endif
+                                @if($canReturnFix)
+                                    <option value="Perbaikan">Data Tidak Lengkap, Kembalikan untuk Diperbaiki</option>
+                                @endif
+                                @if($canReject)
+                                    <option value="Ditolak">Tolak Pengajuan (Fatal)</option>
+                                @endif
                             </select>
                         </div>
 
@@ -170,7 +187,7 @@
                         </div>
 
                         <div class="flex items-center justify-end gap-3 mt-4">
-                            <a href="{{ route('admin.pengajuan_surat.index') }}" class="btn btn-outline">Kembali</a>
+                            <a href="{{ route($prefix . '.pengajuan_surat.index') }}" class="btn btn-outline">Kembali</a>
                             <x-primary-button onclick="return confirm('Apakah Anda yakin dengan keputusan ini?')">
                                 Proses Verifikasi
                             </x-primary-button>
@@ -214,7 +231,7 @@
                         @endif
 
                         <div class="mt-6 text-right">
-                            <a href="{{ route('admin.pengajuan_surat.index') }}" class="btn btn-outline">Kembali ke Daftar</a>
+                            <a href="{{ route($prefix . '.pengajuan_surat.index') }}" class="btn btn-outline">Kembali ke Daftar</a>
                         </div>
                     </div>
                 @endif

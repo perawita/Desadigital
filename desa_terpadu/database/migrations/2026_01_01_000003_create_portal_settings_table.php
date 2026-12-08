@@ -12,8 +12,8 @@ return new class extends Migration
             $table->id('id_portal_setting');
 
             // Identitas & Hero Portal
-            $table->string('nama_desa', 150)->default('Desa Karombo');
-            $table->string('hero_judul', 255)->default('Sistem Informasi Layanan Surat');
+            $table->string('nama_desa', 150)->default('Desa Digital');
+            $table->string('hero_judul', 255)->default('Sistem Informasi Layanan Desa');
             $table->text('hero_deskripsi')->nullable();
 
             // Pengumuman (Running Text / Marquee)

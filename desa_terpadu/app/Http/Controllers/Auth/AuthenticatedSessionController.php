@@ -113,9 +113,8 @@ class AuthenticatedSessionController extends Controller
         Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        $defaultRoute = $user->role === 'kepala_desa'
-            ? route('kades.dashboard', [], false)
-            : route('staf.dashboard', [], false);
+        $user->load('perangkat');
+        $defaultRoute = route($user->homeRouteName(), [], false);
 
         return $this->redirectToIntendedOrDefault($request, $defaultRoute);
     }
@@ -140,11 +139,10 @@ class AuthenticatedSessionController extends Controller
         }
 
         if (Auth::guard('web')->check()) {
-            return match (Auth::guard('web')->user()?->role) {
-                'staf_desa'   => redirect()->route('staf.dashboard'),
-                'kepala_desa' => redirect()->route('kades.dashboard'),
-                default       => redirect()->route('dashboard'),
-            };
+            $webUser = Auth::guard('web')->user();
+            $webUser?->load('perangkat');
+
+            return redirect()->route($webUser ? $webUser->homeRouteName() : 'dashboard');
         }
 
         return null;

@@ -86,6 +86,8 @@ class DatasetController extends Controller
         $totalKkDb = $overallStats['total_kk'];
 
         $wargaRoutePrefix = $this->wargaRoutePrefix();
+        $canWargaImport = $this->canWargaPermission('warga_upload.import');
+        $canWargaUpload = $this->canWargaPermission('warga_upload.upload');
 
         return view('data-warga.detail_dataset', compact(
             'nama_file',
@@ -105,7 +107,9 @@ class DatasetController extends Controller
             'previewOffset',
             'totalRecordDb',
             'totalKkDb',
-            'wargaRoutePrefix'
+            'wargaRoutePrefix',
+            'canWargaImport',
+            'canWargaUpload'
         ));
     }
 
@@ -119,6 +123,7 @@ class DatasetController extends Controller
         $dbFieldOrder = config('excel.db_field_order');
 
         if ($action === 'save_config' && $nama_file !== '') {
+            $this->authorizeWargaAction('warga_upload.upload');
             $dataStartRow = max(1, min(100, (int) $request->input('data_start_row', 8)));
             $customColumns = [];
             foreach ($dbFieldOrder as $field) {
@@ -138,6 +143,7 @@ class DatasetController extends Controller
         }
 
         if ($action === 'reset_config' && $nama_file !== '') {
+            $this->authorizeWargaAction('warga_upload.upload');
             $configs = session('dataset_config', []);
             unset($configs[$nama_file]);
             session(['dataset_config' => $configs]);
@@ -148,6 +154,7 @@ class DatasetController extends Controller
         }
 
         if ($action === 'upload_excel_json') {
+            $this->authorizeWargaAction('warga_upload.import');
             try {
                 if ($nama_file === '' || !file_exists($file_path)) {
                     throw new Exception('File dataset tidak ditemukan di server.');
@@ -181,6 +188,7 @@ class DatasetController extends Controller
         }
 
         if ($action === 'upload_single_row') {
+            $this->authorizeWargaAction('warga_upload.import');
             try {
                 $row = json_decode((string) $request->input('single_row_json', ''), true);
                 if (!is_array($row)) {

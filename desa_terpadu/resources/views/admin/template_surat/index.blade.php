@@ -1,6 +1,9 @@
 @php
     $routePrefix = $routePrefix ?? 'admin.template_surat';
     $isReadOnly = $isReadOnly ?? false;
+    $canCreate = $canCreate ?? !$isReadOnly;
+    $canEdit = $canEdit ?? !$isReadOnly;
+    $canDelete = $canDelete ?? !$isReadOnly;
 @endphp
 
 <x-app-layout>
@@ -19,12 +22,12 @@
                 <h3>Daftar Template Surat</h3>
                 <p>{{ $isReadOnly ? 'Lihat daftar dan pratinjau template isi surat desa' : 'Kelola template isi surat berdasarkan jenis surat' }}</p>
             </div>
-            @unless($isReadOnly)
+            @if($canCreate)
                 <a href="{{ route($routePrefix . '.create') }}" class="btn btn-yellow">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     Tambah Template
                 </a>
-            @endunless
+            @endif
         </div>
 
         <div style="padding:14px 18px;border-bottom:1px solid #f3f4f6">
@@ -92,17 +95,21 @@
                             </td>
                             <td style="font-size:.75rem;color:#6b7280">{{ $t->updated_at->format('d M Y') }}</td>
                             <td style="text-align:center">
-                                @if($isReadOnly)
+                                @if($isReadOnly || (!$canEdit && !$canDelete))
                                     <a href="{{ route($routePrefix . '.show', $t->id_template_surat) }}" class="btn btn-sm btn-primary">
                                         Lihat Detail
                                     </a>
                                 @else
                                     <div style="display:flex;align-items:center;justify-content:center;gap:6px">
-                                        <a href="{{ route($routePrefix . '.edit', $t->id_template_surat) }}" class="btn btn-sm btn-primary">Edit</a>
-                                        <form action="{{ route($routePrefix . '.destroy', $t->id_template_surat) }}" method="POST" onsubmit="return confirm('Hapus template ini?')">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                        </form>
+                                        @if($canEdit)
+                                            <a href="{{ route($routePrefix . '.edit', $t->id_template_surat) }}" class="btn btn-sm btn-primary">Edit</a>
+                                        @endif
+                                        @if($canDelete)
+                                            <form action="{{ route($routePrefix . '.destroy', $t->id_template_surat) }}" method="POST" onsubmit="return confirm('Hapus template ini?')">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                            </form>
+                                        @endif
                                     </div>
                                 @endif
                             </td>
@@ -111,7 +118,7 @@
                         <tr>
                             <td colspan="7" style="text-align:center;padding:60px 0">
                                 <p style="font-weight:600;color:#6b7280">Belum ada template surat</p>
-                                @unless($isReadOnly)
+                                @if($canCreate)
                                     <a href="{{ route($routePrefix . '.create') }}" style="font-size:.82rem;color:#15803d;font-weight:600;margin-top:6px;display:inline-block">+ Buat template pertama</a>
                                 @endunless
                             </td>

@@ -1,3 +1,9 @@
+@php
+    $prefix = $routePrefix ?? 'admin';
+    $canCetak = $canCetak ?? true;
+    $canExport = $canExport ?? true;
+@endphp
+
 <x-app-layout>
     <x-slot name="header">Laporan Surat</x-slot>
 
@@ -30,34 +36,40 @@
                 <p style="color:rgba(255,255,255,.75);font-size:.85rem">Rekap jumlah pengajuan surat beserta nama pemohon per periode.</p>
             </div>
 
-            <div class="no-print" style="position:relative;display:inline-block" id="dropdown-laporan-container">
-                <button type="button" id="btn-dropdown-trigger" onclick="toggleDropdown()"
-                    style="display:flex;align-items:center;gap:8px;background:#eab308;color:#713f12;border:none;border-radius:10px;padding:10px 20px;font-size:.85rem;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)">
-                    <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    Cetak Laporan
-                    <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="dropdown-arrow"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                </button>
-                <div id="dropdown-menu" style="display:none;position:absolute;right:0;top:100%;margin-top:6px;background:#fff;border-radius:8px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);border:1px solid #e5e7eb;z-index:50;min-width:180px;overflow:hidden">
-                    <a href="{{ route('admin.laporan.cetak', array_filter(['bulan'=>$bulan,'tahun'=>$tahun,'nama'=>$nama,'status'=>$status,'id_jenis_surat'=>$jenisSuratId])) }}"
-                       target="_blank" onclick="closeDropdown()"
-                       style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#374151;text-decoration:none;font-size:.82rem;font-weight:700"
-                       onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='#fff'">
-                        Cetak PDF
-                    </a>
-                    <a href="{{ route('admin.laporan.excel', array_filter(['bulan'=>$bulan,'tahun'=>$tahun,'nama'=>$nama,'status'=>$status,'id_jenis_surat'=>$jenisSuratId])) }}"
-                       onclick="closeDropdown()"
-                       style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#374151;text-decoration:none;font-size:.82rem;font-weight:700;border-top:1px solid #f3f4f6"
-                       onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='#fff'">
-                        Ekspor Excel
-                    </a>
+            @if($canCetak || $canExport)
+                <div class="no-print" style="position:relative;display:inline-block" id="dropdown-laporan-container">
+                    <button type="button" id="btn-dropdown-trigger" onclick="toggleDropdown()"
+                        style="display:flex;align-items:center;gap:8px;background:#eab308;color:#713f12;border:none;border-radius:10px;padding:10px 20px;font-size:.85rem;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)">
+                        <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Cetak Laporan
+                        <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="dropdown-arrow"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div id="dropdown-menu" style="display:none;position:absolute;right:0;top:100%;margin-top:6px;background:#fff;border-radius:8px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);border:1px solid #e5e7eb;z-index:50;min-width:180px;overflow:hidden">
+                        @if($canCetak)
+                            <a href="{{ route($prefix . '.laporan.cetak', array_filter(['bulan'=>$bulan,'tahun'=>$tahun,'nama'=>$nama,'status'=>$status,'id_jenis_surat'=>$jenisSuratId])) }}"
+                               target="_blank" onclick="closeDropdown()"
+                               style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#374151;text-decoration:none;font-size:.82rem;font-weight:700"
+                               onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='#fff'">
+                                Cetak PDF
+                            </a>
+                        @endif
+                        @if($canExport)
+                            <a href="{{ route($prefix . '.laporan.excel', array_filter(['bulan'=>$bulan,'tahun'=>$tahun,'nama'=>$nama,'status'=>$status,'id_jenis_surat'=>$jenisSuratId])) }}"
+                               onclick="closeDropdown()"
+                               style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#374151;text-decoration:none;font-size:.82rem;font-weight:700;border-top:1px solid #f3f4f6"
+                               onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='#fff'">
+                                Ekspor Excel
+                            </a>
+                        @endif
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
     </div>
 
     {{-- Filter Form --}}
     <div class="g-card no-print" style="border:none;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:20px;padding:20px 24px">
-        <form method="GET" action="{{ route('admin.laporan.index') }}" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+        <form method="GET" action="{{ route($prefix . '.laporan.index') }}" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
             <div style="display:flex;flex-direction:column;gap:4px;min-width:150px">
                 <label class="f-label">Bulan</label>
                 <select name="bulan" class="f-input">
@@ -94,13 +106,14 @@
                     <option value="Menunggu" {{ $status == 'Menunggu' ? 'selected' : '' }}>Menunggu</option>
                     <option value="Menunggu Kades" {{ $status == 'Menunggu Kades' ? 'selected' : '' }}>Menunggu Kades</option>
                     <option value="Disetujui" {{ $status == 'Disetujui' ? 'selected' : '' }}>Disetujui</option>
+                    <option value="Perbaikan" {{ $status == 'Perbaikan' ? 'selected' : '' }}>Perlu Perbaikan</option>
                     <option value="Ditolak" {{ $status == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
                 </select>
             </div>
             <div style="display:flex;gap:8px;align-items:flex-end">
                 <button type="submit" class="btn btn-primary" style="padding:9px 18px">Tampilkan</button>
                 @if($nama || $status || $jenisSuratId)
-                    <a href="{{ route('admin.laporan.index', ['bulan' => $bulan, 'tahun' => $tahun]) }}" class="btn btn-outline">Reset</a>
+                    <a href="{{ route($prefix . '.laporan.index', ['bulan' => $bulan, 'tahun' => $tahun]) }}" class="btn btn-outline">Reset</a>
                 @endif
             </div>
         </form>

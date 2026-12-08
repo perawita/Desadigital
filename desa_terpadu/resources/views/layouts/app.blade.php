@@ -293,49 +293,113 @@
             Data Penduduk
         </a>
         @elseif(Auth::user()->role === 'staf_desa')
-        <a href="{{ route('staf.dashboard') }}"
-           class="nav-item {{ request()->routeIs('staf.dashboard') || request()->routeIs('staf.warga.dashboard') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            Dashboard Staf Desa
-        </a>
+        @php
+            $staffUser = Auth::user();
+            $hasSekdesPanel = $staffUser->hasAnyStaffPermission(['verifikasi_surat.view', 'laporan_surat.view']);
+            $hasWargaPanel = $staffUser->hasAnyStaffPermission(['warga_data.view', 'warga_upload.view', 'warga_data.export']);
+            $hasMasterSurat = $staffUser->hasAnyStaffPermission(['template_surat.view', 'jenis_surat.view']);
+            $canStafDash = $staffUser->hasStaffPermission('dashboard_staf.view');
+            $canVerif = $staffUser->hasStaffPermission('verifikasi_surat.view');
+            $canLaporan = $staffUser->hasStaffPermission('laporan_surat.view');
+            $canWargaList = $staffUser->hasStaffPermission('warga_data.view');
+            $canWargaUpload = $staffUser->hasStaffPermission('warga_upload.view');
+            $canWargaExport = $staffUser->hasStaffPermission('warga_data.export');
+            $canTemplate = $staffUser->hasStaffPermission('template_surat.view');
+            $canJenis = $staffUser->hasStaffPermission('jenis_surat.view');
+        @endphp
 
-        <div class="nav-sep"></div>
+        @if($canVerif)
+            <a href="{{ route('sekdes.dashboard') }}"
+               class="nav-item {{ request()->routeIs('sekdes.dashboard') ? 'active' : '' }}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                {{ $staffUser->isSekdes() ? 'Dashboard Sekdes' : 'Dashboard Verifikasi' }}
+            </a>
+        @endif
 
-        <div class="nav-group-label">Manajemen Data Warga</div>
+        @if($canStafDash)
+            <a href="{{ route('staf.dashboard') }}"
+               class="nav-item {{ request()->routeIs('staf.dashboard') || request()->routeIs('staf.warga.dashboard') ? 'active' : '' }}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                Dashboard Staf Desa
+            </a>
+        @endif
 
-        <a href="{{ route('staf.warga.list') }}"
-           class="nav-item {{ request()->routeIs('staf.warga.list') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            Data Penduduk
-        </a>
+        @if($hasSekdesPanel)
+            <div class="nav-sep"></div>
+            <div class="nav-group-label">Verifikasi &amp; Laporan</div>
 
-        <a href="{{ route('staf.warga.upload') }}"
-           class="nav-item {{ request()->routeIs('staf.warga.upload') || request()->routeIs('staf.warga.dataset') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-            Unggah File Excel
-        </a>
+            @if($canVerif)
+                <a href="{{ route('sekdes.pengajuan_surat.index') }}"
+                   class="nav-item {{ request()->routeIs('sekdes.pengajuan_surat.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Verifikasi Pengajuan Surat
+                    @php
+                        $pendingSekdes = \App\Models\PengajuanSurat::where('status', 'Menunggu')->count();
+                    @endphp
+                    @if($pendingSekdes > 0)
+                        <span class="badge">{{ $pendingSekdes }}</span>
+                    @endif
+                </a>
+            @endif
 
-        <a href="{{ route('staf.warga.export') }}" download
-           class="nav-item" onclick="if(window.AppUtils) AppUtils.hideLoading();">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Unduh Data Excel
-        </a>
+            @if($canLaporan)
+                <a href="{{ route('sekdes.laporan.index') }}"
+                   class="nav-item {{ request()->routeIs('sekdes.laporan.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Laporan Surat
+                </a>
+            @endif
+        @endif
 
-        <div class="nav-sep"></div>
+        @if($hasWargaPanel)
+            <div class="nav-sep"></div>
+            <div class="nav-group-label">Manajemen Data Warga</div>
 
-        <div class="nav-group-label">Master Surat</div>
+            @if($canWargaList)
+                <a href="{{ route('staf.warga.list') }}"
+                   class="nav-item {{ request()->routeIs('staf.warga.list') || request()->routeIs('sekdes.warga.list') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Data Penduduk
+                </a>
+            @endif
 
-        <a href="{{ route('staf.template_surat.index') }}"
-           class="nav-item {{ request()->routeIs('staf.template_surat.*') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-            Template Surat
-        </a>
+            @if($canWargaUpload)
+                <a href="{{ route('staf.warga.upload') }}"
+                   class="nav-item {{ request()->routeIs('staf.warga.upload') || request()->routeIs('staf.warga.dataset') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    Unggah File Excel
+                </a>
+            @endif
 
-        <a href="{{ route('staf.jenis_surat.index') }}"
-           class="nav-item {{ request()->routeIs('staf.jenis_surat.*') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5l4.586 4.586A2 2 0 0117 8.914V19a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
-            Jenis Surat
-        </a>
+            @if($canWargaExport)
+                <a href="{{ route('staf.warga.export') }}" download
+                   class="nav-item" onclick="if(window.AppUtils) AppUtils.hideLoading();">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Unduh Data Excel
+                </a>
+            @endif
+        @endif
+
+        @if($hasMasterSurat)
+            <div class="nav-sep"></div>
+            <div class="nav-group-label">Master Surat</div>
+
+            @if($canTemplate)
+                <a href="{{ route('staf.template_surat.index') }}"
+                   class="nav-item {{ request()->routeIs('staf.template_surat.*') || request()->routeIs('sekdes.template_surat.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Template Surat
+                </a>
+            @endif
+
+            @if($canJenis)
+                <a href="{{ route('staf.jenis_surat.index') }}"
+                   class="nav-item {{ request()->routeIs('staf.jenis_surat.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5l4.586 4.586A2 2 0 0117 8.914V19a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+                    Jenis Surat
+                </a>
+            @endif
+        @endif
         @else
         <a href="{{ route('dashboard') }}"
            class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -348,6 +412,11 @@
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             Pengajuan Surat Saya
         </a>
+        <a href="{{ route('warga.info-desa') }}"
+           class="nav-item {{ request()->routeIs('warga.info-desa') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            Info &amp; Perangkat Desa
+        </a>
         @endif
     </nav>
 
@@ -355,7 +424,7 @@
         <div class="user-avatar">{{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}</div>
         <div style="overflow:hidden">
             <div class="user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ Auth::user()->name ?? 'Administrator' }}</div>
-            <div class="user-role">{{ match(Auth::user()->role) { 'admin' => 'Administrator', 'staf_desa' => 'Staf Desa', 'kepala_desa' => 'Kepala Desa', default => 'Masyarakat' } }}</div>
+            <div class="user-role">{{ Auth::user()->role === 'staf_desa' && Auth::user()->perangkat ? Auth::user()->perangkat->jabatan : match(Auth::user()->role) { 'admin' => 'Administrator', 'staf_desa' => 'Staf Desa', 'kepala_desa' => 'Kepala Desa', default => 'Masyarakat' } }}</div>
         </div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf

@@ -2,6 +2,11 @@
     @php
         $wargaRoutePrefix = $wargaRoutePrefix ?? 'staf.warga';
         $isReadOnly = $isReadOnly ?? false;
+        $canWargaList = $canWargaList ?? true;
+        $canWargaCreate = $canWargaCreate ?? !$isReadOnly;
+        $canWargaUpload = $canWargaUpload ?? !$isReadOnly;
+        $canWargaUploadView = $canWargaUploadView ?? !$isReadOnly;
+        $canWargaExport = $canWargaExport ?? true;
     @endphp
     <x-slot name="header">Beranda Data Warga</x-slot>
     @include('data-warga.partials.assets', ['liveCheckUrl' => route($wargaRoutePrefix . '.dashboard')])
@@ -54,23 +59,31 @@
                     <p style="color:rgba(255,255,255,.68);font-size:.82rem;margin-top:4px">Pusat kendali data kependudukan, statistik demografi, kelompok usia, dan profesi warga terdaftar.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route($wargaRoutePrefix . '.list') }}" class="btn btn-yellow">
-                        <span>Data Penduduk ({{ number_format($overallStats['total_record']) }})</span>
-                    </a>
-                    @unless($isReadOnly)
+                    @if($canWargaList)
+                        <a href="{{ route($wargaRoutePrefix . '.list') }}" class="btn btn-yellow">
+                            <span>Data Penduduk ({{ number_format($overallStats['total_record']) }})</span>
+                        </a>
+                    @endif
+                    @if($canWargaCreate)
                         <button type="button" onclick="openAndScrollToAddResident()" class="btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)">
                             <span>+ Tambah Warga</span>
                         </button>
+                    @endif
+                    @if($canWargaUploadView)
                         <a href="{{ route($wargaRoutePrefix . '.upload') }}" class="btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)">
                             <span>Unggah Excel</span>
                         </a>
-                    @endunless
-                    <a href="{{ route($wargaRoutePrefix . '.export') }}" download onclick="if(window.AppUtils) AppUtils.hideLoading();" class="btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)">
-                        <span>Unduh Excel</span>
-                    </a>
-                    <a href="{{ route($wargaRoutePrefix . '.list', ['filter_duplicate' => 1]) }}" class="btn btn-danger">
-                        <span>Cek Duplikat</span>
-                    </a>
+                    @endif
+                    @if($canWargaExport)
+                        <a href="{{ route($wargaRoutePrefix . '.export') }}" download onclick="if(window.AppUtils) AppUtils.hideLoading();" class="btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)">
+                            <span>Unduh Excel</span>
+                        </a>
+                    @endif
+                    @if($canWargaList)
+                        <a href="{{ route($wargaRoutePrefix . '.list', ['filter_duplicate' => 1]) }}" class="btn btn-danger">
+                            <span>Cek Duplikat</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 
@@ -397,9 +410,9 @@
                     <h2 class="table-title">Daftar File Dataset Excel</h2>
                     <p class="table-description">Dataset Excel terunggah dan status sinkronisasi kolom ke database</p>
                 </div>
-                @unless($isReadOnly)
+                @if($canWargaUpload)
                     <a href="{{ route($wargaRoutePrefix . '.upload') }}" class="btn btn-yellow">+ Unggah File Baru</a>
-                @endunless
+                @endif
             </div>
 
             <div class="table-responsive">
@@ -434,17 +447,21 @@
                                     @endif
                                 </td>
                                 <td class="text-right">
-                                    @if($isReadOnly)
+                                    @if(!$canWargaUploadView && !$canWargaUpload)
                                         <span class="text-xs text-slate-400">Dikelola Staf Desa</span>
                                     @else
                                         <div class="flex items-center justify-end gap-2">
-                                            <a href="{{ route($wargaRoutePrefix . '.dataset', ['id' => $file['filename']]) }}" class="btn btn-outline btn-sm" style="color:#166534;border-color:#bbf7d0">Detail &amp; Sinkron</a>
-                                            <form method="POST" action="{{ route($wargaRoutePrefix . '.dashboard.action') }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus dataset ini?');" class="inline">
-                                                @csrf
-                                                <input type="hidden" name="action" value="delete">
-                                                <input type="hidden" name="filename" value="{{ $file['filename'] }}">
-                                                <button type="submit" class="btn btn-danger btn-sm">✕</button>
-                                            </form>
+                                            @if($canWargaUploadView)
+                                                <a href="{{ route($wargaRoutePrefix . '.dataset', ['id' => $file['filename']]) }}" class="btn btn-outline btn-sm" style="color:#166534;border-color:#bbf7d0">Detail &amp; Sinkron</a>
+                                            @endif
+                                            @if($canWargaUpload)
+                                                <form method="POST" action="{{ route($wargaRoutePrefix . '.dashboard.action') }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus dataset ini?');" class="inline">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="filename" value="{{ $file['filename'] }}">
+                                                    <button type="submit" class="btn btn-danger btn-sm">✕</button>
+                                                </form>
+                                            @endif
                                         </div>
                                     @endif
                                 </td>
@@ -464,7 +481,7 @@
             </div>
         </div>
 
-        @unless($isReadOnly)
+        @if($canWargaCreate)
         {{-- COLLAPSIBLE ADD RESIDENT ANTI-DUPLICATE FORM --}}
         <div id="modal-add-resident" class="hidden g-card fade-in" style="box-shadow:0 10px 25px rgba(0,0,0,.08)">
             <div class="g-card-header">
@@ -551,7 +568,7 @@
                 </div>
             </form>
         </div>
-        @endunless
+        @endif
     </div>
 
     <script>

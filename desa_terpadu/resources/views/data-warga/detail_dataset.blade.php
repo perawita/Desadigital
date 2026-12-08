@@ -1,6 +1,8 @@
 <x-app-layout>
     @php
         $wargaRoutePrefix = $wargaRoutePrefix ?? 'staf.warga';
+        $canWargaImport = $canWargaImport ?? true;
+        $canWargaUpload = $canWargaUpload ?? true;
     @endphp
     <x-slot name="header">Preview &amp; Sinkronisasi Dataset</x-slot>
     @include('data-warga.partials.assets')
@@ -154,6 +156,7 @@
                     </div>
                 </div>
 
+                @if($canWargaUpload)
                 <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100">
                     <button type="submit" onclick="document.getElementById('mapping-form-action').value='save_config';" class="btn btn-primary text-xs font-bold shadow-xs">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -164,6 +167,7 @@
                         Reset ke Deteksi Otomatis
                     </button>
                 </div>
+                @endif
             </form>
         </div>
 
@@ -182,14 +186,16 @@
                             <p class="text-xs text-slate-500 mt-0.5">Ditemukan <strong>{{ number_format($totalItems) }}</strong> baris valid dari <code>{{ $nama_file }}</code></p>
                         </div>
 
-                        <form method="POST" action="{{ route($wargaRoutePrefix . '.dataset.action', array_filter(['id' => $nama_file, 'preview_limit' => $previewLimit, 'preview_page' => $previewPage])) }}">
-                            @csrf
-                            <input type="hidden" name="action" value="upload_excel_json">
-                            <button type="submit" onclick="return confirm('Apakah Anda yakin ingin mensinkronkan SELURUH {{ number_format($totalItems) }} data ini ke Database secara massal?')" class="btn btn-primary text-xs font-bold">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                                Sinkronkan Semua ({{ number_format($totalItems) }} Baris)
-                            </button>
-                        </form>
+                        @if($canWargaImport)
+                            <form method="POST" action="{{ route($wargaRoutePrefix . '.dataset.action', array_filter(['id' => $nama_file, 'preview_limit' => $previewLimit, 'preview_page' => $previewPage])) }}">
+                                @csrf
+                                <input type="hidden" name="action" value="upload_excel_json">
+                                <button type="submit" onclick="return confirm('Apakah Anda yakin ingin mensinkronkan SELURUH {{ number_format($totalItems) }} data ini ke Database secara massal?')" class="btn btn-primary text-xs font-bold">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                    Sinkronkan Semua ({{ number_format($totalItems) }} Baris)
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 </div>
 
@@ -197,7 +203,9 @@
                     <table class="excel-table">
                         <thead>
                             <tr>
-                                <th class="px-4 py-3 text-center sticky-col">Aksi Single</th>
+                                @if($canWargaImport)
+                                    <th class="px-4 py-3 text-center sticky-col">Aksi Single</th>
+                                @endif
                                 <th class="px-4 py-3">Status DB</th>
                                 @foreach ($dbFieldOrder as $field)
                                     <th class="px-4 py-3">{{ strtoupper(str_replace('_', ' ', $field)) }}</th>
@@ -214,17 +222,19 @@
                                     ];
                                 @endphp
                                 <tr class="preview-row" data-status="{{ $status['label'] }}" data-gender="{{ $record['jenis_kelamin'] ?? '' }}">
-                                    <td class="px-3 py-3 text-center align-top sticky-col">
-                                        <form method="POST" action="{{ route($wargaRoutePrefix . '.dataset.action', array_filter(['id' => $nama_file, 'preview_limit' => $previewLimit, 'preview_page' => $previewPage])) }}" class="inline-block">
-                                            @csrf
-                                            <input type="hidden" name="action" value="upload_single_row">
-                                            <input type="hidden" name="single_row_json" value="{{ json_encode($record, JSON_UNESCAPED_UNICODE) }}">
-                                            <button type="submit" onclick="return confirm('Sinkronkan baris data atas nama: {{ $record['nama'] ?? '' }}?')" title="Sinkronkan baris ini saja" class="btn btn-secondary text-[11px] py-1 px-2.5">
-                                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                                                Sync
-                                            </button>
-                                        </form>
-                                    </td>
+                                    @if($canWargaImport)
+                                        <td class="px-3 py-3 text-center align-top sticky-col">
+                                            <form method="POST" action="{{ route($wargaRoutePrefix . '.dataset.action', array_filter(['id' => $nama_file, 'preview_limit' => $previewLimit, 'preview_page' => $previewPage])) }}" class="inline-block">
+                                                @csrf
+                                                <input type="hidden" name="action" value="upload_single_row">
+                                                <input type="hidden" name="single_row_json" value="{{ json_encode($record, JSON_UNESCAPED_UNICODE) }}">
+                                                <button type="submit" onclick="return confirm('Sinkronkan baris data atas nama: {{ $record['nama'] ?? '' }}?')" title="Sinkronkan baris ini saja" class="btn btn-secondary text-[11px] py-1 px-2.5">
+                                                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                                    Sync
+                                                </button>
+                                            </form>
+                                        </td>
+                                    @endif
 
                                     <td class="px-4 py-3 align-top">
                                         <span class="badge {{ $status['color'] }}">{{ $status['label'] }}</span>

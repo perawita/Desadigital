@@ -20,10 +20,12 @@ class PendudukController extends Controller
 
     public function index(Request $request)
     {
+        $isSekdesRoute = request()->routeIs('sekdes.*');
         $viewData = $this->buildResidentListViewData($request, $this->residentRepo);
         $viewData['editData'] = null;
-        $viewData['wargaRoutePrefix'] = 'kades.warga';
+        $viewData['wargaRoutePrefix'] = $isSekdesRoute ? 'sekdes.warga' : 'kades.warga';
         $viewData['isReadOnly'] = true;
+        $viewData['canWargaExport'] = !$isSekdesRoute || (auth('web')->user()?->hasStaffPermission('warga_data.export') ?? false);
 
         return view('data-warga.list', $viewData);
     }

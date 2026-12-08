@@ -63,6 +63,11 @@ class DashboardController extends Controller
 
         $wargaRoutePrefix = $this->wargaRoutePrefix();
         $isReadOnly = $this->isWargaReadOnly();
+        $canWargaList = $this->canWargaPermission('warga_data.view');
+        $canWargaCreate = $this->canWargaPermission('warga_data.create');
+        $canWargaUpload = $this->canWargaPermission('warga_upload.upload');
+        $canWargaUploadView = $this->canWargaPermission('warga_upload.view');
+        $canWargaExport = $this->canWargaPermission('warga_data.export');
 
         return view('data-warga.dashboard', compact(
             'searchedNikQuery',
@@ -81,7 +86,12 @@ class DashboardController extends Controller
             'formattedTotalSize',
             'latestUploadTime',
             'wargaRoutePrefix',
-            'isReadOnly'
+            'isReadOnly',
+            'canWargaList',
+            'canWargaCreate',
+            'canWargaUpload',
+            'canWargaUploadView',
+            'canWargaExport'
         ));
     }
 
@@ -90,6 +100,16 @@ class DashboardController extends Controller
         $this->abortIfWargaReadOnly();
         $dashboardRoute = $this->wargaRoutePrefix() . '.dashboard';
         $action = $request->input('action');
+
+        $permission = match ($action) {
+            'delete'          => 'warga_upload.upload',
+            'delete_resident' => 'warga_data.delete',
+            'add_resident'    => 'warga_data.create',
+            default           => null,
+        };
+        if ($permission !== null) {
+            $this->authorizeWargaAction($permission);
+        }
 
         try {
             if ($action === 'delete') {

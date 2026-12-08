@@ -147,7 +147,7 @@
         </div>
 
         {{-- Right Column: Approval Action --}}
-        <div>
+        <div style="display:flex;flex-direction:column;gap:18px">
             <div class="g-card">
                 <div class="g-card-header"><div><h3>Persetujuan Surat</h3></div></div>
                 <div class="p-6">

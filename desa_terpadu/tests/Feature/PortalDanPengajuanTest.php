@@ -6,6 +6,7 @@ use App\Models\AdminUser;
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
 use App\Models\PengajuanSurat;
+use App\Models\PerangkatDesa;
 use App\Models\TemplateSurat;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -29,8 +30,14 @@ class PortalDanPengajuanTest extends TestCase
     {
         $this->get('/')
             ->assertStatus(200)
-            ->assertSee('Sistem Informasi Layanan Surat')
-            ->assertSee('Desa Karombo')
+            ->assertSee('sticky-portal-navbar')
+            ->assertSee('sticky top-0 z-50')
+            ->assertSee('Sistem Informasi Layanan Desa')
+            ->assertSee('Desa Digital')
+            ->assertSee('href="#tentang-desa"', false)
+            ->assertSee('href="#struktur-organisasi"', false)
+            ->assertSee('href="#layanan-surat"', false)
+            ->assertSee('href="#cara-pengajuan"', false)
             ->assertSee('Masuk');
 
         $this->get('/login')
@@ -371,6 +378,156 @@ class PortalDanPengajuanTest extends TestCase
         $this->get('/')
             ->assertStatus(200)
             ->assertDontSee('Surat Keterangan Usaha Khusus')
+            ->assertDontSee('layanan-toggle-btn')
             ->assertSee('Belum ada layanan surat yang tersedia saat ini.');
+    }
+
+    public function test_layanan_cards_show_more_toggle_renders_dynamically(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200)
+            ->assertSee('id="layanan-grid"', false)
+            ->assertSee('id="layanan-toggle-btn"', false)
+            ->assertSee('Lihat Lebih Banyak')
+            ->assertSee('Lihat Lebih Sedikit');
+
+        // Seeded active templates > 3: first 3 are visible, remaining cards start hidden
+        $html = $response->getContent();
+        preg_match_all('/<div data-layanan-card class="([^"]*)"/', $html, $matches);
+        $this->assertGreaterThan(3, count($matches[1]));
+        for ($i = 0; $i < 3; $i++) {
+            $this->assertStringNotContainsString('hidden ', $matches[1][$i]);
+        }
+        for ($i = 3; $i < count($matches[1]); $i++) {
+            $this->assertStringContainsString('hidden ', $matches[1][$i]);
+        }
+
+        // When <= 3 active templates exist, toggle button should not appear
+        $keepIds = TemplateSurat::where('status', 'Aktif')
+            ->orderBy('id_template_surat')
+            ->limit(3)
+            ->pluck('id_template_surat');
+        TemplateSurat::whereNotIn('id_template_surat', $keepIds)->delete();
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('id="layanan-grid"', false)
+            ->assertDontSee('id="layanan-toggle-btn"', false);
+    }
+
+    public function test_struktur_organisasi_pemerintah_desa_renders_with_hierarchy_and_placeholders(): void
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200)
+            ->assertSee('id="struktur-organisasi"', false)
+            ->assertSee('Struktur Organisasi Pemerintah Desa')
+            ->assertSee('Kepala Desa')
+            ->assertSee('Sekretaris Desa')
+            ->assertSee('Staf Desa')
+            ->assertSee('Nama belum diisi')
+            ->assertSee('Tentang Desa')
+            ->assertSee('Lorem ipsum dolor sit amet')
+            ->assertSeeInOrder([
+                'Tentang Desa',
+                'Struktur Organisasi Pemerintah Desa',
+                'Jenis Layanan Surat',
+                'Cara Pengajuan Surat',
+            ]);
+
+        // When an official name is saved in perangkat_desas, it renders dynamically on the portal
+        PerangkatDesa::where('jabatan', 'Kepala Desa')->update([
+            'nama_pegawai' => 'H. Ahmad Yani',
+        ]);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('H. Ahmad Yani');
+    }
+
+    public function test_admin_can_manage_tentang_desa_cara_pengajuan_and_perangkat_desa(): void
+    {
+        Storage::fake('public');
+        $admin = AdminUser::where('email', 'admin@desa.com')->firstOrFail();
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.portal_setting.edit'))
+            ->assertStatus(200)
+            ->assertSee('Seksi Tentang Desa')
+            ->assertSee('Seksi Struktur Organisasi Pemerintah Desa')
+            ->assertSee('Seksi Cara Pengajuan Surat')
+            ->assertSee('Kelola Perangkat Desa (Struktur Organisasi)');
+
+        // Update Tentang Desa, Struktur heading, and Cara Pengajuan steps with custom image
+        $this->actingAs($admin, 'admin')
+            ->patch(route('admin.portal_setting.update'), [
+                'nama_desa'            => 'Desa Digital',
+                'hero_judul'           => 'Sistem Informasi Layanan Desa',
+                'hero_deskripsi'       => 'Deskripsi portal terbaru.',
+                'tentang_present'      => '1',
+                'tentang_aktif'        => '1',
+                'tentang_label'        => 'Sejarah Singkat',
+                'tentang_judul'        => 'Profil Desa Digital',
+                'tentang_konten_kiri'  => 'Paragraf kiri profil desa resmi.',
+                'tentang_konten_kanan' => 'Paragraf kanan visi misi desa.',
+                'tentang_gambar'       => UploadedFile::fake()->image('desa.jpg'),
+                'struktur_present'     => '1',
+                'struktur_aktif'       => '1',
+                'struktur_label'       => 'Susunan Pejabat',
+                'struktur_judul'       => 'Perangkat Pemerintah Desa',
+                'struktur_subjudul'    => 'Subjudul struktur desa terbaru.',
+                'layanan_aktif'        => '1',
+                'layanan_judul'        => 'Jenis Layanan Surat',
+                'cara_present'         => '1',
+                'cara_aktif'           => '1',
+                'cara_judul'           => 'Alur Pengajuan Online',
+                'cara_langkah'         => [
+                    ['title' => 'Cek Data NIK', 'desc' => 'Pastikan NIK aktif di sistem desa.'],
+                    ['title' => 'Masuk Akun', 'desc' => 'Login memakai NIK dan PIN.'],
+                    ['title' => 'Isi Formulir', 'desc' => 'Lengkapi berkas pengajuan surat.'],
+                    ['title' => 'Ambil Surat', 'desc' => 'Unduh dokumen ber-QR resmi.'],
+                ],
+                'footer_aktif'         => '1',
+                'footer_nama'          => 'Kantor Desa Digital',
+            ])
+            ->assertRedirect(route('admin.portal_setting.edit'));
+
+        // Add & update a Perangkat Desa with photo
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.portal_setting.perangkat.store'), [
+                'kelompok'     => PerangkatDesa::KELOMPOK_STAF,
+                'jabatan'      => 'Staf Pelayanan Tambahan',
+                'wilayah'      => null,
+                'nama_pegawai' => 'Budi Santoso',
+                'nipd'         => '1988010101',
+                'urutan'       => 8,
+                'aktif'        => '1',
+                'foto'         => UploadedFile::fake()->image('staf.jpg'),
+            ])
+            ->assertRedirect(route('admin.portal_setting.edit') . '#kelola-perangkat');
+
+        $newPerangkat = PerangkatDesa::where('jabatan', 'Staf Pelayanan Tambahan')->firstOrFail();
+        $this->assertNotNull($newPerangkat->foto);
+
+        auth()->logout();
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Sejarah Singkat')
+            ->assertSee('Profil Desa Digital')
+            ->assertSee('Paragraf kiri profil desa resmi.')
+            ->assertSee('Paragraf kanan visi misi desa.')
+            ->assertSee('Susunan Pejabat')
+            ->assertSee('Perangkat Pemerintah Desa')
+            ->assertSee('Alur Pengajuan Online')
+            ->assertSee('Cek Data NIK')
+            ->assertSee('Staf Pelayanan Tambahan')
+            ->assertSee('Budi Santoso')
+            ->assertSee('NIPD. 1988010101');
+
+        // Delete created perangkat
+        $this->actingAs($admin, 'admin')
+            ->delete(route('admin.portal_setting.perangkat.destroy', $newPerangkat->id_perangkat))
+            ->assertRedirect(route('admin.portal_setting.edit') . '#kelola-perangkat');
+
+        $this->assertDatabaseMissing('perangkat_desas', ['id_perangkat' => $newPerangkat->id_perangkat]);
     }
 }

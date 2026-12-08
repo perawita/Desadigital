@@ -25,12 +25,15 @@ class JenisSuratController extends Controller
             'search'      => $search,
             'routePrefix' => $this->masterSuratRoutePrefix('jenis_surat'),
             'isReadOnly'  => $this->isMasterSuratReadOnly(),
+            'canCreate'   => $this->canMasterSuratAction('jenis_surat', 'create'),
+            'canEdit'     => $this->canMasterSuratAction('jenis_surat', 'edit'),
+            'canDelete'   => $this->canMasterSuratAction('jenis_surat', 'delete'),
         ]);
     }
 
     public function create()
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('jenis_surat', 'create');
         $routePrefix = $this->masterSuratRoutePrefix('jenis_surat');
 
         return view('admin.jenis_surat.create', compact('routePrefix'));
@@ -38,7 +41,7 @@ class JenisSuratController extends Controller
 
     public function store(Request $request)
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('jenis_surat', 'create');
         $validatedData = $request->validate([
             'kode_surat' => 'required|string|max:20|unique:jenis_surats,kode_surat',
             'nama_surat' => 'required|string|max:150',
@@ -52,7 +55,7 @@ class JenisSuratController extends Controller
 
     public function edit(string $id)
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('jenis_surat', 'edit');
         $jenisSurat = JenisSurat::findOrFail($id);
         $routePrefix = $this->masterSuratRoutePrefix('jenis_surat');
 
@@ -61,7 +64,7 @@ class JenisSuratController extends Controller
 
     public function update(Request $request, string $id)
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('jenis_surat', 'edit');
         $validatedData = $request->validate([
             'kode_surat' => 'required|string|max:20|unique:jenis_surats,kode_surat,' . $id . ',id_jenis_surat',
             'nama_surat' => 'required|string|max:150',
@@ -75,7 +78,7 @@ class JenisSuratController extends Controller
 
     public function destroy(string $id)
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('jenis_surat', 'delete');
         JenisSurat::findOrFail($id)->delete();
 
         return redirect()->route($this->masterSuratRoutePrefix('jenis_surat') . '.index')

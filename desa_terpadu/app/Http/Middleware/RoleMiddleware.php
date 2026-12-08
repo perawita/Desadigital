@@ -18,7 +18,7 @@ class RoleMiddleware
             }
 
             if (Auth::guard('web')->check()) {
-                return $this->redirectWebUser(Auth::guard('web')->user()?->role);
+                return $this->redirectWebUser(Auth::guard('web')->user());
             }
 
             return redirect()->route('login');
@@ -35,7 +35,7 @@ class RoleMiddleware
         $webUser = Auth::guard('web')->user();
 
         if ($webUser->role !== $role) {
-            return $this->redirectWebUser($webUser->role);
+            return $this->redirectWebUser($webUser);
         }
 
         Auth::shouldUse('web');
@@ -43,12 +43,10 @@ class RoleMiddleware
         return $next($request);
     }
 
-    private function redirectWebUser(?string $role): Response
+    private function redirectWebUser($webUser): Response
     {
-        return match ($role) {
-            'kepala_desa' => redirect()->route('kades.dashboard'),
-            'staf_desa'   => redirect()->route('staf.dashboard'),
-            default       => redirect()->route('dashboard'),
-        };
+        $webUser?->loadMissing('perangkat');
+
+        return redirect()->route($webUser ? $webUser->homeRouteName() : 'dashboard');
     }
 }

@@ -16,7 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
-            'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'role'   => \App\Http\Middleware\RoleMiddleware::class,
+            'sekdes' => \App\Http\Middleware\EnsureSekdes::class,
+            'perm'   => \App\Http\Middleware\CheckStaffPermission::class,
         ]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => route('login'));
@@ -26,11 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 return route('admin.dashboard');
             }
 
-            return match (Auth::guard('web')->user()?->role) {
-                'staf_desa'   => route('staf.dashboard'),
-                'kepala_desa' => route('kades.dashboard'),
-                default       => route('dashboard'),
-            };
+            $user = Auth::guard('web')->user();
+
+            return route($user ? $user->homeRouteName() : 'dashboard');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

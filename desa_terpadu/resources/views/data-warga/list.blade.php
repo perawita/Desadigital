@@ -1,6 +1,12 @@
 @php
     $wargaRoutePrefix = $wargaRoutePrefix ?? 'admin.warga';
     $isReadOnly = $isReadOnly ?? false;
+    $canWargaCreate = $canWargaCreate ?? !$isReadOnly;
+    $canWargaEdit = $canWargaEdit ?? !$isReadOnly;
+    $canWargaDelete = $canWargaDelete ?? !$isReadOnly;
+    $canWargaPindah = $canWargaPindah ?? !$isReadOnly;
+    $canWargaExport = $canWargaExport ?? true;
+    $hasAnyRowAction = !$isReadOnly && ($canWargaEdit || $canWargaPindah || $canWargaDelete);
 @endphp
 
 <x-app-layout>
@@ -15,18 +21,22 @@
                     <h3>Data Penduduk &amp; Statistik Database</h3>
                     <p>{{ $isReadOnly ? 'Lihat data warga, status kependudukan (Aktif/Pindah), deteksi duplikat, filter tingkat lanjut, serta ekspor Excel' : 'Kelola data warga, status kependudukan (Aktif/Pindah), anti-duplikat, serta filter tingkat lanjut' }}</p>
                 </div>
-                @unless($isReadOnly)
+                @if($canWargaCreate || $canWargaDelete)
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="toggleAddForm()" class="btn btn-yellow">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                            Tambah Data Baru
-                        </button>
-                        <a href="{{ route($wargaRoutePrefix . '.list', ['action' => 'delete_all', 'confirm' => 'yes']) }}" onclick="return confirmDeleteAll();" class="btn btn-danger">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            Hapus Semua
-                        </a>
+                        @if($canWargaCreate)
+                            <button type="button" onclick="toggleAddForm()" class="btn btn-yellow">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                Tambah Data Baru
+                            </button>
+                        @endif
+                        @if($canWargaDelete)
+                            <a href="{{ route($wargaRoutePrefix . '.list', ['action' => 'delete_all', 'confirm' => 'yes']) }}" onclick="return confirmDeleteAll();" class="btn btn-danger">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                Hapus Semua
+                            </a>
+                        @endif
                     </div>
-                @endunless
+                @endif
             </div>
         </div>
 
@@ -111,7 +121,7 @@
             </div>
         </div>
 
-        @unless($isReadOnly)
+        @if($canWargaCreate)
         {{-- ADD NEW RESIDENT FORM PANEL --}}
         <div id="addFormPanel" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-6 shadow-sm fade-in">
             <div class="flex justify-between items-center mb-4">
@@ -362,22 +372,24 @@
                             {{ $dupBtnLabel }}
                         </a>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer transition-colors shadow-2xs">
-                            <input type="checkbox" id="chk_export_highlight" name="highlight_duplicates" value="1" {{ $highlightDuplicates ? 'checked' : '' }} onchange="syncExportUrl()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                            <span>Warnai Data Duplikat saat Export Excel</span>
-                        </label>
+                    @if($canWargaExport)
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 px-3 py-2 rounded-lg border border-slate-200 cursor-pointer transition-colors shadow-2xs">
+                                <input type="checkbox" id="chk_export_highlight" name="highlight_duplicates" value="1" {{ $highlightDuplicates ? 'checked' : '' }} onchange="syncExportUrl()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                <span>Warnai Data Duplikat saat Export Excel</span>
+                            </label>
 
-                        @php
-                            $exportQueryParams = request()->query();
-                            $exportQueryParams['highlight_duplicates'] = $highlightDuplicates ? '1' : '0';
-                            $exportUrl = route($wargaRoutePrefix . '.export', $exportQueryParams);
-                        @endphp
-                        <a id="btn_export_excel" href="{{ $exportUrl }}" download onclick="if(window.AppUtils) AppUtils.hideLoading();" class="btn btn-secondary text-xs text-emerald-700 border-emerald-300 hover:bg-emerald-50">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                            Export Excel Sesuai Filter
-                        </a>
-                    </div>
+                            @php
+                                $exportQueryParams = request()->query();
+                                $exportQueryParams['highlight_duplicates'] = $highlightDuplicates ? '1' : '0';
+                                $exportUrl = route($wargaRoutePrefix . '.export', $exportQueryParams);
+                            @endphp
+                            <a id="btn_export_excel" href="{{ $exportUrl }}" download onclick="if(window.AppUtils) AppUtils.hideLoading();" class="btn btn-secondary text-xs text-emerald-700 border-emerald-300 hover:bg-emerald-50">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Export Excel Sesuai Filter
+                            </a>
+                        </div>
+                    @endif
                 </div>
             </form>
         </div>
@@ -431,9 +443,9 @@
                         <thead>
                             <tr>
                                 <th class="px-4 py-3 sticky-col">#</th>
-                                @unless($isReadOnly)
+                                @if($hasAnyRowAction)
                                     <th class="px-4 py-3 text-center">Aksi</th>
-                                @endunless
+                                @endif
                                 <th class="px-4 py-3">STATUS WARGA</th>
                                 @foreach ($dbFieldOrder as $field)
                                     <th class="px-4 py-3">{{ strtoupper(str_replace('_', ' ', $field)) }}</th>
@@ -463,23 +475,29 @@
                                 @endphp
                                 <tr style="{{ $trStyle }}">
                                     <td class="px-4 py-3 sticky-col font-mono text-slate-500">{{ $offset + $index + 1 }}</td>
-                                    @unless($isReadOnly)
+                                    @if($hasAnyRowAction)
                                         <td class="px-4 py-3 text-center">
                                             <div class="flex items-center justify-center gap-1.5">
-                                                <a href="{{ route($wargaRoutePrefix . '.list', array_merge(request()->query(), ['action' => 'edit', 'id' => $row['id']])) }}" class="btn btn-secondary text-[11px] py-1 px-2">Edit</a>
-                                                @if ($statusWarga === 'Aktif')
-                                                    <button type="button" onclick="openPindahModal({{ $row['id'] }}, @js($row['nama']))" class="btn btn-secondary text-[11px] py-1 px-2 text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100">Pindah</button>
-                                                @else
-                                                    <form method="POST" action="{{ route($wargaRoutePrefix . '.batalkan-pindah', $row['id']) }}" class="inline" onsubmit="return confirm('Kembalikan status warga {{ $row['nama'] }} ke Aktif?')">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <button type="submit" class="btn btn-secondary text-[11px] py-1 px-2 text-emerald-700 border-emerald-300 bg-emerald-50">Aktifkan</button>
-                                                    </form>
+                                                @if($canWargaEdit)
+                                                    <a href="{{ route($wargaRoutePrefix . '.list', array_merge(request()->query(), ['action' => 'edit', 'id' => $row['id']])) }}" class="btn btn-secondary text-[11px] py-1 px-2">Edit</a>
                                                 @endif
-                                                <a href="{{ route($wargaRoutePrefix . '.list', array_merge(request()->query(), ['action' => 'delete', 'id' => $row['id']])) }}" onclick="return confirm('Apakah Anda yakin ingin menghapus data atas nama {{ $row['nama'] }}?');" class="btn btn-danger text-[11px] py-1 px-2">Hapus</a>
+                                                @if($canWargaPindah)
+                                                    @if ($statusWarga === 'Aktif')
+                                                        <button type="button" onclick="openPindahModal({{ $row['id'] }}, @js($row['nama']))" class="btn btn-secondary text-[11px] py-1 px-2 text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100">Pindah</button>
+                                                    @else
+                                                        <form method="POST" action="{{ route($wargaRoutePrefix . '.batalkan-pindah', $row['id']) }}" class="inline" onsubmit="return confirm('Kembalikan status warga {{ $row['nama'] }} ke Aktif?')">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <button type="submit" class="btn btn-secondary text-[11px] py-1 px-2 text-emerald-700 border-emerald-300 bg-emerald-50">Aktifkan</button>
+                                                        </form>
+                                                    @endif
+                                                @endif
+                                                @if($canWargaDelete)
+                                                    <a href="{{ route($wargaRoutePrefix . '.list', array_merge(request()->query(), ['action' => 'delete', 'id' => $row['id']])) }}" onclick="return confirm('Apakah Anda yakin ingin menghapus data atas nama {{ $row['nama'] }}?');" class="btn btn-danger text-[11px] py-1 px-2">Hapus</a>
+                                                @endif
                                             </div>
                                         </td>
-                                    @endunless
+                                    @endif
                                     <td class="px-4 py-3">
                                         @if ($statusWarga === 'Pindah')
                                             <span class="badge bg-amber-100 text-amber-800 border border-amber-300">Pindah</span>
@@ -614,7 +632,7 @@
         </div>
     </div>
 
-    @unless($isReadOnly)
+    @if($canWargaPindah)
     {{-- Modal Tandai Pindah (Fitur Karombo) --}}
     <div id="modal-pindah" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
@@ -653,5 +671,5 @@
             modal.classList.remove('hidden');
         }
     </script>
-    @endunless
+    @endif
 </x-app-layout>

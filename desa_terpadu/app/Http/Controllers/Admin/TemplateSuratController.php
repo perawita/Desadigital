@@ -39,6 +39,9 @@ class TemplateSuratController extends Controller
             'status'      => $status,
             'routePrefix' => $this->masterSuratRoutePrefix('template_surat'),
             'isReadOnly'  => $this->isMasterSuratReadOnly(),
+            'canCreate'   => $this->canMasterSuratAction('template_surat', 'create'),
+            'canEdit'     => $this->canMasterSuratAction('template_surat', 'edit'),
+            'canDelete'   => $this->canMasterSuratAction('template_surat', 'delete'),
         ]);
     }
 
@@ -48,14 +51,14 @@ class TemplateSuratController extends Controller
         $kopSurat = KopSurat::getSettings();
         $tandaTangan = TandaTangan::getSettings();
         $routePrefix = $this->masterSuratRoutePrefix('template_surat');
-        $dashboardRoute = auth()->user()?->role === 'staf_desa' ? 'staf.dashboard' : 'admin.dashboard';
+        $dashboardRoute = auth()->user()?->role === 'staf_desa' ? auth()->user()->homeRouteName() : 'admin.dashboard';
 
         return view('kades.template_surat.show', compact('template', 'kopSurat', 'tandaTangan', 'routePrefix', 'dashboardRoute'));
     }
 
     public function create()
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('template_surat', 'create');
         $jenisSurats = JenisSurat::all();
         $kopSurat = KopSurat::getSettings();
         $tandaTangan = TandaTangan::getSettings();
@@ -66,7 +69,7 @@ class TemplateSuratController extends Controller
 
     public function store(Request $request)
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('template_surat', 'create');
         $request->validate([
             'nama_surat'     => 'required|string|max:150',
             'judul_surat'    => 'nullable|string|max:150',
@@ -89,7 +92,7 @@ class TemplateSuratController extends Controller
 
     public function edit(string $id)
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('template_surat', 'edit');
         $template = TemplateSurat::findOrFail($id);
         $jenisSurats = JenisSurat::all();
         $kopSurat = KopSurat::getSettings();
@@ -101,7 +104,7 @@ class TemplateSuratController extends Controller
 
     public function update(Request $request, string $id)
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('template_surat', 'edit');
         $request->validate([
             'nama_surat'  => 'required|string|max:150',
             'judul_surat' => 'nullable|string|max:150',
@@ -124,7 +127,7 @@ class TemplateSuratController extends Controller
 
     public function destroy(string $id)
     {
-        $this->abortIfMasterSuratReadOnly();
+        $this->authorizeMasterSuratAction('template_surat', 'delete');
         TemplateSurat::findOrFail($id)->delete();
 
         return redirect()->route($this->masterSuratRoutePrefix('template_surat') . '.index')

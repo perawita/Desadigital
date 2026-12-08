@@ -20,16 +20,18 @@ class UploadController extends Controller
 
     public function index()
     {
-        $this->abortIfWargaReadOnly();
+        $this->authorizeWargaAction('warga_upload.view');
         $existingFiles = $this->datasetRepo->getDatasets();
         $wargaRoutePrefix = $this->wargaRoutePrefix();
+        $canWargaUpload = $this->canWargaPermission('warga_upload.upload');
+        $canWargaImport = $this->canWargaPermission('warga_upload.import');
 
-        return view('data-warga.upload_excel', compact('existingFiles', 'wargaRoutePrefix'));
+        return view('data-warga.upload_excel', compact('existingFiles', 'wargaRoutePrefix', 'canWargaUpload', 'canWargaImport'));
     }
 
     public function store(Request $request)
     {
-        $this->abortIfWargaReadOnly();
+        $this->authorizeWargaAction('warga_upload.upload');
         $uploadRoute = $this->wargaRoutePrefix() . '.upload';
 
         if ($request->input('action') === 'delete') {

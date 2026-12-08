@@ -36,7 +36,7 @@ class TemplateSuratController extends Controller
             'templates'   => $templates,
             'search'      => $search,
             'status'      => $status,
-            'routePrefix' => 'kades.template_surat',
+            'routePrefix' => request()->routeIs('sekdes.*') ? 'sekdes.template_surat' : 'kades.template_surat',
             'isReadOnly'  => true,
         ]);
     }
@@ -47,6 +47,9 @@ class TemplateSuratController extends Controller
         $kopSurat = KopSurat::getSettings();
         $tandaTangan = TandaTangan::getSettings();
 
-        return view('kades.template_surat.show', compact('template', 'kopSurat', 'tandaTangan'));
+        $routePrefix = request()->routeIs('sekdes.*') ? 'sekdes.template_surat' : 'kades.template_surat';
+        $dashboardRoute = request()->routeIs('sekdes.*') ? 'sekdes.dashboard' : 'kades.dashboard';
+
+        return view('kades.template_surat.show', compact('template', 'kopSurat', 'tandaTangan', 'routePrefix', 'dashboardRoute'));
     }
 }

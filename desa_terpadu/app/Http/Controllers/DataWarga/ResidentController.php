@@ -45,10 +45,10 @@ class ResidentController extends Controller
         $listRoute = $wargaRoutePrefix . '.list';
         $isReadOnly = $this->isWargaReadOnly();
 
-        // Handle GET delete / delete_all (hanya untuk Staf Desa)
+        // Handle GET delete / delete_all (hanya untuk Staf Desa berizin)
         $action = $request->query('action');
         if ($action === 'delete' && $request->query('id')) {
-            $this->abortIfWargaReadOnly();
+            $this->authorizeWargaAction('warga_data.delete');
 
             try {
                 $this->residentService->deleteResident((int) $request->query('id'));
@@ -62,7 +62,7 @@ class ResidentController extends Controller
         }
 
         if ($action === 'delete_all' && $request->query('confirm') === 'yes') {
-            $this->abortIfWargaReadOnly();
+            $this->authorizeWargaAction('warga_data.delete');
 
             try {
                 $this->residentService->deleteAllResidents();
@@ -76,11 +76,12 @@ class ResidentController extends Controller
         }
 
         $editData = null;
-        if (!$isReadOnly) {
-            if ($action === 'edit' && $request->query('id')) {
-                $editData = $this->residentRepo->findById((int) $request->query('id'));
-            } elseif ($request->query('edit_id')) {
-                $editData = $this->residentRepo->findById((int) $request->query('edit_id'));
+        if ($action === 'edit' || $request->query('edit_id')) {
+            if ($this->canWargaPermission('warga_data.edit')) {
+                $editId = (int) ($request->query('id') ?: $request->query('edit_id'));
+                if ($editId > 0) {
+                    $editData = $this->residentRepo->findById($editId);
+                }
             }
         }
 
@@ -88,6 +89,11 @@ class ResidentController extends Controller
         $viewData['editData'] = $editData;
         $viewData['wargaRoutePrefix'] = $wargaRoutePrefix;
         $viewData['isReadOnly'] = $isReadOnly;
+        $viewData['canWargaCreate'] = $this->canWargaPermission('warga_data.create');
+        $viewData['canWargaEdit'] = $this->canWargaPermission('warga_data.edit');
+        $viewData['canWargaDelete'] = $this->canWargaPermission('warga_data.delete');
+        $viewData['canWargaPindah'] = $this->canWargaPermission('warga_data.pindah');
+        $viewData['canWargaExport'] = $this->canWargaPermission('warga_data.export');
 
         return view('data-warga.list', $viewData);
     }
@@ -97,6 +103,15 @@ class ResidentController extends Controller
         $this->abortIfWargaReadOnly();
         $listRoute = $this->wargaRoutePrefix() . '.list';
         $action = $request->input('action');
+
+        $permission = match ($action) {
+            'add'    => 'warga_data.create',
+            'update' => 'warga_data.edit',
+            default  => null,
+        };
+        if ($permission !== null) {
+            $this->authorizeWargaAction($permission);
+        }
 
         try {
             if ($action === 'add') {
@@ -122,7 +137,7 @@ class ResidentController extends Controller
 
     public function tandaiPindah(Request $request, string $id)
     {
-        $this->abortIfWargaReadOnly();
+        $this->authorizeWargaAction('warga_data.pindah');
         $request->validate([
             'alamat_tujuan_pindah' => 'required|string|max:255',
             'tanggal_pindah'       => 'required|date',
@@ -150,7 +165,7 @@ class ResidentController extends Controller
 
     public function batalkanPindah(string $id)
     {
-        $this->abortIfWargaReadOnly();
+        $this->authorizeWargaAction('warga_data.pindah');
         $penduduk = Penduduk::findOrFail($id);
         $penduduk->update([
             'status_warga'         => 'Aktif',
