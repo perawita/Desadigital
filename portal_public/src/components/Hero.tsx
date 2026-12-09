@@ -7,12 +7,14 @@ import {
   LogIn 
 } from 'lucide-react';
 import { DigitalDocumentWallet } from './DigitalDocumentWallet';
+import { PortalDesaData } from '../services/portalService';
 
 interface HeroProps {
   onOpenLogin?: () => void;
+  portalData?: PortalDesaData | null;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onOpenLogin }) => {
+export const Hero: React.FC<HeroProps> = ({ onOpenLogin, portalData }) => {
   return (
     <section 
       id="beranda" 
@@ -28,16 +30,28 @@ export const Hero: React.FC<HeroProps> = ({ onOpenLogin }) => {
           {/* Kolom Kiri: Teks & Aksi */}
           <div className="lg:col-span-5 space-y-5 text-center lg:text-left">
             {/* Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.15rem] font-extrabold leading-[1.18] tracking-tight text-balance">
-              Digitalisasi Administrasi Desa dalam{' '}
-              <span className="text-lime inline-block sm:whitespace-nowrap">
-                Satu Sistem.
+            {portalData?.nama_desa && (
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-surface border border-lime/30 text-lime text-xs font-bold tracking-wide">
+                {portalData.nama_desa}
               </span>
+            )}
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.15rem] font-extrabold leading-[1.18] tracking-tight text-balance">
+              {portalData?.hero_judul ? (
+                portalData.hero_judul
+              ) : (
+                <>
+                  Digitalisasi Administrasi Desa dalam{' '}
+                  <span className="text-lime inline-block sm:whitespace-nowrap">
+                    Satu Sistem.
+                  </span>
+                </>
+              )}
             </h1>
 
             {/* Deskripsi */}
             <p className="text-emerald-100/90 text-sm sm:text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
-              Solusi digital untuk membantu pengelolaan data kependudukan dan administrasi desa menjadi lebih mudah, cepat, terstruktur, dan efisien.
+              {portalData?.hero_deskripsi ||
+                'Solusi digital untuk membantu pengelolaan data kependudukan dan administrasi desa menjadi lebih mudah, cepat, terstruktur, dan efisien.'}
             </p>
 
             {/* Tombol CTA: Mulai Sekarang & Masuk ke Aplikasi */}
@@ -59,6 +73,16 @@ export const Hero: React.FC<HeroProps> = ({ onOpenLogin }) => {
                 <LogIn className="w-4 h-4 text-lime group-hover:scale-110 transition-transform" />
                 <span>Masuk ke Aplikasi</span>
               </button>
+            </div>
+
+            <div className="pt-1 flex justify-center lg:justify-start">
+              <a
+                href="#fitur"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-lime/90 hover:text-lime transition-colors group"
+              >
+                <span>Lihat Daftar Informasi Fitur Sistem</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </a>
             </div>
 
             {/* Supporting Information Badges */}

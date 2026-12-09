@@ -10,6 +10,8 @@ import {
 import { LandingPage } from './pages/LandingPage';
 import { CheckoutPageWrapper } from './pages/CheckoutPageWrapper';
 import { LoginPage } from './pages/LoginPage';
+import { VerifikasiSuratPage } from './pages/VerifikasiSuratPage';
+import { FeatureDetailPage } from './pages/FeatureDetailPage';
 import { clearAuthSession } from './services/authService';
 
 /**
@@ -67,10 +69,17 @@ export const App: React.FC = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/portal" element={<LoginPage />} />
 
-        {/* 4. Rute Keluar Sesi -> Bersihkan Sesi & Arahkan Langsung ke Beranda Web Publik */}
+        {/* 4. Halaman Publik Verifikasi Keaslian Surat QR */}
+        <Route path="/verifikasi" element={<VerifikasiSuratPage />} />
+        <Route path="/verifikasi/:kode" element={<VerifikasiSuratPage />} />
+
+        {/* 4b. Halaman Dokumentasi Detail Informasi Fitur */}
+        <Route path="/fitur/:slug" element={<FeatureDetailPage />} />
+
+        {/* 5. Rute Keluar Sesi -> Bersihkan Sesi & Arahkan Langsung ke Beranda Web Publik */}
         <Route path="/logout" element={<LogoutRedirectHandler />} />
 
-        {/* 5. Fallback jika rute tidak cocok, kembalikan ke landing page */}
+        {/* 6. Fallback jika rute tidak cocok, kembalikan ke landing page */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

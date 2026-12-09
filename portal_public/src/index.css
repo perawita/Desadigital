@@ -9,7 +9,7 @@
   }
   
   body {
-    background-color: #F0F8F5;
+    background-color: #F5F7F0;
     color: #183D35;
     font-family: 'Plus Jakarta Sans', sans-serif;
     overflow-x: clip;
@@ -37,6 +37,54 @@
                     radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: 0 0, 16px 16px;
+}
+
+/* Subtle pattern for light sections matching hero */
+.section-pattern {
+  background-image: radial-gradient(rgba(24, 61, 53, 0.06) 1px, transparent 1px),
+                    radial-gradient(rgba(165, 206, 88, 0.14) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+/* Light #F5F7F0 background + crisp grid lines */
+.primary-grid-bg {
+  background-color: #F5F7F0;
+  background-image:
+    linear-gradient(to right, rgba(24, 61, 53, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 61, 53, 0.1) 1px, transparent 1px),
+    radial-gradient(rgba(165, 206, 88, 0.28) 1.25px, transparent 1.25px);
+  background-size: 40px 40px, 40px 40px, 40px 40px;
+}
+
+/* Blinking indicator green <-> yellow */
+@keyframes blinkGreenYellow {
+  0%, 100% {
+    background-color: #22C55E;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+    transform: scale(1);
+  }
+  50% {
+    background-color: #FACC15;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.95);
+    transform: scale(1.2);
+  }
+}
+
+.animate-blink-green-yellow {
+  animation: blinkGreenYellow 1.1s ease-in-out infinite;
+}
+
+/* Hero-inspired interactive card hover */
+.hero-card-interactive {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.3s ease;
+}
+
+.hero-card-interactive:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px -12px rgba(7, 53, 45, 0.18), 0 0 24px -6px rgba(165, 206, 88, 0.45);
 }
 
 /* Glass effect */

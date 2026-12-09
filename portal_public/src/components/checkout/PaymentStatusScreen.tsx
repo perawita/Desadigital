@@ -98,7 +98,7 @@ export const PaymentStatusScreen: React.FC<PaymentStatusScreenProps> = ({
           </h2>
           
           <p className="text-textMuted text-xs sm:text-sm mt-2 max-w-md mx-auto">
-            Selamat, langganan Sistem Informasi Desa untuk <strong className="text-forest font-bold">{orderSession.buyer.villageName || 'Kantor Desa'}</strong> telah aktif.
+            Selamat, langganan Sistem Desa Terpadu untuk <strong className="text-forest font-bold">{orderSession.buyer.villageName || 'Kantor Desa'}</strong> telah aktif.
           </p>
 
           {/* Kartu Ringkasan Bukti Pembayaran */}

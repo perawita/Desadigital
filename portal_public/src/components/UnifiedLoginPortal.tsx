@@ -153,14 +153,14 @@ export const UnifiedLoginPortal: React.FC<UnifiedLoginPortalProps> = ({
               <div className="relative w-20 h-20 sm:w-32 sm:h-32 md:w-44 md:h-44 rounded-2xl sm:rounded-3xl bg-white/10 backdrop-blur-md p-2.5 sm:p-3.5 md:p-4 border border-lime/30 shadow-2xl shadow-forest-dark/60 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
                 <img
                   src="/images/logo.png"
-                  alt="Logo Resmi Sistem Informasi Desa"
+                  alt="Logo Resmi Sistem Desa Terpadu"
                   className="w-full h-full object-contain drop-shadow-xl"
                 />
               </div>
             </div>
 
             <h2 className="font-extrabold text-xl sm:text-2xl md:text-[1.65rem] text-white tracking-tight leading-snug">
-              Sistem Informasi Desa
+              Sistem Desa Terpadu
             </h2>
 
             <p className="text-[11px] sm:text-xs font-bold text-lime uppercase tracking-widest mt-2">
@@ -181,7 +181,7 @@ export const UnifiedLoginPortal: React.FC<UnifiedLoginPortalProps> = ({
                   Portal Masuk Sistem SID
                 </h1>
                 <p className="text-xs sm:text-[13px] text-textMuted mt-1.5 leading-relaxed">
-                  Masuk menggunakan email dan kata sandi akun Anda untuk mengakses dashboard Sistem Informasi Desa.
+                  Masuk menggunakan email dan kata sandi akun Anda untuk mengakses dashboard Sistem Desa Terpadu.
                 </p>
               </div>
               {onClose && (
@@ -421,7 +421,7 @@ export const UnifiedLoginPortal: React.FC<UnifiedLoginPortalProps> = ({
                     <span>Pemulihan Kata Sandi Akun</span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-textMuted">
-                    Hubungi administrator instansi atau tim layanan dukungan Sistem Informasi Desa untuk mengatur ulang kata sandi akun Anda.
+                    Hubungi administrator instansi atau tim layanan dukungan Sistem Desa Terpadu untuk mengatur ulang kata sandi akun Anda.
                   </p>
                   <button
                     type="button"

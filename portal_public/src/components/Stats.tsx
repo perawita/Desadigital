@@ -28,18 +28,18 @@ interface StatsProps {
 
 export const Stats: React.FC<StatsProps> = ({ data }) => {
   const [hasAnimated, setHasAnimated] = useState(false);
-  const [animatedModules, setAnimatedModules] = useState(0);
   const [animatedVillages, setAnimatedVillages] = useState(0);
-  const [animatedTenants, setAnimatedTenants] = useState(0);
+  const [animatedRoles, setAnimatedRoles] = useState(0);
+  const [animatedFeatures, setAnimatedFeatures] = useState(0);
 
   const sectionRef = useRef<HTMLElement>(null);
 
   // Nilai metrik platform (mengutamakan data dinamis dari backend / props)
-  // Default desa dan tenant bernilai null sehingga menampilkan placeholder "—"
+  // Default desa bernilai null sehingga menampilkan placeholder "—"
   const metrics: PlatformMetricsData = {
     registeredVillages: data?.registeredVillages ?? null,
     activeTenants: data?.activeTenants ?? null,
-    modulesCount: data?.modulesCount !== undefined ? data.modulesCount : 6, // 6 modul inti bawaan sistem
+    modulesCount: data?.modulesCount !== undefined ? data.modulesCount : 18,
     availability: data?.availability || '24/7',
   };
 
@@ -57,14 +57,10 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
             const progress = Math.min(elapsed / duration, 1);
             const easeProgress = 1 - Math.pow(1 - progress, 3);
 
-            if (metrics.modulesCount !== null) {
-              setAnimatedModules(Math.floor(metrics.modulesCount * easeProgress));
-            }
+            setAnimatedRoles(Math.max(1, Math.round(5 * easeProgress)));
+            setAnimatedFeatures(Math.max(1, Math.round(18 * easeProgress)));
             if (metrics.registeredVillages !== null) {
               setAnimatedVillages(Math.floor(metrics.registeredVillages * easeProgress));
-            }
-            if (metrics.activeTenants !== null) {
-              setAnimatedTenants(Math.floor(metrics.activeTenants * easeProgress));
             }
 
             if (progress < 1) {
@@ -83,9 +79,9 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
     }
 
     return () => observer.disconnect();
-  }, [hasAnimated, metrics.modulesCount, metrics.registeredVillages, metrics.activeTenants]);
+  }, [hasAnimated, metrics.registeredVillages]);
 
-  // Konfigurasi 4 kartu statistik platform
+  // Konfigurasi 4 kartu statistik platform (non-teknis & mudah dipahami)
   const cards = [
     {
       id: 'desa',
@@ -95,34 +91,31 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
       value: metrics.registeredVillages !== null 
         ? (hasAnimated ? animatedVillages.toLocaleString('id-ID') : '0')
         : '—',
-      badge: metrics.registeredVillages !== null ? 'Terverifikasi' : 'Sinkronisasi API',
-      note: 'Registrasi multi-tenant instansi desa',
+      badge: metrics.registeredVillages !== null ? 'Terverifikasi' : 'Data Terkini',
+      note: 'Pemerintah desa yang menggunakan SID',
       isPlaceholder: metrics.registeredVillages === null,
     },
     {
-      id: 'tenant',
-      title: 'Tenant Aktif',
-      subtitle: 'Instance aktif terisolasi & operasional',
+      id: 'peran',
+      title: 'Peran Pengguna',
+      subtitle: 'Pembagian hak akses yang jelas',
       icon: Server,
-      value: metrics.activeTenants !== null 
-        ? (hasAnimated ? animatedTenants.toLocaleString('id-ID') : '0')
-        : '—',
-      badge: metrics.activeTenants !== null ? 'Online' : 'Database Multi-Tenant',
-      note: 'Database mandiri per entitas desa',
-      isPlaceholder: metrics.activeTenants === null,
+      value: hasAnimated ? `${animatedRoles}` : '5',
+      unit: 'Peran',
+      badge: 'Terstruktur',
+      note: 'Admin, Kades, Sekdes, Staf & Warga',
+      isPlaceholder: false,
     },
     {
-      id: 'modul',
-      title: 'Modul Aplikasi',
-      subtitle: 'Fitur administrasi siap pakai',
+      id: 'fitur',
+      title: 'Layanan Siap Pakai',
+      subtitle: 'Fitur administrasi & surat desa',
       icon: Layers,
-      value: metrics.modulesCount !== null 
-        ? (hasAnimated ? `${animatedModules}` : '0')
-        : '—',
-      unit: metrics.modulesCount !== null ? 'Modul' : undefined,
-      badge: 'Full Suite',
-      note: 'Kependudukan, mutasi, surat & wilayah',
-      isPlaceholder: metrics.modulesCount === null,
+      value: hasAnimated ? `${animatedFeatures}` : '18',
+      unit: 'Fitur',
+      badge: 'Lengkap',
+      note: 'Kependudukan, surat, laporan & portal',
+      isPlaceholder: false,
     },
     {
       id: 'akses',
@@ -131,8 +124,8 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
       icon: Clock,
       value: metrics.availability,
       unit: '',
-      badge: 'High Availability',
-      note: 'Cloud uptime & redundancy terjamin',
+      badge: 'Selalu Aktif',
+      note: 'Pelayanan dan arsip tetap dapat diakses',
       isPlaceholder: false,
     },
   ];
@@ -141,9 +134,13 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
     <section
       id="statistik"
       ref={sectionRef}
-      className="py-16 md:py-24 bg-bgMint relative overflow-hidden"
+      className="py-16 md:py-24 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Hero-style ambient glow */}
+      <div className="absolute -top-24 -right-24 w-80 h-80 bg-lime/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Header Section */}
         <div className="text-center max-w-3xl mx-auto mb-14">
@@ -155,14 +152,14 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
             Satu platform digital untuk mendukung pengelolaan administrasi desa yang lebih modern, terintegrasi, dan efisien.
           </p>
 
-          {/* Indikator Status Integrasi Real-Time */}
-          <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white border border-emerald-100/90 text-xs text-textMuted shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lime opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-forest"></span>
+          {/* Indikator Status Layanan (Titik kedip hijau-kuning) */}
+          <div className="mt-4 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-xl bg-white border border-emerald-100/90 text-xs text-textMuted shadow-sm">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 animate-blink-green-yellow"></span>
             </span>
-            <span className="font-semibold text-forest">Multi-Tenant Engine:</span>
-            <span>Data live terhubung ke arsitektur cloud terdistribusi</span>
+            <span className="font-semibold text-forest">Sistem Terpadu:</span>
+            <span>Mendukung pelayanan administrasi desa yang cepat dan tertib</span>
           </div>
         </div>
 
@@ -173,7 +170,7 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
             return (
               <div
                 key={card.id}
-                className="group bg-white rounded-2xl p-6 border border-emerald-100 shadow-soft hover:shadow-card-hover hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden flex flex-col justify-between"
+                className="group bg-white/95 backdrop-blur-sm rounded-2xl p-6 border border-emerald-100 hover:border-lime shadow-soft hero-card-interactive relative overflow-hidden flex flex-col justify-between"
               >
                 {/* Accent Top Border Line */}
                 <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-forest via-lime to-forest opacity-80 group-hover:opacity-100 transition-opacity" />
@@ -228,31 +225,32 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
           })}
         </div>
 
-        {/* Infrastructure & Multi-Tenant Highlights Banner */}
-        <div className="mt-8 bg-white rounded-2xl p-5 sm:p-6 border border-emerald-100 shadow-soft max-w-4xl mx-auto">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* Security & Separation Highlights Banner (Hero Forest Style) */}
+        <div className="mt-8 bg-forest text-white hero-pattern rounded-2xl p-5 sm:p-6 border border-forest-light shadow-xl max-w-4xl mx-auto relative overflow-hidden">
+          <div className="absolute -right-12 -top-12 w-40 h-40 bg-lime/15 rounded-full blur-2xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-forest text-lime flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-lime text-forest flex items-center justify-center shrink-0 shadow-glow-lime">
                 <Cloud className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-bold text-forest">
-                  Arsitektur Multi-Tenant Berbasis Standar Pemerintahan
+                <h4 className="text-xs sm:text-sm font-bold text-white">
+                  Keamanan & Privasi Data Setiap Desa Terjaga
                 </h4>
-                <p className="text-[11px] text-textMuted">
-                  Isolasi skema database penuh antar desa untuk menjamin kerahasiaan dan privasi data kependudukan.
+                <p className="text-[11px] text-emerald-100/85">
+                  Data kependudukan setiap desa disimpan secara terpisah dan aman sehingga tidak tercampur dengan desa lainnya.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bgMint border border-softGreen text-[11px] font-semibold text-forest">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-forest-surface border border-lime/30 text-[11px] font-semibold text-lime">
                 <Activity className="w-3.5 h-3.5 text-lime" />
-                <span>Uptime SLA 99.9%</span>
+                <span>Akses Stabil & Cepat</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bgMint border border-softGreen text-[11px] font-semibold text-forest">
-                <CheckCircle2 className="w-3.5 h-3.5 text-forest" />
-                <span>Auto-Backup Harian</span>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-forest-surface border border-white/15 text-[11px] font-semibold text-emerald-100">
+                <CheckCircle2 className="w-3.5 h-3.5 text-lime" />
+                <span>Cadangan Data Harian</span>
               </div>
             </div>
           </div>

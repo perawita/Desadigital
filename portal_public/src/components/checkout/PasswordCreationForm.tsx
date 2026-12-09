@@ -100,7 +100,7 @@ export const PasswordCreationForm: React.FC<PasswordCreationFormProps> = ({
             </span>
           </div>
           <p className="text-xs text-textMuted mt-1 leading-relaxed">
-            Tetapkan kata sandi akun administrator untuk login ke sistem informasi desa dan dashboard tenant cloud mandiri.
+            Tetapkan kata sandi akun administrator untuk login ke Sistem Desa Terpadu dan dashboard tenant cloud mandiri.
           </p>
         </div>
 

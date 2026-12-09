@@ -308,7 +308,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         const orderRef = buyerInfo.createdTenant?.subscription?.invoice_number || `INV-TENA-${Date.now().toString().slice(-6)}`;
         const tenantDomain = buyerInfo.createdTenant?.tenant?.full_domain || `${cleanSubdomain}.desadigital.id`;
 
-        const text = `Halo Admin Layanan Sistem Informasi Desa (SID),
+        const text = `Halo Admin Layanan Sistem Desa Terpadu (SID),
 
 Saya ingin mengonfirmasi pesanan paket berlangganan SID untuk desa kami:
 
@@ -396,7 +396,7 @@ Instansi tenant dan password akun telah berhasil dikonfigurasi di sistem backend
                   Checkout Langganan SID
                 </h1>
                 <p className="text-[11px] text-textMuted hidden sm:block truncate">
-                  Sistem Informasi Desa Terintegrasi
+                  Sistem Desa Terpadu Terintegrasi
                 </p>
               </div>
             </div>

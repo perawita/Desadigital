@@ -32,7 +32,7 @@ export const LoginPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-lime animate-pulse" />
             <span className="text-xs text-lime font-semibold">
-              Sistem Informasi Desa
+              Sistem Desa Terpadu
             </span>
           </div>
         </div>
@@ -54,7 +54,7 @@ export const LoginPage: React.FC = () => {
       {/* Simple Footer */}
       <footer className="bg-forest-dark text-white/70 py-4 px-4 text-center text-xs border-t border-white/5">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>Copyright © 2026 Sistem Informasi Desa. Dilindungi Enkripsi SSL 256-bit.</span>
+          <span>Copyright © 2026 Sistem Desa Terpadu. Dilindungi Enkripsi SSL 256-bit.</span>
           <span className="text-lime text-[11px] font-medium">Standar Keamanan SIAK &amp; Tata Kelola Desa</span>
         </div>
       </footer>

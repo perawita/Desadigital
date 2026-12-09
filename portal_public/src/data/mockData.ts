@@ -831,7 +831,7 @@ export const MOCK_DEMO_PRESETS: DemoPresetItem[] = [
 // 9. KONFIGURASI PLATFORM & KONTAK RESMI (SINGLE SOURCE OF TRUTH)
 // ============================================================================
 export const MOCK_PLATFORM_CONFIG = {
-  platformName: 'Sistem Informasi Desa (SID)',
+  platformName: 'Sistem Desa Terpadu (SID)',
   tagline: 'Pemerintahan & Kependudukan Desa Cerdas',
   hotlineWhatsApp: '+62 811-2345-6789',
   hotlineWhatsAppRaw: '6281123456789',
@@ -840,7 +840,7 @@ export const MOCK_PLATFORM_CONFIG = {
   officialPhone: '(021) 8765-4321',
   officeAddress: 'Jl. Raya Praja Desa No. 12, Kecamatan Sukamaju, Kabupaten Indonesia 40123',
   operationalHours: 'Senin – Jumat : 08.00 – 15.00 WIB',
-  copyright: 'Copyright © 2026 Sistem Informasi Desa. All Rights Reserved.',
+  copyright: 'Copyright © 2026 Sistem Desa Terpadu. All Rights Reserved.',
   subdomainSuffix: '.desadigital.id',
 };
 

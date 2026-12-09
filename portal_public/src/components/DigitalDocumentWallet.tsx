@@ -40,9 +40,32 @@ export const DigitalDocumentWallet: React.FC = () => {
   
   // State interaksi
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedIconCardId, setSelectedIconCardId] = useState<string | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isMobile, setIsMobile] = useState(false);
+
+  // Mapping 9 ikon orbit ke 7 kartu fitur yang sesuai
+  const iconToCardMap: Record<string, string> = {
+    fingerprint: 'ktp',
+    layers: 'kk',
+    stamp: 'surat',
+    zap: 'pengajuan',
+    sparkles: 'pengajuan',
+    trending: 'laporan',
+    database: 'database',
+    qrcode: 'tte',
+    shield: 'tte',
+  };
+
+  // Refs animasi persisten agar tidak reset/teleport saat isOpen berubah
+  const isOpenRef = useRef(isOpen || Boolean(selectedIconCardId));
+  const baseAngleRef = useRef(0);
+  const openFactorRef = useRef(0);
+
+  useEffect(() => {
+    isOpenRef.current = isOpen || Boolean(selectedIconCardId);
+  }, [isOpen, selectedIconCardId]);
 
   // Refs untuk 9 ikon yang bergerak pada orbit terluar
   const orbitIconRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -133,21 +156,20 @@ export const DigitalDocumentWallet: React.FC = () => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Animasi Orbit: Muter Terus-Menerus Saat Tertutup, dan Berhenti Berputar Saat Terbuka
+  // Animasi Orbit: Muter Terus-Menerus Saat Tertutup, dan Melambat Halus Hingga Berhenti Saat Terbuka
   useEffect(() => {
     let animId: number;
-    let baseAngle = 0;
-    let openFactor = isOpen ? 1 : 0;
-    
+
     const animate = () => {
-      // Lerp transisi status buka/tutup secara halus
-      const targetFactor = isOpen ? 1 : 0;
-      openFactor += (targetFactor - openFactor) * 0.08;
+      // Lerp transisi status buka/tutup secara halus tanpa mereset sudut orbit
+      const targetFactor = isOpenRef.current ? 1 : 0;
+      openFactorRef.current += (targetFactor - openFactorRef.current) * 0.08;
+      const openFactor = openFactorRef.current;
 
       // HANYA BERPUTAR SAAT TERTUTUP (openFactor mendekati 0)
-      // Saat terbuka (openFactor = 1), kecepatan = 0 (berhenti total, tidak muter)
-      const currentSpeed = (1 - openFactor) * 0.0038;
-      baseAngle = (baseAngle + currentSpeed) % (Math.PI * 2);
+      const currentSpeed = Math.max(0, 1 - openFactor) * 0.0038;
+      baseAngleRef.current = (baseAngleRef.current + currentSpeed) % (Math.PI * 2);
+      const baseAngle = baseAngleRef.current;
 
       // Radius elips adaptif:
       // Saat tertutup: rx: 335px, ry: 195px (melingkari wallet tertutup secara pas)
@@ -187,7 +209,7 @@ export const DigitalDocumentWallet: React.FC = () => {
 
     animId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animId);
-  }, [isOpen]);
+  }, []);
 
   // Parallax tilt mengikuti kursor mouse saat bergerak
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -208,19 +230,29 @@ export const DigitalDocumentWallet: React.FC = () => {
   const handleMouseLeave = () => {
     if (!isMobile) {
       setIsOpen(false);
+      setSelectedIconCardId(null);
       setActiveCardId(null);
     }
     setTilt({ x: 0, y: 0 });
   };
 
   const handleMouseEnter = () => {
-    if (!isMobile) {
+    if (!isMobile && !selectedIconCardId) {
       setIsOpen(true);
     }
   };
 
   const handleWalletClick = () => {
+    setSelectedIconCardId(null);
     setIsOpen(prev => !prev);
+  };
+
+  const handleOrbitIconClick = (e: React.MouseEvent, iconId: string) => {
+    e.stopPropagation();
+    const mappedCardId = iconToCardMap[iconId] || 'ktp';
+    setIsOpen(false);
+    setSelectedIconCardId(prev => (prev === mappedCardId ? null : mappedCardId));
+    setActiveCardId(mappedCardId);
   };
 
   // 7 Kartu Dokumen Administrasi Desa
@@ -470,7 +502,11 @@ export const DigitalDocumentWallet: React.FC = () => {
         - Outer container: mengatur responsive scaling & floating idle animation
         - Inner stage: mengatur rotasi 3D tilt mengikuti kursor mouse
       */}
-      <div className={`relative z-10 w-full max-w-[500px] sm:max-w-[560px] h-[400px] sm:h-[440px] flex items-center justify-center transform scale-[0.52] xs:scale-[0.62] sm:scale-[0.78] md:scale-[0.88] lg:scale-100 ${!isOpen ? 'animate-wallet-idle' : ''}`}>
+      <div className="relative z-10 w-full max-w-[500px] sm:max-w-[560px] h-[400px] sm:h-[440px] flex items-center justify-center transform scale-[0.52] xs:scale-[0.62] sm:scale-[0.78] md:scale-[0.88] lg:scale-100">
+        <div
+          className="relative w-full h-full flex items-center justify-center animate-wallet-idle"
+          style={{ animationPlayState: isOpen ? 'paused' : 'running' }}
+        >
         <div 
           className="relative w-full h-full flex items-center justify-center transition-transform duration-300 ease-out"
           style={{
@@ -482,32 +518,40 @@ export const DigitalDocumentWallet: React.FC = () => {
           {/* ============================================================ */}
           {/* 9 IKON 3D BULAT YANG MENGORBIT DI LINTASAN TERLUAR SECARA KONTINU */}
           {/* ============================================================ */}
-          {orbitIconsData.map((item, idx) => (
-            <div
-              key={item.id}
-              ref={el => { orbitIconRefs.current[idx] = el; }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none will-change-transform pointer-events-none"
-              style={{
-                transformStyle: 'preserve-3d',
-              }}
-              title={item.name}
-            >
-              <div 
-                className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full ${item.bg} ${item.border} ${item.glow} flex items-center justify-center text-forest font-black backdrop-blur-xs transition-shadow duration-300 hover:scale-115 cursor-pointer`}
+          {orbitIconsData.map((item, idx) => {
+            const mappedCardId = iconToCardMap[item.id];
+            const isIconSelected = selectedIconCardId === mappedCardId;
+            return (
+              <div
+                key={item.id}
+                ref={el => { orbitIconRefs.current[idx] = el; }}
+                onClick={(e) => handleOrbitIconClick(e, item.id)}
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none will-change-transform pointer-events-auto"
+                style={{
+                  transformStyle: 'preserve-3d',
+                }}
+                title={`Lihat ${item.name}`}
               >
-                {item.icon}
-                
-                {/* Refleksi Glossy Halus */}
-                <div className="absolute top-0.5 left-1.5 right-1.5 h-3 bg-gradient-to-b from-white/70 to-transparent rounded-t-full pointer-events-none" />
+                <div 
+                  className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full ${item.bg} ${item.border} ${item.glow} flex items-center justify-center text-forest font-black backdrop-blur-xs transition-all duration-300 hover:scale-110 cursor-pointer ${
+                    isIconSelected ? 'ring-4 ring-lime scale-110' : ''
+                  }`}
+                >
+                  {item.icon}
+                  
+                  {/* Refleksi Glossy Halus */}
+                  <div className="absolute top-0.5 left-1.5 right-1.5 h-3 bg-gradient-to-b from-white/70 to-transparent rounded-t-full pointer-events-none" />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {/* ============================================================ */}
           {/* KELOMPOK 7 KARTU DOKUMEN DIGITAL (TERSEBAR LEGA & 100% TERBACA) */}
           {/* ============================================================ */}
           {documentCards.map((card, idx) => {
-            const isCardActive = activeCardId === card.id;
+            const isSingleSelected = !isOpen && selectedIconCardId === card.id;
+            const isCardActive = activeCardId === card.id || isSingleSelected;
             
             const transformStyle = isOpen
               ? `translate3d(${card.explodedTransform.x}px, ${card.explodedTransform.y}px, ${card.explodedTransform.z + (isCardActive ? 45 : 0)}px) 
@@ -515,11 +559,13 @@ export const DigitalDocumentWallet: React.FC = () => {
                  rotateY(${card.explodedTransform.rotateY}deg) 
                  rotateZ(${card.explodedTransform.rotateZ}deg) 
                  scale(${isCardActive ? 1.06 : 1})`
-              : `translate3d(0px, ${-idx * 6 - 8}px, ${-idx * 5 + 10}px) 
-                 rotateX(-10deg) 
-                 rotateY(0deg) 
-                 rotateZ(${(idx - 3) * 1.5}deg) 
-                 scale(${1 - idx * 0.025})`;
+              : isSingleSelected
+                ? `translate3d(0px, -175px, 165px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.14)`
+                : `translate3d(0px, ${-idx * 6 - 8}px, ${-idx * 5 + 10}px) 
+                   rotateX(-10deg) 
+                   rotateY(0deg) 
+                   rotateZ(${(idx - 3) * 1.5}deg) 
+                   scale(${1 - idx * 0.025})`;
 
             return (
               <div
@@ -728,6 +774,7 @@ export const DigitalDocumentWallet: React.FC = () => {
 
           </div>
 
+        </div>
         </div>
       </div>
 

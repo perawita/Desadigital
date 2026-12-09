@@ -1,41 +1,42 @@
 import React from 'react';
-import { UserPlus, Sliders, Database, FileSpreadsheet, ArrowRight } from 'lucide-react';
+import { FilePlus2, ClipboardCheck, Stamp, QrCode, ArrowRight } from 'lucide-react';
 
 export const Workflow: React.FC = () => {
   const steps = [
     {
       step: '01',
-      title: 'Data Penduduk',
-      desc: 'Data kependudukan dimasukkan ke dalam sistem melalui entri formulir terstandar atau impor berkas.',
-      icon: UserPlus,
-      tag: 'Input Data',
+      title: 'Pengajuan Masyarakat',
+      desc: 'Warga login dengan NIK & PIN, memilih jenis surat, memvalidasi kelayakan, dan mengunggah berkas persyaratan (status Menunggu).',
+      icon: FilePlus2,
+      tag: 'Masyarakat',
     },
     {
       step: '02',
-      title: 'Pengelolaan Data',
-      desc: 'Petugas melakukan pengelolaan, verifikasi berkas, dan pembaruan informasi status kependudukan secara real-time.',
-      icon: Sliders,
-      tag: 'Verifikasi & Validasi',
+      title: 'Verifikasi Sekretariat',
+      desc: 'Sekretariat Desa memeriksa kelengkapan berkas lalu meneruskan ke Kepala Desa, mengembalikan untuk perbaikan, atau menolak pengajuan.',
+      icon: ClipboardCheck,
+      tag: 'Sekdes / Staf',
     },
     {
       step: '03',
-      title: 'Penyimpanan Data',
-      desc: 'Informasi tersimpan secara terpusat dalam database terenkripsi dengan backup berkala dan keamanan terjamin.',
-      icon: Database,
-      tag: 'Cloud & Database',
+      title: 'Persetujuan Kepala Desa',
+      desc: 'Kepala Desa meninjau pengajuan Menunggu Kades dan memberikan persetujuan akhir untuk menerbitkan nomor surat, PDF, dan QR Code resmi.',
+      icon: Stamp,
+      tag: 'Kepala Desa',
     },
     {
       step: '04',
-      title: 'Laporan',
-      desc: 'Data dapat disajikan menjadi informasi statistik kependudukan, laporan rekapitulasi, dan surat siap cetak.',
-      icon: FileSpreadsheet,
-      tag: 'Output & Arsip',
+      title: 'Unduh & Verifikasi QR',
+      desc: 'Warga mengunduh PDF surat resmi berstatus Disetujui, sementara keaslian surat dapat diperiksa publik melalui halaman verifikasi QR.',
+      icon: QrCode,
+      tag: 'Publik & Arsip',
     },
   ];
 
   return (
-    <section id="alur" className="py-20 md:py-28 bg-bgMint relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="alur" className="py-20 md:py-28 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5">
+      <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-lime/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
@@ -58,8 +59,9 @@ export const Workflow: React.FC = () => {
               return (
                 <div
                   key={index}
-                  className="group bg-white rounded-2xl p-6 border border-emerald-100 shadow-soft hover:shadow-card-hover hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between"
+                  className="group bg-white/95 backdrop-blur-sm rounded-2xl p-6 border border-emerald-100 hover:border-lime shadow-soft hero-card-interactive flex flex-col justify-between relative overflow-hidden"
                 >
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-forest via-lime to-forest opacity-0 group-hover:opacity-100 transition-opacity" />
                   <div>
                     {/* Step Number & Icon */}
                     <div className="flex items-center justify-between mb-5">

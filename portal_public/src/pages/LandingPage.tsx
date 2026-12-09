@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { Hero } from '../components/Hero';
@@ -12,10 +12,25 @@ import { PackagePricingConfig, BillingDuration } from '../types/pricing';
 import { CTA } from '../components/CTA';
 import { Footer } from '../components/Footer';
 import { LoginModal } from '../components/LoginModal';
+import { fetchPortalDesaData, PortalDesaData } from '../services/portalService';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [portalData, setPortalData] = useState<PortalDesaData | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchPortalDesaData()
+      .then((res) => {
+        if (active && res.data) {
+          setPortalData(res.data);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleOpenLogin = () => {
     setIsLoginModalOpen(true);
@@ -31,7 +46,7 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bgMint flex flex-col font-sans selection:bg-lime selection:text-forest">
+    <div className="min-h-screen bg-[#F5F7F0] flex flex-col font-sans selection:bg-lime selection:text-forest">
       {/* Sticky Modern Navbar */}
       <Navbar 
         onOpenLogin={handleOpenLogin} 
@@ -40,7 +55,7 @@ export const LandingPage: React.FC = () => {
       {/* Main Landing Page Content */}
       <main className="flex-grow">
         {/* 1. Hero Section */}
-        <Hero onOpenLogin={handleOpenLogin} />
+        <Hero onOpenLogin={handleOpenLogin} portalData={portalData} />
 
         {/* 2. Platform dalam Angka */}
         <Stats />
@@ -61,11 +76,11 @@ export const LandingPage: React.FC = () => {
         <Pricing onSelectPackage={handleSelectPackage} />
 
         {/* 8. Call To Action */}
-        <CTA onOpenLogin={handleOpenLogin} />
+        <CTA />
       </main>
 
       {/* 9. Footer */}
-      <Footer />
+      <Footer portalData={portalData} />
 
       {/* Access Portal / Login Gateway Modal */}
       <LoginModal 

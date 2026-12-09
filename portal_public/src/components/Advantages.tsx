@@ -30,8 +30,9 @@ export const Advantages: React.FC = () => {
   ];
 
   return (
-    <section id="keunggulan" className="py-20 md:py-24 bg-white relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="keunggulan" className="py-20 md:py-24 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5">
+      <div className="absolute -top-20 -right-20 w-72 h-72 bg-lime/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
@@ -50,12 +51,13 @@ export const Advantages: React.FC = () => {
             return (
               <div
                 key={idx}
-                className="group p-6 rounded-2xl bg-bgMint border border-softGreen hover:border-lime hover:bg-white transition-all duration-300 hover:shadow-card-hover flex flex-col justify-between"
+                className="group p-6 rounded-2xl bg-bgMint/85 backdrop-blur-sm border border-softGreen hover:border-lime hover:bg-white hero-card-interactive flex flex-col justify-between relative overflow-hidden"
               >
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-forest via-lime to-forest opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div>
                   {/* Icon & Index Badge */}
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-xl bg-forest text-lime flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-xl bg-forest text-lime flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:shadow-glow-lime transition-all duration-300">
                       <Icon className="w-6 h-6 stroke-[2]" />
                     </div>
                     <span className="text-[11px] font-mono font-bold text-forest bg-white px-2.5 py-1 rounded-lg border border-softGreen">
