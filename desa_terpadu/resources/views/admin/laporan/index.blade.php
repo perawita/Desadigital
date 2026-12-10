@@ -28,7 +28,7 @@
     </div>
 
     {{-- Header Banner --}}
-    <div class="no-print" style="background:linear-gradient(135deg,#0f4c2a 0%,#15803d 60%,#16a34a 100%);border-radius:16px;overflow:visible;margin-bottom:24px;position:relative;padding:28px 32px;">
+    <div class="no-print bento-hero" style="overflow:visible;margin-bottom:20px;padding:26px 30px;">
         <div style="position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
             <div>
                 <p style="color:rgba(255,255,255,.65);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">Sistem Layanan Surat · Desa Karombo</p>

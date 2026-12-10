@@ -84,10 +84,11 @@
                         <label class="f-label" style="font-size:.65rem">NIK</label>
                         <input id="f-nik" class="f-input" style="font-size:.8rem;padding:7px 10px;background:#f9fafb;color:#6b7280" type="text" value="{{ old('nik', $p->no_nik) }}" readonly>
                     </div>
+                    @php $wargaFieldOptions = \App\Models\Penduduk::fieldOptions(); @endphp
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
                         <div>
                             <label class="f-label" style="font-size:.65rem">Tempat Lahir</label>
-                            <input id="f-tempat" class="f-input" style="font-size:.8rem;padding:7px 10px" type="text" value="{{ old('tempat_lahir', $p->tempat_lahir) }}" placeholder="Kota">
+                            <x-warga-select-field id="f-tempat" :value="old('tempat_lahir', $p->tempat_lahir)" :options="$wargaFieldOptions['tempat_lahir']" placeholder="Pilih tempat lahir" custom-placeholder="Ketik kota..." />
                         </div>
                         <div>
                             <label class="f-label" style="font-size:.65rem">Tgl. Lahir</label>
@@ -103,17 +104,19 @@
                     </div>
                     <div>
                         <label class="f-label" style="font-size:.65rem">Status Perkawinan</label>
-                        <div id="f-status-kawin-display" style="width:100%;padding:7px 10px;background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.8rem;color:#374151;cursor:not-allowed">
-                            {{ $p->status_perkawinan ?? 'Belum Kawin' }}
-                        </div>
+                        <x-warga-select-field id="f-status-kawin" :value="old('status_perkawinan', $p->status_perkawinan ?? 'Belum Kawin')" :options="$wargaFieldOptions['status_perkawinan']" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
+                    </div>
+                    <div>
+                        <label class="f-label" style="font-size:.65rem">Kewarganegaraan</label>
+                        <x-warga-select-field id="f-kwn" :value="old('kewarganegaraan', $p->kewarganegaraan ?? 'WNI')" :options="$wargaFieldOptions['kewarganegaraan']" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
                     </div>
                     <div>
                         <label class="f-label" style="font-size:.65rem">Agama</label>
-                        <input id="f-agama" class="f-input" style="font-size:.8rem;padding:7px 10px" type="text" value="{{ old('agama', $p->agama) }}" placeholder="Agama">
+                        <x-warga-select-field id="f-agama" :value="old('agama', $p->agama)" :options="$wargaFieldOptions['agama']" placeholder="Pilih agama" custom-placeholder="Ketik agama..." />
                     </div>
                     <div>
                         <label class="f-label" style="font-size:.65rem">Pekerjaan</label>
-                        <input id="f-pekerjaan" class="f-input" style="font-size:.8rem;padding:7px 10px" type="text" value="{{ old('pekerjaan', $p->pekerjaan) }}" placeholder="Pekerjaan">
+                        <x-warga-select-field id="f-pekerjaan" :value="old('pekerjaan', $p->pekerjaan)" :options="$wargaFieldOptions['pekerjaan']" placeholder="Pilih pekerjaan" custom-placeholder="Ketik pekerjaan..." />
                     </div>
                     <div>
                         <label class="f-label" style="font-size:.65rem">Alamat</label>
@@ -187,6 +190,7 @@
                     <input type="hidden" name="tanggal_lahir"     id="hidden-tgl">
                     <input type="hidden" name="jenis_kelamin"     id="hidden-gender">
                     <input type="hidden" name="status_perkawinan" id="hidden-status-kawin">
+                    <input type="hidden" name="kewarganegaraan"   id="hidden-kwn">
                     <input type="hidden" name="agama"             id="hidden-agama">
                     <input type="hidden" name="pekerjaan"         id="hidden-pekerjaan">
                     <input type="hidden" name="alamat"            id="hidden-alamat">
@@ -249,22 +253,23 @@
 
         {{-- PANEL 2+3: PREVIEW --}}
         <div style="grid-column: 2 / 4">
-            <div class="g-card" style="margin-bottom:12px">
-                <div style="padding:10px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f3f4f6">
-                    <div id="live-dot" style="width:8px;height:8px;border-radius:50%;background:#d1d5db"></div>
-                    <span style="font-size:.78rem;font-weight:700;color:#374151">Preview Surat</span>
-                    <span id="live-label" style="font-size:.7rem;color:#9ca3af;margin-left:4px">&mdash; Pilih jenis surat dahulu</span>
-                    <div style="margin-left:auto;display:flex;gap:8px">
-                        <span style="font-size:.68rem;color:#9ca3af;background:#f3f4f6;padding:3px 8px;border-radius:99px">Preview tidak tersimpan</span>
+            <div class="g-card">
+                <div class="g-card-header">
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div id="live-dot" style="width:9px;height:9px;border-radius:50%;background:#d1d5db;flex-shrink:0"></div>
+                        <div>
+                            <h3>Preview Surat</h3>
+                            <p id="live-label">Pilih jenis surat dahulu</p>
+                        </div>
                     </div>
+                    <span class="badge-green"><span class="badge-dot" style="background:#16a34a"></span>Live Preview</span>
                 </div>
-                <div style="padding:10px 18px;background:#fafafa">
-                    <p style="font-size:.72rem;color:#6b7280">Data yang diedit di form kiri hanya untuk preview. Pengajuan tetap diverifikasi admin berdasarkan data NIK Anda.</p>
+                <div style="padding:10px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0">
+                    <p style="font-size:.72rem;color:#64748b">Data yang diedit di form kiri hanya untuk preview. Pengajuan tetap diverifikasi admin berdasarkan data NIK Anda.</p>
                 </div>
-            </div>
 
-            <div style="position:relative">
-                <div id="preview-paper" style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:48px 56px;box-shadow:0 4px 24px rgba(0,0,0,.09);font-family:'Times New Roman',serif;min-height:600px;position:relative">
+            <div class="bg-slate-200/80 p-5 sm:p-7" style="position:relative">
+                <div id="preview-paper" style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:48px 56px;box-shadow:0 4px 24px rgba(0,0,0,.12);font-family:'Times New Roman',serif;min-height:600px;position:relative">
 
                     <div id="preview-placeholder" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px">
                         <svg width="60" height="60" fill="none" stroke="#e5e7eb" stroke-width="1" viewBox="0 0 24 24" style="margin-bottom:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -393,13 +398,15 @@
         const fTempat    = document.getElementById('f-tempat');
         const fTgl       = document.getElementById('f-tgl');
         const fGender    = document.getElementById('f-gender');
-        const statusKawinVal = document.getElementById('f-status-kawin-display')?.textContent.trim() || '{{ $p->status_perkawinan ?? "Belum Kawin" }}';
+        const fStatusKawin = document.getElementById('f-status-kawin');
+        const fKwn       = document.getElementById('f-kwn');
         const fAgama     = document.getElementById('f-agama');
         const fPekerjaan = document.getElementById('f-pekerjaan');
         const fAlamat    = document.getElementById('f-alamat');
         const fKeperluan = document.getElementById('f-keperluan');
 
-        document.getElementById('hidden-status-kawin').value = statusKawinVal;
+        document.getElementById('hidden-status-kawin').value = fStatusKawin?.value || '{{ $p->status_perkawinan ?? "Belum Kawin" }}';
+        document.getElementById('hidden-kwn').value = fKwn?.value || '{{ $p->kewarganegaraan ?? "WNI" }}';
 
         let rawPembuka = '';
         let rawPenutup = '';
@@ -427,7 +434,7 @@
                 .replaceAll('{$tempat_lahir}',     fTempat.value || '-')
                 .replaceAll('{$tanggal_lahir}',    formatDate(tglVal))
                 .replaceAll('{$jenis_kelamin}',    fGender.value || '-')
-                .replaceAll('{$status_perkawinan}',statusKawinVal)
+                .replaceAll('{$status_perkawinan}', fStatusKawin?.value || '-')
                 .replaceAll('{$agama}',            fAgama.value || '-')
                 .replaceAll('{$pekerjaan}',        fPekerjaan.value || '-')
                 .replaceAll('{$alamat}',           fAlamat.value || '-')
@@ -443,9 +450,9 @@
             document.getElementById('td-nik').textContent          = fNik.value || '-';
             document.getElementById('td-ttl').textContent          = (fTempat.value || '-') + ' / ' + (formatDate(tglVal) || '-');
             document.getElementById('td-jk').textContent           = fGender.value || '-';
-            document.getElementById('td-kwn').textContent          = 'Indonesia';
+            document.getElementById('td-kwn').textContent          = (fKwn?.value || 'WNI') === 'WNI' ? 'Indonesia' : fKwn.value;
             document.getElementById('td-agama').textContent        = fAgama.value || '-';
-            document.getElementById('td-status-kawin').textContent = statusKawinVal;
+            document.getElementById('td-status-kawin').textContent = fStatusKawin?.value || '-';
             document.getElementById('td-pekerjaan').textContent    = fPekerjaan.value || '-';
             document.getElementById('td-alamat').textContent       = fAlamat.value || '-';
 
@@ -774,10 +781,12 @@
 
             hiddenJenis.value = selEl.value;
             hiddenKep.value   = fKeperluan.value;
-            document.getElementById('hidden-tempat').value    = fTempat.value;
-            document.getElementById('hidden-gender').value    = fGender.value;
-            document.getElementById('hidden-agama').value     = fAgama.value;
-            document.getElementById('hidden-pekerjaan').value = fPekerjaan.value;
+            document.getElementById('hidden-tempat').value       = fTempat.value;
+            document.getElementById('hidden-gender').value       = fGender.value;
+            document.getElementById('hidden-status-kawin').value = fStatusKawin?.value || 'Belum Kawin';
+            document.getElementById('hidden-kwn').value          = fKwn?.value || 'WNI';
+            document.getElementById('hidden-agama').value        = fAgama.value;
+            document.getElementById('hidden-pekerjaan').value    = fPekerjaan.value;
             document.getElementById('hidden-alamat').value    = fAlamat.value;
             document.getElementById('hidden-nik').value       = fNik.value;
 

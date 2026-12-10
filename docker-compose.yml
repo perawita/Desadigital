@@ -1,0 +1,115 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: desadigital_db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      MARIADB_DATABASE: sid_control
+    ports:
+      - "3307:3306"
+    volumes:
+      - desadigital_db_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  admin_controllers:
+    build:
+      context: ./admin_controllers
+      dockerfile: Dockerfile
+    container_name: desadigital_admin_controllers
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      APP_NAME: "SID Platform"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      DB_CONNECTION: control
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+      DB_CONTROL_DRIVER: mysql
+      DB_SHARED_DRIVER: mysql
+      DB_CONTROL_DATABASE: sid_control
+      DB_SHARED_DATABASE: sid_shared
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+    volumes:
+      - ./admin_controllers:/var/www/html
+      - /var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+
+  desa_terpadu:
+    build:
+      context: ./desa_terpadu
+      dockerfile: Dockerfile
+    container_name: desadigital_desa_terpadu
+    restart: unless-stopped
+    ports:
+      - "8001:80"
+    environment:
+      APP_NAME: "Sistem Desa Terpadu"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8001
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: sistem_desa_terpadu
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+      DB_ADMIN_CONNECTION: mysql
+      DB_ADMIN_HOST: db
+      DB_ADMIN_PORT: 3306
+      DB_ADMIN_DATABASE: sistem_desa_admin
+      DB_ADMIN_USERNAME: root
+      DB_ADMIN_PASSWORD: secret
+      DB_CONTROL_CONNECTION: mysql
+      DB_CONTROL_HOST: db
+      DB_CONTROL_PORT: 3306
+      DB_CONTROL_DATABASE: sid_control
+      DB_CONTROL_USERNAME: root
+      DB_CONTROL_PASSWORD: secret
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+    volumes:
+      - ./desa_terpadu:/var/www/html
+      - /var/www/html/vendor
+      - /var/www/html/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  portal_public:
+    build:
+      context: ./portal_public
+      dockerfile: Dockerfile
+    container_name: desadigital_portal_public
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+      VITE_TENANT_APP_URL: http://localhost:8001
+      VITE_TENANT_SSO_SECRET: sid-tenant-sso-bridge-2026
+    volumes:
+      - ./portal_public:/app
+      - /app/node_modules
+    depends_on:
+      - admin_controllers
+      - desa_terpadu
+
+volumes:
+  desadigital_db_data:

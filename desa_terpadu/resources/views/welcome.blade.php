@@ -103,6 +103,11 @@
                             @if($portal->cara_aktif)
                                 <a href="#cara-pengajuan" data-nav-link class="py-2 text-sm lg:text-base font-semibold text-white/90 hover:text-yellow-300 transition duration-150">Cara Pengajuan</a>
                             @endif
+                            <a href="{{ route('portal.desa') }}" class="py-2 text-sm lg:text-base font-semibold text-white/90 hover:text-yellow-300 transition duration-150">Profil Desa</a>
+                            <a href="{{ route('portal.umkm.index') }}" class="py-2 text-sm lg:text-base font-semibold text-white/90 hover:text-yellow-300 transition duration-150">UMKM</a>
+                            <a href="{{ route('portal.pariwisata.index') }}" class="py-2 text-sm lg:text-base font-semibold text-white/90 hover:text-yellow-300 transition duration-150">Pariwisata</a>
+                            <a href="{{ route('portal.kontak_darurat') }}" class="py-2 text-sm lg:text-base font-semibold text-white/90 hover:text-yellow-300 transition duration-150">Kontak Darurat</a>
+                            <a href="{{ route('portal.chat') }}" class="py-2 text-sm lg:text-base font-semibold text-white/90 hover:text-yellow-300 transition duration-150">Asisten Chat</a>
                         </div>
 
                         @if(auth('admin')->check())

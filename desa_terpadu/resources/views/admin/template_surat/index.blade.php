@@ -32,24 +32,26 @@
 
         <div style="padding:14px 18px;border-bottom:1px solid #f3f4f6">
             <form method="GET" action="{{ route($routePrefix . '.index') }}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                <div style="position:relative;flex:1;min-width:200px">
-                    <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                <div class="search-bar-box">
+                    <span class="search-bar-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
                     </span>
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama template atau jenis surat..."
-                           style="width:100%;padding:8px 12px 8px 34px;border:1px solid #e5e7eb;border-radius:8px;font-size:.82rem;outline:none;box-sizing:border-box">
+                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama template atau jenis surat..." class="search-bar-input">
+                    @if($search)
+                        <a href="{{ route($routePrefix . '.index') }}" class="search-bar-clear" title="Reset pencarian">&times;</a>
+                    @endif
+                    <button type="submit" class="search-bar-btn">Cari</button>
                 </div>
 
-                <select name="status" style="padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:.82rem;outline:none;background:#fff;cursor:pointer;min-width:150px" onchange="this.form.submit()">
+                <select name="status" class="f-input" style="width:auto;min-width:160px;font-size:.82rem" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
                     <option value="Aktif" {{ $status == 'Aktif' ? 'selected' : '' }}>Aktif</option>
                     <option value="Tidak Aktif" {{ $status == 'Tidak Aktif' ? 'selected' : '' }}>Tidak Aktif</option>
                 </select>
 
-                <button type="submit" class="btn btn-primary">Cari</button>
-                @if($search || $status)
+                @if($status && !$search)
                     <a href="{{ route($routePrefix . '.index') }}" class="btn btn-outline">Reset</a>
                 @endif
             </form>
@@ -73,7 +75,7 @@
                         <th>Keterangan</th>
                         <th style="width:100px">Status</th>
                         <th style="width:100px">Diperbarui</th>
-                        <th style="text-align:center;width:140px">Aksi</th>
+                        <th style="text-align:right;width:150px">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -94,20 +96,29 @@
                                 @endif
                             </td>
                             <td style="font-size:.75rem;color:#6b7280">{{ $t->updated_at->format('d M Y') }}</td>
-                            <td style="text-align:center">
+                            <td style="text-align:right">
                                 @if($isReadOnly || (!$canEdit && !$canDelete))
-                                    <a href="{{ route($routePrefix . '.show', $t->id_template_surat) }}" class="btn btn-sm btn-primary">
-                                        Lihat Detail
-                                    </a>
+                                    <div class="tbl-actions">
+                                        <a href="{{ route($routePrefix . '.show', $t->id_template_surat) }}" class="tbl-act-btn tbl-act-edit">
+                                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            Lihat Detail
+                                        </a>
+                                    </div>
                                 @else
-                                    <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+                                    <div class="tbl-actions">
                                         @if($canEdit)
-                                            <a href="{{ route($routePrefix . '.edit', $t->id_template_surat) }}" class="btn btn-sm btn-primary">Edit</a>
+                                            <a href="{{ route($routePrefix . '.edit', $t->id_template_surat) }}" class="tbl-act-btn tbl-act-edit">
+                                                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                                Edit
+                                            </a>
                                         @endif
                                         @if($canDelete)
-                                            <form action="{{ route($routePrefix . '.destroy', $t->id_template_surat) }}" method="POST" onsubmit="return confirm('Hapus template ini?')">
+                                            <form action="{{ route($routePrefix . '.destroy', $t->id_template_surat) }}" method="POST" style="display:inline-flex" onsubmit="return confirm('Hapus template ini?')">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                                <button type="submit" class="tbl-act-btn tbl-act-delete">
+                                                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    Hapus
+                                                </button>
                                             </form>
                                         @endif
                                     </div>

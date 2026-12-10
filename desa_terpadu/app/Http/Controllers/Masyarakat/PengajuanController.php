@@ -237,7 +237,7 @@ class PengajuanController extends Controller
             'tanggal_lahir'     => $request->input('tanggal_lahir', $fallback['tanggal_lahir'] ?? $defaultTgl),
             'jenis_kelamin'     => $request->input('jenis_kelamin', $fallback['jenis_kelamin'] ?? $penduduk?->jenis_kelamin),
             'status_perkawinan' => $request->input('status_perkawinan', $fallback['status_perkawinan'] ?? $penduduk?->status_perkawinan ?? 'Belum Kawin'),
-            'kewarganegaraan'   => $fallback['kewarganegaraan'] ?? $penduduk?->kewarganegaraan ?? 'WNI',
+            'kewarganegaraan'   => $request->input('kewarganegaraan', $fallback['kewarganegaraan'] ?? $penduduk?->kewarganegaraan ?? 'WNI'),
             'agama'             => $request->input('agama', $fallback['agama'] ?? $penduduk?->agama),
             'pekerjaan'         => $request->input('pekerjaan', $fallback['pekerjaan'] ?? $penduduk?->pekerjaan),
             'alamat'            => $request->input('alamat', $fallback['alamat'] ?? $defaultAlamat),

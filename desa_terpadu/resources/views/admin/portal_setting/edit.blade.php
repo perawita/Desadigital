@@ -1,5 +1,13 @@
 <x-app-layout>
     <x-slot name="header">Konfigurasi Portal</x-slot>
+    <x-slot name="breadcrumb">
+        <a href="{{ route('admin.dashboard') }}" class="tb-crumb-link">Dashboard</a>
+        <span class="tb-crumb-sep">/</span>
+        <span class="tb-crumb-current">Portal &amp; Profil Desa</span>
+    </x-slot>
+    <x-slot name="topbarActions">
+        <a href="{{ route('operator.mading.index') }}" class="btn btn-yellow btn-sm">Kelola Mading Desa</a>
+    </x-slot>
 
     @if(session('success'))
         <div class="alert-success">
@@ -17,10 +25,13 @@
 
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
         <div>
-            <h2 style="font-size:1.1rem;font-weight:800;color:#111827">Pengaturan Tampilan Portal Publik</h2>
-            <p style="font-size:.82rem;color:#6b7280">Sesuaikan seluruh seksi portal: Navbar &amp; Hero, Pengumuman, Tentang Desa, Struktur Organisasi, Jenis Layanan Surat, Cara Pengajuan, dan Footer.</p>
+            <h2 style="font-size:1.1rem;font-weight:800;color:#111827">Portal &amp; Profil Desa Terpadu</h2>
+            <p style="font-size:.82rem;color:#6b7280">Kelola tampilan portal publik, informasi profil desa, dan struktur perangkat desa dalam satu halaman terpadu.</p>
         </div>
-        <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <a href="#profil-desa" class="btn btn-secondary">
+                Info Profil Desa
+            </a>
             <a href="#kelola-perangkat" class="btn btn-secondary">
                 Kelola Perangkat Desa ({{ $perangkatList->count() }})
             </a>
@@ -103,65 +114,7 @@
             </div>
         </div>
 
-        {{-- 2. Tentang Desa --}}
-        <div class="g-card" style="box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:20px">
-            <div class="g-card-header">
-                <div>
-                    <h3>Seksi Tentang Desa</h3>
-                    <p>Profil singkat desa beserta gambar/ikon di sisi kiri halaman portal</p>
-                </div>
-                <label style="display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:#86efac;cursor:pointer">
-                    <input type="hidden" name="tentang_present" value="1">
-                    <input type="checkbox" name="tentang_aktif" value="1" {{ old('tentang_aktif', $portal->tentang_aktif) ? 'checked' : '' }}>
-                    Tampilkan Seksi Ini
-                </label>
-            </div>
-            <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <div>
-                        <label class="f-label">Label Badge</label>
-                        <input type="text" name="tentang_label" class="f-input" value="{{ old('tentang_label', $portal->tentang_label) }}" placeholder="Profil Desa">
-                    </div>
-                    <div>
-                        <label class="f-label">Judul Seksi Tentang Desa</label>
-                        <input type="text" name="tentang_judul" class="f-input" value="{{ old('tentang_judul', $portal->tentang_judul) }}" placeholder="Tentang Desa">
-                    </div>
-                    <div>
-                        <label class="f-label">Gambar / Ikon Kiri <span style="color:#9ca3af;text-transform:none;font-size:.68rem">(PNG/JPG/WEBP, maks 2MB)</span></label>
-                        <input type="file" name="tentang_gambar" accept="image/png,image/jpeg,image/jpg,image/webp" class="f-input" style="padding:6px 10px">
-                    </div>
-                </div>
-
-                <div style="display:flex;align-items:center;gap:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;flex-wrap:wrap">
-                    <img src="{{ $portal->tentang_gambar_url }}" alt="Preview Tentang Desa" style="width:68px;height:68px;object-fit:{{ $portal->tentang_gambar ? 'cover' : 'contain' }};border-radius:8px;background:#fff;border:1px solid #e5e7eb;padding:4px">
-                    <div style="flex:1;min-width:200px">
-                        <p style="font-size:.8rem;font-weight:700;color:#111827">
-                            {{ $portal->tentang_gambar ? 'Menggunakan gambar kustom' : 'Menggunakan ikon default gedung desa' }}
-                        </p>
-                        <p style="font-size:.73rem;color:#6b7280;margin-top:2px">Upload gambar baru untuk mengganti tampilan sisi kiri section Tentang Desa.</p>
-                        @if($portal->tentang_gambar)
-                            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:.75rem;font-weight:600;color:#b91c1c;cursor:pointer">
-                                <input type="checkbox" name="hapus_tentang_gambar" value="1">
-                                Hapus gambar kustom dan kembalikan ke ikon default
-                            </label>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div>
-                        <label class="f-label">Konten Kolom Kiri</label>
-                        <textarea name="tentang_konten_kiri" rows="5" class="f-input" style="resize:vertical">{{ old('tentang_konten_kiri', $portal->tentang_konten_kiri) }}</textarea>
-                        <p style="font-size:.72rem;color:#9ca3af;margin-top:4px">Pisahkan antar paragraf dengan satu baris kosong.</p>
-                    </div>
-                    <div>
-                        <label class="f-label">Konten Kolom Kanan</label>
-                        <textarea name="tentang_konten_kanan" rows="5" class="f-input" style="resize:vertical">{{ old('tentang_konten_kanan', $portal->tentang_konten_kanan) }}</textarea>
-                        <p style="font-size:.72rem;color:#9ca3af;margin-top:4px">Pisahkan antar paragraf dengan satu baris kosong.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        {{-- 2. Tentang Desa & Profil Desa dikelola pada bagian terpadu di bawah --}}
 
         {{-- 3. Struktur Organisasi Pemerintah Desa (Pengaturan Header Seksi) --}}
         <div class="g-card" style="box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:20px">
@@ -326,124 +279,60 @@
         </div>
     </form>
 
-    {{-- 6. Kelola Perangkat Desa (Bagan Struktur Organisasi) --}}
+    {{-- Profil Desa Terpadu (Tentang Desa, Geografis, Potensi, Struktural, Visi Misi, Perekonomian) --}}
+    <div style="margin-bottom:28px">
+        <div style="margin-bottom:14px">
+            <h2 style="font-size:1.05rem;font-weight:800;color:#111827">Profil Desa &amp; Konten Publik</h2>
+            <p style="font-size:.8rem;color:#6b7280">Klik tombol <strong>Edit</strong> pada kartu di bawah untuk mengubah masing-masing bagian melalui panel samping.</p>
+        </div>
+        @include('operator.desa._sections', ['portal' => $portal, 'perangkatList' => $perangkatList, 'redirectTo' => route('admin.portal_setting.edit') . '#profil-desa'])
+    </div>
+
+    {{-- 6. Kelola Perangkat Desa (Struktur Organisasi - Dikelola Terpusat di Kelola Pengguna) --}}
     <div id="kelola-perangkat" class="g-card" style="box-shadow:0 1px 4px rgba(0,0,0,.07)">
         <div class="g-card-header">
             <div>
                 <h3>Kelola Perangkat Desa (Struktur Organisasi)</h3>
-                <p>Atur jabatan, nama pegawai, NIPD, foto profil, urutan, dan status tampil pada bagan organisasi portal</p>
+                <p>Data perangkat desa, jabatan, foto profil, urutan bagan, dan akun login dikelola terpusat di menu Kelola Pengguna.</p>
             </div>
-            <button type="button" class="btn btn-sm btn-yellow" onclick="openAddPerangkatModal()">
-                + Tambah Perangkat Desa
-            </button>
+            <div class="hdr-action-group">
+                <span class="hdr-status-pill"><span class="hdr-dot"></span>{{ $perangkatList->count() }} Terdaftar</span>
+                <a href="{{ route('admin.users.index') }}" class="hdr-edit-btn">Kelola di Kelola Pengguna &rarr;</a>
+            </div>
         </div>
-
-        <div class="table-responsive">
-            <table class="g-table">
-                <thead>
-                    <tr>
-                        <th>Foto</th>
-                        <th>Kelompok</th>
-                        <th>Jabatan &amp; Wilayah</th>
-                        <th>Nama Pegawai</th>
-                        <th>Akun Login</th>
-                        <th>Urutan</th>
-                        <th>Status</th>
-                        <th style="text-align:right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($perangkatList as $perangkat)
-                        <tr>
-                            <td>
-                                @if($perangkat->foto_url)
-                                    <img src="{{ $perangkat->foto_url }}" alt="{{ $perangkat->nama_pegawai ?: $perangkat->jabatan }}" style="width:38px;height:38px;border-radius:999px;object-fit:cover;border:2px solid #bbf7d0">
-                                @else
-                                    <div style="width:38px;height:38px;border-radius:999px;background:#f0fdf4;border:1.5px solid #bbf7d0;display:flex;align-items:center;justify-content:center;color:#15803d">
-                                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
-                                    </div>
-                                @endif
-                            </td>
-                            <td>
-                                <span class="badge {{ $perangkat->kelompok === 'pimpinan' ? 'badge-yellow' : 'badge-green' }}">
-                                    {{ $perangkat->kelompok_label }}
-                                </span>
-                            </td>
-                            <td>
-                                <div style="font-weight:700;color:#111827">{{ $perangkat->jabatan }}</div>
-                                @if($perangkat->wilayah)
-                                    <div style="font-size:.72rem;color:#6b7280">{{ $perangkat->wilayah }}</div>
-                                @endif
-                            </td>
-                            <td>
-                                @if($perangkat->nama_pegawai)
-                                    <div style="font-weight:600;color:#166534">{{ $perangkat->nama_pegawai }}</div>
-                                    @if($perangkat->nipd)
-                                        <div style="font-size:.72rem;color:#6b7280">NIPD. {{ $perangkat->nipd }}</div>
-                                    @endif
-                                @else
-                                    <span style="color:#9ca3af;font-style:italic;font-size:.78rem">Belum diisi</span>
-                                @endif
-                            </td>
-                            <td>
-                                @php $akunLogin = $perangkat->users->first(); @endphp
-                                @if($akunLogin)
-                                    <span style="font-size:.75rem;font-weight:600;color:#0f766e">{{ $akunLogin->email }}</span>
-                                @else
-                                    <span style="font-size:.74rem;color:#94a3b8">Belum tertaut</span>
-                                @endif
-                            </td>
-                            <td>{{ $perangkat->urutan }}</td>
-                            <td>
-                                @if($perangkat->aktif)
-                                    <span class="badge-green">Aktif</span>
-                                @else
-                                    <span class="badge-gray">Nonaktif</span>
-                                @endif
-                            </td>
-                            <td style="text-align:right;white-space:nowrap">
-                                @php
-                                    $perangkatPayload = [
-                                        'id'           => $perangkat->id_perangkat,
-                                        'kelompok'     => $perangkat->kelompok,
-                                        'jabatan'      => $perangkat->jabatan,
-                                        'wilayah'      => $perangkat->wilayah,
-                                        'nama_pegawai' => $perangkat->nama_pegawai,
-                                        'nipd'         => $perangkat->nipd,
-                                        'urutan'       => $perangkat->urutan,
-                                        'aktif'        => $perangkat->aktif,
-                                        'foto_url'     => $perangkat->foto_url,
-                                    ];
-                                @endphp
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline"
-                                    onclick="openEditPerangkatModal({{ \Illuminate\Support\Js::from($perangkatPayload) }})"
-                                >
-                                    Edit
-                                </button>
-                                <form action="{{ route('admin.portal_setting.perangkat.destroy', $perangkat->id_perangkat) }}" method="POST" style="display:inline-block" onsubmit="return confirm('Hapus jabatan {{ addslashes($perangkat->jabatan) }} dari struktur organisasi?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" style="text-align:center;color:#9ca3af;padding:24px">
-                                Belum ada data perangkat desa.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <div class="p-5">
+            @if($perangkatList->isNotEmpty())
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @foreach($perangkatList as $perangkat)
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
+                            @if($perangkat->foto_url)
+                                <img src="{{ $perangkat->foto_url }}" alt="{{ $perangkat->nama_pegawai ?: $perangkat->jabatan }}" style="width:40px;height:40px;border-radius:999px;object-fit:cover;border:2px solid #bbf7d0;flex-shrink:0">
+                            @else
+                                <div style="width:40px;height:40px;border-radius:999px;background:#f0fdf4;border:1.5px solid #bbf7d0;display:flex;align-items:center;justify-content:center;color:#15803d;flex-shrink:0">
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                                </div>
+                            @endif
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-slate-900 truncate">{{ $perangkat->nama_pegawai ?: $perangkat->jabatan }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ $perangkat->jabatan }}</p>
+                            </div>
+                            @if($perangkat->aktif)
+                                <span class="badge-green">Tampil</span>
+                            @else
+                                <span class="badge-gray">Nonaktif</span>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-sm text-slate-500 text-center py-4">Belum ada data perangkat desa. Tambahkan melalui menu <strong>Kelola Pengguna</strong>.</p>
+            @endif
         </div>
     </div>
 
-    {{-- Modal Tambah / Edit Perangkat Desa --}}
-    <div id="perangkat-modal" style="display:none;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:16px">
-        <div class="g-card" style="width:100%;max-width:540px;max-height:92vh;overflow-y:auto">
+    {{-- Side Drawer Tambah / Edit Perangkat Desa --}}
+    <div id="perangkat-modal" data-drawer-display="flex" class="side-drawer-backdrop" style="display:none;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);align-items:stretch;justify-content:flex-end;padding:0">
+        <div class="g-card side-drawer-panel" style="width:100%;max-width:540px;height:100vh;max-height:100vh;border-radius:0;overflow-y:auto;display:flex;flex-direction:column">
             <div class="g-card-header">
                 <div>
                     <h3 id="perangkat-modal-title">Tambah Perangkat Desa</h3>
@@ -532,7 +421,7 @@
             document.getElementById('perangkat-hapus-foto').checked = false;
             document.getElementById('perangkat-aktif').checked = true;
             document.getElementById('perangkat-foto-preview-wrap').style.display = 'none';
-            perangkatModal.style.display = 'flex';
+            window.openSideDrawer(perangkatModal);
         }
 
         function openEditPerangkatModal(item) {
@@ -557,11 +446,11 @@
                 previewWrap.style.display = 'none';
             }
 
-            perangkatModal.style.display = 'flex';
+            window.openSideDrawer(perangkatModal);
         }
 
         function closePerangkatModal() {
-            perangkatModal.style.display = 'none';
+            window.closeSideDrawer(perangkatModal);
         }
 
         perangkatModal.addEventListener('click', function (e) {

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Kompatibilitas panjang index string pada MySQL 5.7 / MariaDB di shared hosting cPanel
         Schema::defaultStringLength(191);
+
+        // Gunakan tampilan pagination custom berbahasa Indonesia di seluruh dashboard
+        Paginator::defaultView('pagination.custom');
+        Paginator::defaultSimpleView('pagination.custom');
 
         // Paksa skema HTTPS di produksi bila APP_URL menggunakan https://
         if ($this->app->environment('production') && str_starts_with((string) config('app.url'), 'https://')) {

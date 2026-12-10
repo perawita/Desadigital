@@ -21,18 +21,47 @@ class UserController extends Controller
             ->orderBy('id_user')
             ->get();
 
+        $searchStaf = trim((string) $request->query('q_staf', ''));
         $stafUsers = User::where('role', 'staf_desa')
             ->with('perangkat')
             ->leftJoin('perangkat_desas', 'users.id_perangkat', '=', 'perangkat_desas.id_perangkat')
             ->select('users.*')
+            ->when($searchStaf !== '', function ($q) use ($searchStaf) {
+                $q->where(function ($sub) use ($searchStaf) {
+                    $sub->where('users.name', 'like', "%{$searchStaf}%")
+                        ->orWhere('users.email', 'like', "%{$searchStaf}%")
+                        ->orWhere('perangkat_desas.jabatan', 'like', "%{$searchStaf}%")
+                        ->orWhere('perangkat_desas.nama_pegawai', 'like', "%{$searchStaf}%")
+                        ->orWhere('perangkat_desas.nipd', 'like', "%{$searchStaf}%");
+                });
+            })
             ->orderByRaw("CASE perangkat_desas.kelompok WHEN 'sekretariat' THEN 1 WHEN 'staf' THEN 2 ELSE 3 END")
             ->orderBy('perangkat_desas.urutan')
             ->orderBy('users.id_user')
             ->get();
 
         $urutanWarga = (string) $request->query('urutan_warga', 'default');
+        $searchWarga = trim((string) $request->query('q_warga', ''));
+        $statusNik = (string) $request->query('status_nik', 'semua');
+        $perPage = (int) $request->query('per_page', 15);
+        if (!in_array($perPage, [10, 15, 25, 50, 100], true)) {
+            $perPage = 15;
+        }
 
-        $wargaQuery = User::where('role', 'masyarakat')->with('penduduk');
+        $wargaQuery = User::where('role', 'masyarakat')
+            ->with('penduduk')
+            ->when($searchWarga !== '', function ($q) use ($searchWarga) {
+                $q->where(function ($sub) use ($searchWarga) {
+                    $sub->where('name', 'like', "%{$searchWarga}%")
+                        ->orWhereHas('penduduk', function ($pq) use ($searchWarga) {
+                            $pq->where('nama', 'like', "%{$searchWarga}%")
+                                ->orWhere('no_nik', 'like', "%{$searchWarga}%");
+                        });
+                });
+            })
+            ->when($statusNik === 'tertaut', fn ($q) => $q->whereNotNull('id_penduduk'))
+            ->when($statusNik === 'belum_tertaut', fn ($q) => $q->whereNull('id_penduduk'));
+
         match ($urutanWarga) {
             'nama_asc' => $wargaQuery->orderBy('name')->orderBy('id_user'),
             'terbaru'  => $wargaQuery->latest('id_user'),
@@ -40,7 +69,14 @@ class UserController extends Controller
             default    => $wargaQuery->orderByRaw('CASE WHEN id_penduduk IS NULL THEN 0 ELSE 1 END')->orderBy('name')->orderBy('id_user'),
         };
 
-        $users = $wargaQuery->paginate(10)->withQueryString();
+        $users = $wargaQuery->paginate($perPage)->withQueryString();
+
+        $userStats = [
+            'total_kades'        => $kadesUsers->count(),
+            'total_staf'         => User::where('role', 'staf_desa')->count(),
+            'total_warga'        => User::where('role', 'masyarakat')->count(),
+            'warga_belum_tertaut'=> User::where('role', 'masyarakat')->whereNull('id_penduduk')->count(),
+        ];
 
         $permissionCatalog = User::STAFF_PERMISSION_CATALOG;
         $permissionPresets = [
@@ -52,6 +88,11 @@ class UserController extends Controller
             'kadesUsers',
             'stafUsers',
             'users',
+            'userStats',
+            'searchStaf',
+            'searchWarga',
+            'statusNik',
+            'perPage',
             'urutanWarga',
             'permissionCatalog',
             'permissionPresets'

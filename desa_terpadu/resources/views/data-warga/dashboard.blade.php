@@ -450,16 +450,19 @@
                                     @if(!$canWargaUploadView && !$canWargaUpload)
                                         <span class="text-xs text-slate-400">Dikelola Staf Desa</span>
                                     @else
-                                        <div class="flex items-center justify-end gap-2">
+                                        <div class="tbl-actions">
                                             @if($canWargaUploadView)
-                                                <a href="{{ route($wargaRoutePrefix . '.dataset', ['id' => $file['filename']]) }}" class="btn btn-outline btn-sm" style="color:#166534;border-color:#bbf7d0">Detail &amp; Sinkron</a>
+                                                <a href="{{ route($wargaRoutePrefix . '.dataset', ['id' => $file['filename']]) }}" class="tbl-act-btn tbl-act-edit">Detail &amp; Sinkron</a>
                                             @endif
                                             @if($canWargaUpload)
-                                                <form method="POST" action="{{ route($wargaRoutePrefix . '.dashboard.action') }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus dataset ini?');" class="inline">
+                                                <form method="POST" action="{{ route($wargaRoutePrefix . '.dashboard.action') }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus dataset ini?');" style="display:inline-flex">
                                                     @csrf
                                                     <input type="hidden" name="action" value="delete">
                                                     <input type="hidden" name="filename" value="{{ $file['filename'] }}">
-                                                    <button type="submit" class="btn btn-danger btn-sm">✕</button>
+                                                    <button type="submit" class="tbl-act-btn tbl-act-delete">
+                                                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                        Hapus
+                                                    </button>
                                                 </form>
                                             @endif
                                         </div>
@@ -482,15 +485,16 @@
         </div>
 
         @if($canWargaCreate)
-        {{-- COLLAPSIBLE ADD RESIDENT ANTI-DUPLICATE FORM --}}
-        <div id="modal-add-resident" class="hidden g-card fade-in" style="box-shadow:0 10px 25px rgba(0,0,0,.08)">
-            <div class="g-card-header">
-                <div>
-                    <h3>Form Tambah Warga Baru (Anti-Duplikat)</h3>
-                    <p>Sistem memeriksa NIK ganda, relasi No. KK, dan kesamaan nama secara real-time</p>
+        {{-- SIDE DRAWER ADD RESIDENT ANTI-DUPLICATE FORM --}}
+        <div id="modal-add-resident" class="side-drawer-backdrop hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end" onclick="if(event.target===this)window.closeSideDrawer(this)">
+            <div class="side-drawer-panel bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl flex flex-col">
+                <div class="g-card-header" style="border-radius:0">
+                    <div>
+                        <h3>Form Tambah Warga Baru (Anti-Duplikat)</h3>
+                        <p>Sistem memeriksa NIK ganda, relasi No. KK, dan kesamaan nama secara real-time</p>
+                    </div>
+                    <button type="button" onclick="window.closeSideDrawer('modal-add-resident')" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">✕ Tutup</button>
                 </div>
-                <button type="button" onclick="document.getElementById('modal-add-resident').classList.add('hidden')" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">✕ Tutup</button>
-            </div>
 
             <form method="POST" action="{{ route($wargaRoutePrefix . '.dashboard.action') }}" class="p-6 space-y-4">
                 @csrf
@@ -541,9 +545,26 @@
                             <option value="Perempuan">Perempuan</option>
                         </select>
                     </div>
+                    @php $wargaFieldOptions = \App\Models\Penduduk::fieldOptions(); @endphp
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Tempat Lahir</label>
+                        <x-warga-select-field name="tempat_lahir" id="dw_tempat_lahir" :options="$wargaFieldOptions['tempat_lahir']" class="form-select text-xs" placeholder="Pilih tempat lahir" custom-placeholder="Ketik tempat lahir..." />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Agama</label>
+                        <x-warga-select-field name="agama" id="dw_agama" :options="$wargaFieldOptions['agama']" class="form-select text-xs" placeholder="Pilih agama" custom-placeholder="Ketik agama..." />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Status Perkawinan</label>
+                        <x-warga-select-field name="status_perkawinan" id="dw_status_perkawinan" value="Belum Kawin" :options="$wargaFieldOptions['status_perkawinan']" class="form-select text-xs" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Kewarganegaraan</label>
+                        <x-warga-select-field name="kewarganegaraan" id="dw_kewarganegaraan" value="WNI" :options="$wargaFieldOptions['kewarganegaraan']" class="form-select text-xs" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
+                    </div>
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Pekerjaan</label>
-                        <input type="text" name="pekerjaan" placeholder="Contoh: PETANI / WIRASWASTA" class="form-control text-xs">
+                        <x-warga-select-field name="pekerjaan" id="dw_pekerjaan" :options="$wargaFieldOptions['pekerjaan']" class="form-select text-xs" placeholder="Pilih pekerjaan" custom-placeholder="Ketik pekerjaan..." />
                     </div>
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Dusun</label>
@@ -564,9 +585,10 @@
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
                         <span>Simpan Data Warga Baru</span>
                     </button>
-                    <button type="button" onclick="document.getElementById('modal-add-resident').classList.add('hidden')" class="btn btn-outline text-xs py-2.5 px-4">Batal</button>
+                    <button type="button" onclick="window.closeSideDrawer('modal-add-resident')" class="btn btn-outline text-xs py-2.5 px-4">Batal</button>
                 </div>
             </form>
+            </div>
         </div>
         @endif
     </div>
@@ -575,12 +597,11 @@
         function openAndScrollToAddResident() {
             const modal = document.getElementById('modal-add-resident');
             if (!modal) return;
-            modal.classList.remove('hidden');
-            modal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.openSideDrawer(modal);
             setTimeout(function() {
                 const nikInput = modal.querySelector('input[name="no_nik"]');
                 if (nikInput) nikInput.focus();
-            }, 450);
+            }, 280);
         }
     </script>
 </x-app-layout>

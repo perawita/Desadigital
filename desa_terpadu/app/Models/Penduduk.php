@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class Penduduk extends Model
 {
@@ -116,5 +117,55 @@ class Penduduk extends Model
     public function pengajuanSurats()
     {
         return $this->hasMany(PengajuanSurat::class, 'id_penduduk', 'id_penduduk');
+    }
+
+    /**
+     * Ambil opsi field murni berdasarkan ketersediaan data di tabel penduduks.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public static function fieldOptions(): array
+    {
+        $columns = [
+            'tempat_lahir',
+            'status_perkawinan',
+            'kewarganegaraan',
+            'pekerjaan',
+            'agama',
+        ];
+
+        $empty = array_fill_keys($columns, []);
+
+        if (!Schema::hasTable('penduduks')) {
+            return $empty;
+        }
+
+        $result = [];
+        foreach ($columns as $column) {
+            $dbValues = self::query()
+                ->whereNotNull($column)
+                ->where($column, '!=', '')
+                ->where($column, '!=', '-')
+                ->distinct()
+                ->orderBy($column)
+                ->pluck($column)
+                ->map(fn ($v) => trim((string) $v))
+                ->filter()
+                ->all();
+
+            $unique = [];
+            $seenLower = [];
+            foreach ($dbValues as $item) {
+                $key = mb_strtolower($item);
+                if (!isset($seenLower[$key])) {
+                    $seenLower[$key] = true;
+                    $unique[] = $item;
+                }
+            }
+
+            $result[$column] = $unique;
+        }
+
+        return $result;
     }
 }

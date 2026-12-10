@@ -14,12 +14,46 @@
     @stack('dw_styles')
 
     <style>
-        html, body { height: 100%; }
+        html {
+            height: 100%;
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px;
+        }
         body {
+            min-height: 100%;
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
             background: var(--bg);
             color: #1e293b;
+        }
+        .skip-link {
+            position: fixed; top: -100px; left: 16px; z-index: 9999;
+            background: #0f4c2a; color: #fff; font-weight: 700; font-size: .82rem;
+            padding: 10px 16px; border-radius: 10px; text-decoration: none;
+            box-shadow: 0 4px 14px rgba(0,0,0,.2);
+            transition: top .15s ease;
+        }
+        .skip-link:focus-visible {
+            top: 12px;
+            outline: 2px solid #fde047;
+            outline-offset: 2px;
+        }
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+            outline: 2px solid #0f4c2a;
+            outline-offset: 2px;
+        }
+        #sidebar a:focus-visible, #sidebar button:focus-visible {
+            outline: 2px solid #fde047;
+            outline-offset: -2px;
+        }
+        .side-drawer-panel { overscroll-behavior: contain; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
         /* ── SIDEBAR ── */
@@ -45,8 +79,14 @@
         #sidebar .brand-name { color: #fff; font-weight: 800; font-size: .85rem; line-height: 1.3; }
         #sidebar .brand-sub { color: rgba(255,255,255,.55); font-size: .68rem; }
 
-        #sidebar nav { flex: 1; overflow-y: auto; padding: 12px 0; }
-        #sidebar nav::-webkit-scrollbar { width: 0; }
+        #sidebar nav {
+            flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 0;
+            scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent;
+        }
+        #sidebar nav::-webkit-scrollbar { width: 5px; }
+        #sidebar nav::-webkit-scrollbar-track { background: transparent; }
+        #sidebar nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 999px; }
+        #sidebar nav::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.38); }
 
         .nav-group-label {
             padding: 10px 20px 4px;
@@ -111,8 +151,27 @@
         #topbar .page-title {
             font-size: .95rem; font-weight: 700; color: #111827;
             display: flex; align-items: center; gap: 8px;
+            min-width: 0; overflow: hidden;
+        }
+        #topbar .tb-breadcrumb {
+            display: flex; align-items: center; gap: 8px;
+            font-size: .82rem; line-height: 1.2;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        #topbar .tb-crumb-link {
+            color: #6b7280; font-weight: 600; text-decoration: none;
+            transition: color .15s ease;
+        }
+        #topbar .tb-crumb-link:hover { color: #0f4c2a; }
+        #topbar .tb-crumb-sep { color: #d1d5db; font-weight: 500; user-select: none; }
+        #topbar .tb-crumb-current {
+            color: #0f4c2a; font-weight: 700;
+            overflow: hidden; text-overflow: ellipsis;
         }
         #topbar .spacer { flex: 1; }
+        #topbar .tb-actions {
+            display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+        }
         #topbar .tb-badge {
             display: inline-flex; align-items: center; gap: 6px;
             padding: 6px 12px; border-radius: 8px;
@@ -141,6 +200,7 @@
     </style>
 </head>
 <body>
+<a href="#main" class="skip-link">Langsung ke konten utama</a>
 
 <aside id="sidebar">
     <div class="brand">
@@ -153,7 +213,7 @@
         </div>
     </div>
 
-    <nav>
+    <nav aria-label="Menu Utama">
         @if(Auth::user()->role === 'admin')
         <a href="{{ route('admin.dashboard') }}"
            class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
@@ -211,10 +271,6 @@
             Jenis Surat
         </a>
 
-        <div class="nav-sep"></div>
-
-        <div class="nav-group-label">Pengaturan</div>
-
         <a href="{{ route('admin.kop_surat.edit') }}"
            class="nav-item {{ request()->routeIs('admin.kop_surat.*') ? 'active' : '' }}">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
@@ -227,11 +283,15 @@
             Tanda Tangan &amp; QR
         </a>
 
-        <a href="{{ route('admin.portal_setting.edit') }}"
-           class="nav-item {{ request()->routeIs('admin.portal_setting.*') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            Konfigurasi Portal
+        <a href="{{ route('admin.laporan.index') }}"
+           class="nav-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Laporan Surat
         </a>
+
+        <div class="nav-sep"></div>
+
+        <div class="nav-group-label">Pengaturan &amp; Pengguna</div>
 
         <a href="{{ route('admin.users.index') }}"
            class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
@@ -240,13 +300,32 @@
         </a>
 
         <div class="nav-sep"></div>
+        <div class="nav-group-label">Portal Desa &amp; Mading</div>
 
-        <div class="nav-group-label">Laporan</div>
-
-        <a href="{{ route('admin.laporan.index') }}"
-           class="nav-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Laporan Surat
+        <a href="{{ route('admin.portal_setting.edit') }}"
+           class="nav-item {{ request()->routeIs('admin.portal_setting.*', 'operator.desa.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Portal &amp; Profil Desa
+        </a>
+        <a href="{{ route('operator.mading.index') }}" class="nav-item {{ request()->routeIs('operator.mading.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+            Mading Desa
+        </a>
+        <a href="{{ route('operator.umkm.index') }}" class="nav-item {{ request()->routeIs('operator.umkm.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            UMKM Desa
+        </a>
+        <a href="{{ route('operator.pariwisata.index') }}" class="nav-item {{ request()->routeIs('operator.pariwisata.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064"/></svg>
+            Pariwisata Desa
+        </a>
+        <a href="{{ route('operator.kontak_darurat.index') }}" class="nav-item {{ request()->routeIs('operator.kontak_darurat.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            Kontak Darurat
+        </a>
+        <a href="{{ route('operator.chat.index') }}" class="nav-item {{ request()->routeIs('operator.chat.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            Halaman Chat Operator
         </a>
         @elseif(Auth::user()->role === 'kepala_desa')
         <a href="{{ route('kades.dashboard') }}"
@@ -400,6 +479,49 @@
                 </a>
             @endif
         @endif
+
+        @php
+            $hasOperatorPanel = $staffUser->hasAnyStaffPermission(['profil_desa.view', 'umkm.view', 'pariwisata.view', 'kontak_darurat.view', 'asisten_chat.view']);
+        @endphp
+        @if($hasOperatorPanel)
+            <div class="nav-sep"></div>
+            <div class="nav-group-label">Portal Desa &amp; Mading</div>
+
+            @if($staffUser->hasStaffPermission('profil_desa.view'))
+                <a href="{{ route('operator.desa.edit') }}" class="nav-item {{ request()->routeIs('operator.desa.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
+                    Info Profil Desa
+                </a>
+                <a href="{{ route('operator.mading.index') }}" class="nav-item {{ request()->routeIs('operator.mading.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                    Mading Desa
+                </a>
+            @endif
+            @if($staffUser->hasStaffPermission('umkm.view'))
+                <a href="{{ route('operator.umkm.index') }}" class="nav-item {{ request()->routeIs('operator.umkm.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    UMKM Desa
+                </a>
+            @endif
+            @if($staffUser->hasStaffPermission('pariwisata.view'))
+                <a href="{{ route('operator.pariwisata.index') }}" class="nav-item {{ request()->routeIs('operator.pariwisata.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945"/></svg>
+                    Pariwisata Desa
+                </a>
+            @endif
+            @if($staffUser->hasStaffPermission('kontak_darurat.view'))
+                <a href="{{ route('operator.kontak_darurat.index') }}" class="nav-item {{ request()->routeIs('operator.kontak_darurat.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1"/></svg>
+                    Kontak Darurat
+                </a>
+            @endif
+            @if($staffUser->hasStaffPermission('asisten_chat.view'))
+                <a href="{{ route('operator.chat.index') }}" class="nav-item {{ request()->routeIs('operator.chat.*') ? 'active' : '' }}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    Halaman Chat Operator
+                </a>
+            @endif
+        @endif
         @else
         <a href="{{ route('dashboard') }}"
            class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -416,6 +538,16 @@
            class="nav-item {{ request()->routeIs('warga.info-desa') ? 'active' : '' }}">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
             Info &amp; Perangkat Desa
+        </a>
+        <a href="{{ route('warga.umkm.index') }}"
+           class="nav-item {{ request()->routeIs('warga.umkm.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            UMKM Saya
+        </a>
+        <a href="{{ route('warga.pariwisata.index') }}"
+           class="nav-item {{ request()->routeIs('warga.pariwisata.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945"/></svg>
+            Pariwisata Saya
         </a>
         @endif
     </nav>
@@ -434,41 +566,1401 @@
         </form>
     </div>
 </aside>
+<script>
+(function () {
+    var nav = document.querySelector('#sidebar nav');
+    if (!nav) return;
+    var KEY = 'desa_sidebar_scroll_{{ auth()->id() ?? "guest" }}';
+    try {
+        var saved = sessionStorage.getItem(KEY);
+        if (saved !== null) {
+            nav.scrollTop = parseInt(saved, 10) || 0;
+        }
+        var active = nav.querySelector('.nav-item.active');
+        if (active) {
+            var navRect = nav.getBoundingClientRect();
+            var actRect = active.getBoundingClientRect();
+            if (actRect.top < navRect.top || actRect.bottom > navRect.bottom) {
+                active.scrollIntoView({ block: 'nearest' });
+            }
+        }
+        var saveScroll = function () {
+            try { sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) {}
+        };
+        nav.addEventListener('scroll', saveScroll, { passive: true });
+        nav.querySelectorAll('.nav-item').forEach(function (item) {
+            item.addEventListener('click', saveScroll);
+        });
+        window.addEventListener('pagehide', saveScroll);
+    } catch (e) {}
+})();
+</script>
 
-<div id="topbar">
-    <button id="mob-toggle" class="btn btn-outline btn-sm mr-3" style="display:none"
+<header id="topbar">
+    <button id="mob-toggle" type="button" class="btn btn-outline btn-sm mr-3" style="display:none"
+            aria-label="Buka menu navigasi" aria-controls="sidebar"
             onclick="document.getElementById('sidebar').classList.toggle('open'); document.getElementById('mob-overlay').classList.toggle('show')">
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
 
+    @php
+        $tbDashboardUrl = auth()->check() && method_exists(auth()->user(), 'dashboardRoute')
+            ? route(auth()->user()->dashboardRoute())
+            : url('/');
+        $tbIsMainDashboard = request()->routeIs('*.dashboard', 'dashboard');
+    @endphp
+
     <div class="page-title">
-        @isset($header){{ $header }}@endisset
+        @isset($breadcrumb)
+            <nav class="tb-breadcrumb" aria-label="Breadcrumb">
+                {{ $breadcrumb }}
+            </nav>
+        @elseif(isset($header))
+            @if(!$tbIsMainDashboard)
+                <nav class="tb-breadcrumb" aria-label="Breadcrumb">
+                    <a href="{{ $tbDashboardUrl }}" class="tb-crumb-link">Dashboard</a>
+                    <span class="tb-crumb-sep">/</span>
+                    <span class="tb-crumb-current">{{ $header }}</span>
+                </nav>
+            @else
+                <span>{{ $header }}</span>
+            @endif
+        @endisset
     </div>
     <div class="spacer"></div>
 
-    <div class="tb-badge">
-        <span class="dot"></span>
-        Sistem Aktif
+    <div class="tb-actions">
+        @isset($backUrl)
+            <a href="{{ $backUrl }}" class="btn btn-secondary btn-sm">← Kembali</a>
+        @endisset
+        @isset($topbarActions)
+            {{ $topbarActions }}
+        @endisset
+        <div class="tb-badge">
+            <span class="dot"></span>
+            Sistem Aktif
+        </div>
     </div>
-</div>
+</header>
 
 <div id="mob-overlay" onclick="document.getElementById('sidebar').classList.remove('open'); this.classList.remove('show')"></div>
 
-<div id="main">
+<main id="main" tabindex="-1">
     <div class="page-body">
-        {{ $slot }}
+        {{ $slot ?? '' }}
+        @yield('content')
     </div>
-</div>
+</main>
 
 @stack('dw_scripts')
 
 <script>
+window.openSideDrawer = function(target) {
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    if (!el) return;
+    if (el._drawerTimer) {
+        clearTimeout(el._drawerTimer);
+        el._drawerTimer = null;
+    }
+    el.classList.remove('hidden', 'is-closing');
+    if (el.style.display === 'none') {
+        el.style.display = 'flex';
+    }
+    void el.offsetWidth;
+    el.classList.add('is-open');
+    if (window.syncCustomTextareas) {
+        window.syncCustomTextareas(el);
+    }
+};
+
+window.closeSideDrawer = function(target) {
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    if (!el) return;
+    if (el._drawerTimer) clearTimeout(el._drawerTimer);
+    el.classList.remove('is-open');
+    el.classList.add('is-closing');
+    el._drawerTimer = setTimeout(function() {
+        el.classList.remove('is-closing');
+        if (el.hasAttribute('data-drawer-display')) {
+            el.style.display = 'none';
+        } else {
+            el.classList.add('hidden');
+        }
+        el._drawerTimer = null;
+    }, 260);
+};
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.side-drawer-backdrop.is-open').forEach(function(el) {
+            window.closeSideDrawer(el);
+        });
+        if (window.DesaDatePicker) window.DesaDatePicker.close();
+        if (window.DesaSelectPicker) window.DesaSelectPicker.close();
+    }
+});
+
+/* ── Custom Indonesian Calendar Date Picker ── */
+(function() {
+    const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    let popup = null;
+    let activeInput = null;
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth();
+    let viewMode = 'days'; // days | months | years | decades
+
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+    function formatYmd(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+
+    function parseYmd(val) {
+        if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return null;
+        const parts = val.split('-').map(Number);
+        return { y: parts[0], m: parts[1] - 1, d: parts[2] };
+    }
+
+    function positionPopup() {
+        if (!popup || !activeInput) return;
+        const rect = activeInput.getBoundingClientRect();
+        const popW = 296;
+        const popH = popup.offsetHeight || 340;
+        let left = rect.left;
+        if (left + popW > window.innerWidth - 12) {
+            left = Math.max(12, window.innerWidth - popW - 12);
+        }
+        let top = rect.bottom + 6;
+        if (top + popH > window.innerHeight - 12 && rect.top - popH - 6 > 12) {
+            top = rect.top - popH - 6;
+        }
+        popup.style.left = left + 'px';
+        popup.style.top = top + 'px';
+    }
+
+    function selectDate(y, m, d) {
+        if (!activeInput) return;
+        activeInput.value = formatYmd(y, m, d);
+        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+        close();
+    }
+
+    function render() {
+        if (!popup) return;
+        const today = new Date();
+        const selected = activeInput ? parseYmd(activeInput.value) : null;
+        let bodyHtml = '';
+        let headerCenterHtml = '';
+
+        const decadeStart = Math.floor(viewYear / 10) * 10;
+        const centuryStart = Math.floor(viewYear / 100) * 100;
+
+        if (viewMode === 'decades') {
+            headerCenterHtml = `<button type="button" class="custom-dp-title-btn is-active" data-mode="years">${centuryStart}–${centuryStart + 99}</button>`;
+            let cells = '';
+            for (let i = -1; i <= 10; i++) {
+                const dStart = centuryStart + (i * 10);
+                const dEnd = dStart + 9;
+                const isMuted = i < 0 || i > 9;
+                const isSel = viewYear >= dStart && viewYear <= dEnd;
+                cells += `<button type="button" class="custom-dp-cell-lg ${isSel ? 'is-selected' : ''} ${isMuted ? 'opacity-50' : ''}" data-pick-decade="${dStart}" style="font-size:.72rem">${dStart}–${dEnd}</button>`;
+            }
+            bodyHtml = `<div class="custom-dp-grid-3">${cells}</div>`;
+        } else if (viewMode === 'years') {
+            headerCenterHtml = `<button type="button" class="custom-dp-title-btn is-active" data-mode="decades">${decadeStart}–${decadeStart + 9}</button>`;
+            let cells = '';
+            for (let y = decadeStart - 1; y <= decadeStart + 10; y++) {
+                const isMuted = y < decadeStart || y > decadeStart + 9;
+                const isSel = y === viewYear;
+                cells += `<button type="button" class="custom-dp-cell-lg ${isSel ? 'is-selected' : ''} ${isMuted ? 'opacity-50' : ''}" data-pick-year="${y}">${y}</button>`;
+            }
+            bodyHtml = `<div class="custom-dp-grid-3">${cells}</div>`;
+        } else if (viewMode === 'months') {
+            headerCenterHtml = `<button type="button" class="custom-dp-title-btn" data-mode="years">${viewYear}</button>`;
+            bodyHtml = `<div class="custom-dp-grid-3">` + MONTHS_SHORT.map((name, idx) =>
+                `<button type="button" class="custom-dp-cell-lg ${idx === viewMonth ? 'is-selected' : ''}" data-pick-month="${idx}">${name}</button>`
+            ).join('') + `</div>`;
+        } else {
+            headerCenterHtml = `
+                <button type="button" class="custom-dp-title-btn" data-mode="months">${MONTHS[viewMonth]}</button>
+                <button type="button" class="custom-dp-title-btn" data-mode="years">${viewYear}</button>
+            `;
+            const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+            const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+            let daysHtml = '';
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const d = prevMonthDays - i;
+                const pm = viewMonth === 0 ? 11 : viewMonth - 1;
+                const py = viewMonth === 0 ? viewYear - 1 : viewYear;
+                daysHtml += `<button type="button" class="custom-dp-day is-muted" data-y="${py}" data-m="${pm}" data-d="${d}">${d}</button>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const isToday = d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear();
+                const isSel = selected && d === selected.d && viewMonth === selected.m && viewYear === selected.y;
+                const cls = ['custom-dp-day', isToday ? 'is-today' : '', isSel ? 'is-selected' : ''].filter(Boolean).join(' ');
+                daysHtml += `<button type="button" class="${cls}" data-y="${viewYear}" data-m="${viewMonth}" data-d="${d}">${d}</button>`;
+            }
+
+            const totalCells = firstDay + daysInMonth;
+            const trailing = (7 - (totalCells % 7)) % 7;
+            for (let d = 1; d <= trailing; d++) {
+                const nm = viewMonth === 11 ? 0 : viewMonth + 1;
+                const ny = viewMonth === 11 ? viewYear + 1 : viewYear;
+                daysHtml += `<button type="button" class="custom-dp-day is-muted" data-y="${ny}" data-m="${nm}" data-d="${d}">${d}</button>`;
+            }
+
+            bodyHtml = `
+                <div class="custom-dp-weekdays">${WEEKDAYS.map(w => `<div>${w}</div>`).join('')}</div>
+                <div class="custom-dp-days">${daysHtml}</div>
+            `;
+        }
+
+        popup.innerHTML = `
+            <div class="custom-dp-header">
+                <button type="button" class="custom-dp-nav" data-nav="-1" title="Sebelumnya">&lsaquo;</button>
+                <div class="custom-dp-selects">${headerCenterHtml}</div>
+                <button type="button" class="custom-dp-nav" data-nav="1" title="Berikutnya">&rsaquo;</button>
+            </div>
+            ${bodyHtml}
+            <div class="custom-dp-footer">
+                <button type="button" class="custom-dp-foot-btn" data-act="today">Hari Ini</button>
+                <button type="button" class="custom-dp-foot-btn" data-act="clear">Kosongkan</button>
+            </div>
+        `;
+
+        positionPopup();
+    }
+
+    function ensurePopup() {
+        if (popup) return;
+        popup = document.createElement('div');
+        popup.className = 'custom-datepicker';
+
+        popup.addEventListener('mousedown', function(e) {
+            e.stopPropagation();
+        });
+
+        popup.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const btn = e.target.closest('button');
+            if (!btn) return;
+
+            if (btn.dataset.nav !== undefined) {
+                const delta = Number(btn.dataset.nav);
+                if (viewMode === 'decades') {
+                    viewYear += delta * 100;
+                } else if (viewMode === 'years') {
+                    viewYear += delta * 10;
+                } else if (viewMode === 'months') {
+                    viewYear += delta;
+                } else {
+                    viewMonth += delta;
+                    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+                    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+                }
+                render();
+                return;
+            }
+
+            if (btn.dataset.mode !== undefined) {
+                viewMode = btn.dataset.mode;
+                render();
+                return;
+            }
+
+            if (btn.dataset.pickDecade !== undefined) {
+                viewYear = Number(btn.dataset.pickDecade);
+                viewMode = 'years';
+                render();
+                return;
+            }
+
+            if (btn.dataset.pickYear !== undefined) {
+                viewYear = Number(btn.dataset.pickYear);
+                viewMode = 'months';
+                render();
+                return;
+            }
+
+            if (btn.dataset.pickMonth !== undefined) {
+                viewMonth = Number(btn.dataset.pickMonth);
+                viewMode = 'days';
+                render();
+                return;
+            }
+
+            if (btn.dataset.y !== undefined) {
+                selectDate(Number(btn.dataset.y), Number(btn.dataset.m), Number(btn.dataset.d));
+                return;
+            }
+
+            if (btn.dataset.act === 'today') {
+                const now = new Date();
+                selectDate(now.getFullYear(), now.getMonth(), now.getDate());
+                return;
+            }
+
+            if (btn.dataset.act === 'clear') {
+                if (activeInput && !activeInput.required) {
+                    activeInput.value = '';
+                    activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                close();
+            }
+        });
+
+        document.body.appendChild(popup);
+    }
+
+    function open(input) {
+        if (!input || input.disabled || input.readOnly) return;
+        activeInput = input;
+        viewMode = 'days';
+        const parsed = parseYmd(input.value);
+        if (parsed) {
+            viewYear = parsed.y;
+            viewMonth = parsed.m;
+        } else {
+            const now = new Date();
+            viewYear = now.getFullYear();
+            viewMonth = now.getMonth();
+        }
+        ensurePopup();
+        popup.style.display = 'block';
+        render();
+    }
+
+    function close() {
+        if (popup) popup.style.display = 'none';
+        activeInput = null;
+    }
+
+    document.addEventListener('click', function(e) {
+        if (popup && popup.contains(e.target)) return;
+        const input = e.target.closest('input[type="date"]');
+        if (input) {
+            e.preventDefault();
+            open(input);
+            return;
+        }
+        if (popup && popup.style.display === 'block') {
+            close();
+        }
+    });
+
+    window.addEventListener('scroll', positionPopup, true);
+    window.addEventListener('resize', positionPopup);
+    window.DesaDatePicker = { open, close };
+})();
+
+/* ── Custom Select Option Popover ── */
+(function() {
+    let spPopup = null;
+    let activeSelect = null;
+    let filterText = '';
+
+    function positionSp() {
+        if (!spPopup || !activeSelect) return;
+        const rect = activeSelect.getBoundingClientRect();
+        const width = Math.max(rect.width, 200);
+        spPopup.style.width = Math.min(width, window.innerWidth - 24) + 'px';
+        const popH = spPopup.offsetHeight || 260;
+        let left = rect.left;
+        if (left + width > window.innerWidth - 12) {
+            left = Math.max(12, window.innerWidth - width - 12);
+        }
+        let top = rect.bottom + 5;
+        if (top + popH > window.innerHeight - 12 && rect.top - popH - 5 > 12) {
+            top = rect.top - popH - 5;
+        }
+        spPopup.style.left = left + 'px';
+        spPopup.style.top = top + 'px';
+    }
+
+    function renderOptions() {
+        if (!spPopup || !activeSelect) return;
+        const listEl = spPopup.querySelector('.custom-select-list');
+        if (!listEl) return;
+        const q = filterText.trim().toLowerCase();
+        const opts = Array.from(activeSelect.options);
+        const filtered = opts.filter(o => q === '' || o.text.toLowerCase().includes(q));
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="custom-select-empty">Tidak ada pilihan yang cocok</div>';
+            positionSp();
+            return;
+        }
+
+        listEl.innerHTML = filtered.map((opt) => {
+            const origIndex = opts.indexOf(opt);
+            const isSel = opt.value === activeSelect.value;
+            return `<button type="button" class="custom-select-option ${isSel ? 'is-selected' : ''}" data-idx="${origIndex}" ${opt.disabled ? 'disabled' : ''}>
+                <span>${opt.text.replace(/</g, '&lt;')}</span>
+                ${isSel ? '<span style="font-weight:800">&#10003;</span>' : ''}
+            </button>`;
+        }).join('');
+
+        positionSp();
+    }
+
+    function ensureSpPopup() {
+        if (spPopup) return;
+        spPopup = document.createElement('div');
+        spPopup.className = 'custom-select-popover';
+
+        spPopup.addEventListener('mousedown', function(e) {
+            e.stopPropagation();
+        });
+
+        spPopup.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const optBtn = e.target.closest('.custom-select-option');
+            if (!optBtn || optBtn.disabled || !activeSelect) return;
+
+            const idx = Number(optBtn.dataset.idx);
+            activeSelect.selectedIndex = idx;
+            activeSelect.dispatchEvent(new Event('input', { bubbles: true }));
+            activeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            close();
+        });
+
+        spPopup.addEventListener('input', function(e) {
+            if (e.target.classList.contains('custom-select-search')) {
+                filterText = e.target.value;
+                renderOptions();
+            }
+        });
+
+        document.body.appendChild(spPopup);
+    }
+
+    function open(selectEl) {
+        if (!selectEl || selectEl.disabled || selectEl.multiple) return;
+        if (activeSelect === selectEl && spPopup && spPopup.style.display === 'block') {
+            close();
+            return;
+        }
+        activeSelect = selectEl;
+        filterText = '';
+        ensureSpPopup();
+
+        const showSearch = selectEl.options.length > 7 || selectEl.hasAttribute('data-searchable');
+        spPopup.innerHTML = (showSearch
+            ? '<div class="custom-select-search-wrap"><input type="text" class="custom-select-search" placeholder="Cari pilihan..."></div>'
+            : '') + '<div class="custom-select-list"></div>';
+
+        spPopup.style.display = 'block';
+        renderOptions();
+
+        const selBtn = spPopup.querySelector('.custom-select-option.is-selected');
+        if (selBtn) selBtn.scrollIntoView({ block: 'nearest' });
+
+        if (showSearch) {
+            const searchInput = spPopup.querySelector('.custom-select-search');
+            if (searchInput) setTimeout(() => searchInput.focus(), 20);
+        }
+    }
+
+    function close() {
+        if (spPopup) spPopup.style.display = 'none';
+        activeSelect = null;
+    }
+
+    document.addEventListener('mousedown', function(e) {
+        if (spPopup && spPopup.contains(e.target)) return;
+        const sel = e.target.closest('select.f-input, select.form-control, select.form-select');
+        if (sel && !sel.hasAttribute('data-native-select') && !sel.multiple) {
+            e.preventDefault();
+            open(sel);
+            return;
+        }
+        if (spPopup && spPopup.style.display === 'block') {
+            close();
+        }
+    });
+
+    window.addEventListener('scroll', positionSp, true);
+    window.addEventListener('resize', positionSp);
+    window.DesaSelectPicker = { open, close };
+})();
+
+/* ── Custom File Upload Enhancer ── */
+(function() {
+    function formatBytes(bytes) {
+        if (!bytes) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function enhanceFileInput(input) {
+        if (!input || input.dataset.fileEnhanced === '1') return;
+        if (input.classList.contains('dropzone-input') || input.style.display === 'none') return;
+        input.dataset.fileEnhanced = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'custom-file-wrap';
+
+        const box = document.createElement('div');
+        box.className = 'custom-file-box';
+
+        const acceptText = input.getAttribute('accept')
+            ? 'Format: ' + input.getAttribute('accept').replace(/image\//g, '').toUpperCase()
+            : (input.multiple ? 'Seret atau klik untuk memilih beberapa file' : 'Seret atau klik untuk memilih file');
+
+        box.innerHTML = `
+            <div class="custom-file-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+            </div>
+            <div class="custom-file-body">
+                <div class="custom-file-title">${input.multiple ? 'Pilih atau seret beberapa file ke sini' : 'Pilih atau seret file ke sini'}</div>
+                <div class="custom-file-sub">${acceptText}</div>
+            </div>
+            <span class="custom-file-action">${input.multiple ? 'Pilih File' : 'Unggah'}</span>
+        `;
+
+        const chips = document.createElement('div');
+        chips.className = 'custom-file-chips';
+        chips.style.display = 'none';
+
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(box);
+        wrap.appendChild(chips);
+        wrap.appendChild(input);
+
+        input.style.position = 'absolute';
+        input.style.width = '1px';
+        input.style.height = '1px';
+        input.style.opacity = '0';
+        input.style.pointerEvents = 'none';
+        input.style.padding = '0';
+
+        function syncDisplay() {
+            const files = Array.from(input.files || []);
+            const titleEl = box.querySelector('.custom-file-title');
+            if (files.length === 0) {
+                titleEl.textContent = input.multiple ? 'Pilih atau seret beberapa file ke sini' : 'Pilih atau seret file ke sini';
+                chips.style.display = 'none';
+                chips.innerHTML = '';
+                return;
+            }
+            titleEl.textContent = files.length === 1 ? files[0].name : files.length + ' file dipilih';
+            chips.style.display = 'flex';
+            chips.innerHTML = files.map(f =>
+                `<span class="custom-file-chip">${f.name.replace(/</g, '&lt;')} <span style="opacity:.7">(${formatBytes(f.size)})</span></span>`
+            ).join('') + '<button type="button" class="custom-file-clear">Hapus pilihan</button>';
+
+            chips.querySelector('.custom-file-clear').addEventListener('click', function(e) {
+                e.stopPropagation();
+                input.value = '';
+                syncDisplay();
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }
+
+        box.addEventListener('click', function() {
+            input.click();
+        });
+        box.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            box.classList.add('is-dragover');
+        });
+        box.addEventListener('dragleave', function() {
+            box.classList.remove('is-dragover');
+        });
+        box.addEventListener('drop', function(e) {
+            e.preventDefault();
+            box.classList.remove('is-dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                input.files = e.dataTransfer.files;
+                syncDisplay();
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+
+        input.addEventListener('change', syncDisplay);
+        input._syncCustomFile = syncDisplay;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('input[type="file"].f-input, input[type="file"].form-control').forEach(enhanceFileInput);
+    });
+})();
+
+/* ── Custom Textarea Enhancer (Auto-Grow + Character Counter) ── */
+(function() {
+    function enhanceTextarea(ta) {
+        if (!ta || ta.dataset.taEnhanced === '1' || ta.classList.contains('sr-only')) return;
+        ta.dataset.taEnhanced = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'custom-textarea-wrap';
+
+        const meta = document.createElement('div');
+        meta.className = 'custom-textarea-meta';
+
+        ta.parentNode.insertBefore(wrap, ta);
+        wrap.appendChild(ta);
+        wrap.appendChild(meta);
+
+        const maxLen = ta.getAttribute('maxlength');
+
+        function sync() {
+            const len = (ta.value || '').length;
+            meta.textContent = maxLen ? (len + ' / ' + maxLen + ' karakter') : (len + ' karakter');
+            ta.style.overflowY = 'hidden';
+            ta.style.height = 'auto';
+            if (ta.offsetParent !== null) {
+                const nextH = Math.max(ta.scrollHeight, 84);
+                ta.style.height = nextH + 'px';
+            }
+        }
+
+        ta._syncTextarea = sync;
+        ta.addEventListener('input', sync);
+        sync();
+    }
+
+    window.syncCustomTextareas = function(scope) {
+        const root = scope || document;
+        root.querySelectorAll('textarea.f-input, textarea.form-control').forEach(function(ta) {
+            if (typeof ta._syncTextarea === 'function') {
+                ta._syncTextarea();
+            } else {
+                enhanceTextarea(ta);
+            }
+        });
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        window.syncCustomTextareas(document);
+    });
+})();
+
+/* ── Warga Select + Isi Sendiri Helper ── */
+window.onWargaComboSelect = function(fieldId, selectedVal) {
+    const hidden = document.getElementById(fieldId);
+    const customInput = document.getElementById(fieldId + '_custom');
+    if (!hidden || !customInput) return;
+
+    if (selectedVal === '__custom__') {
+        customInput.style.display = 'block';
+        hidden.value = customInput.value;
+        customInput.focus();
+    } else {
+        customInput.style.display = 'none';
+        hidden.value = selectedVal;
+    }
+    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+window.onWargaComboCustomInput = function(fieldId, val) {
+    const hidden = document.getElementById(fieldId);
+    if (!hidden) return;
+    hidden.value = val;
+    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+window.setWargaFieldValue = function(fieldId, value) {
+    const hidden = document.getElementById(fieldId);
+    const select = document.getElementById(fieldId + '_select');
+    const customInput = document.getElementById(fieldId + '_custom');
+    if (!hidden || !select || !customInput) {
+        if (hidden) hidden.value = value || '';
+        return;
+    }
+
+    const val = String(value || '').trim();
+    if (val === '') {
+        select.value = '';
+        customInput.value = '';
+        customInput.style.display = 'none';
+        hidden.value = '';
+        return;
+    }
+
+    const matchedOpt = Array.from(select.options).find(opt =>
+        opt.value !== '' && opt.value !== '__custom__' && opt.value.toLowerCase() === val.toLowerCase()
+    );
+
+    if (matchedOpt) {
+        select.value = matchedOpt.value;
+        customInput.value = '';
+        customInput.style.display = 'none';
+        hidden.value = matchedOpt.value;
+    } else {
+        select.value = '__custom__';
+        customInput.value = val;
+        customInput.style.display = 'block';
+        hidden.value = val;
+    }
+    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
 if (window.innerWidth < 768) {
     document.getElementById('mob-toggle').style.display = 'flex';
 }
 window.addEventListener('resize', function() {
     const btn = document.getElementById('mob-toggle');
-    if (window.innerWidth < 768) {
+    window.openSideDrawer = function(target) {
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    if (!el) return;
+    if (el._drawerTimer) {
+        clearTimeout(el._drawerTimer);
+        el._drawerTimer = null;
+    }
+    el.classList.remove('hidden', 'is-closing');
+    if (el.style.display === 'none') {
+        el.style.display = 'flex';
+    }
+    void el.offsetWidth;
+    el.classList.add('is-open');
+    if (window.syncCustomTextareas) {
+        window.syncCustomTextareas(el);
+    }
+};
+
+window.closeSideDrawer = function(target) {
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    if (!el) return;
+    if (el._drawerTimer) clearTimeout(el._drawerTimer);
+    el.classList.remove('is-open');
+    el.classList.add('is-closing');
+    el._drawerTimer = setTimeout(function() {
+        el.classList.remove('is-closing');
+        if (el.hasAttribute('data-drawer-display')) {
+            el.style.display = 'none';
+        } else {
+            el.classList.add('hidden');
+        }
+        el._drawerTimer = null;
+    }, 260);
+};
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.side-drawer-backdrop.is-open').forEach(function(el) {
+            window.closeSideDrawer(el);
+        });
+        if (window.DesaDatePicker) window.DesaDatePicker.close();
+        if (window.DesaSelectPicker) window.DesaSelectPicker.close();
+    }
+});
+
+/* ── Custom Indonesian Calendar Date Picker ── */
+(function() {
+    const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    let popup = null;
+    let activeInput = null;
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth();
+    let viewMode = 'days'; // days | months | years | decades
+
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+    function formatYmd(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+
+    function parseYmd(val) {
+        if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return null;
+        const parts = val.split('-').map(Number);
+        return { y: parts[0], m: parts[1] - 1, d: parts[2] };
+    }
+
+    function positionPopup() {
+        if (!popup || !activeInput) return;
+        const rect = activeInput.getBoundingClientRect();
+        const popW = 296;
+        const popH = popup.offsetHeight || 340;
+        let left = rect.left;
+        if (left + popW > window.innerWidth - 12) {
+            left = Math.max(12, window.innerWidth - popW - 12);
+        }
+        let top = rect.bottom + 6;
+        if (top + popH > window.innerHeight - 12 && rect.top - popH - 6 > 12) {
+            top = rect.top - popH - 6;
+        }
+        popup.style.left = left + 'px';
+        popup.style.top = top + 'px';
+    }
+
+    function selectDate(y, m, d) {
+        if (!activeInput) return;
+        activeInput.value = formatYmd(y, m, d);
+        activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+        activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+        close();
+    }
+
+    function render() {
+        if (!popup) return;
+        const today = new Date();
+        const selected = activeInput ? parseYmd(activeInput.value) : null;
+        let bodyHtml = '';
+        let headerCenterHtml = '';
+
+        const decadeStart = Math.floor(viewYear / 10) * 10;
+        const centuryStart = Math.floor(viewYear / 100) * 100;
+
+        if (viewMode === 'decades') {
+            headerCenterHtml = `<button type="button" class="custom-dp-title-btn is-active" data-mode="years">${centuryStart}–${centuryStart + 99}</button>`;
+            let cells = '';
+            for (let i = -1; i <= 10; i++) {
+                const dStart = centuryStart + (i * 10);
+                const dEnd = dStart + 9;
+                const isMuted = i < 0 || i > 9;
+                const isSel = viewYear >= dStart && viewYear <= dEnd;
+                cells += `<button type="button" class="custom-dp-cell-lg ${isSel ? 'is-selected' : ''} ${isMuted ? 'opacity-50' : ''}" data-pick-decade="${dStart}" style="font-size:.72rem">${dStart}–${dEnd}</button>`;
+            }
+            bodyHtml = `<div class="custom-dp-grid-3">${cells}</div>`;
+        } else if (viewMode === 'years') {
+            headerCenterHtml = `<button type="button" class="custom-dp-title-btn is-active" data-mode="decades">${decadeStart}–${decadeStart + 9}</button>`;
+            let cells = '';
+            for (let y = decadeStart - 1; y <= decadeStart + 10; y++) {
+                const isMuted = y < decadeStart || y > decadeStart + 9;
+                const isSel = y === viewYear;
+                cells += `<button type="button" class="custom-dp-cell-lg ${isSel ? 'is-selected' : ''} ${isMuted ? 'opacity-50' : ''}" data-pick-year="${y}">${y}</button>`;
+            }
+            bodyHtml = `<div class="custom-dp-grid-3">${cells}</div>`;
+        } else if (viewMode === 'months') {
+            headerCenterHtml = `<button type="button" class="custom-dp-title-btn" data-mode="years">${viewYear}</button>`;
+            bodyHtml = `<div class="custom-dp-grid-3">` + MONTHS_SHORT.map((name, idx) =>
+                `<button type="button" class="custom-dp-cell-lg ${idx === viewMonth ? 'is-selected' : ''}" data-pick-month="${idx}">${name}</button>`
+            ).join('') + `</div>`;
+        } else {
+            headerCenterHtml = `
+                <button type="button" class="custom-dp-title-btn" data-mode="months">${MONTHS[viewMonth]}</button>
+                <button type="button" class="custom-dp-title-btn" data-mode="years">${viewYear}</button>
+            `;
+            const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+            const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+            let daysHtml = '';
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const d = prevMonthDays - i;
+                const pm = viewMonth === 0 ? 11 : viewMonth - 1;
+                const py = viewMonth === 0 ? viewYear - 1 : viewYear;
+                daysHtml += `<button type="button" class="custom-dp-day is-muted" data-y="${py}" data-m="${pm}" data-d="${d}">${d}</button>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const isToday = d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear();
+                const isSel = selected && d === selected.d && viewMonth === selected.m && viewYear === selected.y;
+                const cls = ['custom-dp-day', isToday ? 'is-today' : '', isSel ? 'is-selected' : ''].filter(Boolean).join(' ');
+                daysHtml += `<button type="button" class="${cls}" data-y="${viewYear}" data-m="${viewMonth}" data-d="${d}">${d}</button>`;
+            }
+
+            const totalCells = firstDay + daysInMonth;
+            const trailing = (7 - (totalCells % 7)) % 7;
+            for (let d = 1; d <= trailing; d++) {
+                const nm = viewMonth === 11 ? 0 : viewMonth + 1;
+                const ny = viewMonth === 11 ? viewYear + 1 : viewYear;
+                daysHtml += `<button type="button" class="custom-dp-day is-muted" data-y="${ny}" data-m="${nm}" data-d="${d}">${d}</button>`;
+            }
+
+            bodyHtml = `
+                <div class="custom-dp-weekdays">${WEEKDAYS.map(w => `<div>${w}</div>`).join('')}</div>
+                <div class="custom-dp-days">${daysHtml}</div>
+            `;
+        }
+
+        popup.innerHTML = `
+            <div class="custom-dp-header">
+                <button type="button" class="custom-dp-nav" data-nav="-1" title="Sebelumnya">&lsaquo;</button>
+                <div class="custom-dp-selects">${headerCenterHtml}</div>
+                <button type="button" class="custom-dp-nav" data-nav="1" title="Berikutnya">&rsaquo;</button>
+            </div>
+            ${bodyHtml}
+            <div class="custom-dp-footer">
+                <button type="button" class="custom-dp-foot-btn" data-act="today">Hari Ini</button>
+                <button type="button" class="custom-dp-foot-btn" data-act="clear">Kosongkan</button>
+            </div>
+        `;
+
+        positionPopup();
+    }
+
+    function ensurePopup() {
+        if (popup) return;
+        popup = document.createElement('div');
+        popup.className = 'custom-datepicker';
+
+        popup.addEventListener('mousedown', function(e) {
+            e.stopPropagation();
+        });
+
+        popup.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const btn = e.target.closest('button');
+            if (!btn) return;
+
+            if (btn.dataset.nav !== undefined) {
+                const delta = Number(btn.dataset.nav);
+                if (viewMode === 'decades') {
+                    viewYear += delta * 100;
+                } else if (viewMode === 'years') {
+                    viewYear += delta * 10;
+                } else if (viewMode === 'months') {
+                    viewYear += delta;
+                } else {
+                    viewMonth += delta;
+                    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+                    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+                }
+                render();
+                return;
+            }
+
+            if (btn.dataset.mode !== undefined) {
+                viewMode = btn.dataset.mode;
+                render();
+                return;
+            }
+
+            if (btn.dataset.pickDecade !== undefined) {
+                viewYear = Number(btn.dataset.pickDecade);
+                viewMode = 'years';
+                render();
+                return;
+            }
+
+            if (btn.dataset.pickYear !== undefined) {
+                viewYear = Number(btn.dataset.pickYear);
+                viewMode = 'months';
+                render();
+                return;
+            }
+
+            if (btn.dataset.pickMonth !== undefined) {
+                viewMonth = Number(btn.dataset.pickMonth);
+                viewMode = 'days';
+                render();
+                return;
+            }
+
+            if (btn.dataset.y !== undefined) {
+                selectDate(Number(btn.dataset.y), Number(btn.dataset.m), Number(btn.dataset.d));
+                return;
+            }
+
+            if (btn.dataset.act === 'today') {
+                const now = new Date();
+                selectDate(now.getFullYear(), now.getMonth(), now.getDate());
+                return;
+            }
+
+            if (btn.dataset.act === 'clear') {
+                if (activeInput && !activeInput.required) {
+                    activeInput.value = '';
+                    activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                close();
+            }
+        });
+
+        document.body.appendChild(popup);
+    }
+
+    function open(input) {
+        if (!input || input.disabled || input.readOnly) return;
+        activeInput = input;
+        viewMode = 'days';
+        const parsed = parseYmd(input.value);
+        if (parsed) {
+            viewYear = parsed.y;
+            viewMonth = parsed.m;
+        } else {
+            const now = new Date();
+            viewYear = now.getFullYear();
+            viewMonth = now.getMonth();
+        }
+        ensurePopup();
+        popup.style.display = 'block';
+        render();
+    }
+
+    function close() {
+        if (popup) popup.style.display = 'none';
+        activeInput = null;
+    }
+
+    document.addEventListener('click', function(e) {
+        if (popup && popup.contains(e.target)) return;
+        const input = e.target.closest('input[type="date"]');
+        if (input) {
+            e.preventDefault();
+            open(input);
+            return;
+        }
+        if (popup && popup.style.display === 'block') {
+            close();
+        }
+    });
+
+    window.addEventListener('scroll', positionPopup, true);
+    window.addEventListener('resize', positionPopup);
+    window.DesaDatePicker = { open, close };
+})();
+
+/* ── Custom Select Option Popover ── */
+(function() {
+    let spPopup = null;
+    let activeSelect = null;
+    let filterText = '';
+
+    function positionSp() {
+        if (!spPopup || !activeSelect) return;
+        const rect = activeSelect.getBoundingClientRect();
+        const width = Math.max(rect.width, 200);
+        spPopup.style.width = Math.min(width, window.innerWidth - 24) + 'px';
+        const popH = spPopup.offsetHeight || 260;
+        let left = rect.left;
+        if (left + width > window.innerWidth - 12) {
+            left = Math.max(12, window.innerWidth - width - 12);
+        }
+        let top = rect.bottom + 5;
+        if (top + popH > window.innerHeight - 12 && rect.top - popH - 5 > 12) {
+            top = rect.top - popH - 5;
+        }
+        spPopup.style.left = left + 'px';
+        spPopup.style.top = top + 'px';
+    }
+
+    function renderOptions() {
+        if (!spPopup || !activeSelect) return;
+        const listEl = spPopup.querySelector('.custom-select-list');
+        if (!listEl) return;
+        const q = filterText.trim().toLowerCase();
+        const opts = Array.from(activeSelect.options);
+        const filtered = opts.filter(o => q === '' || o.text.toLowerCase().includes(q));
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="custom-select-empty">Tidak ada pilihan yang cocok</div>';
+            positionSp();
+            return;
+        }
+
+        listEl.innerHTML = filtered.map((opt) => {
+            const origIndex = opts.indexOf(opt);
+            const isSel = opt.value === activeSelect.value;
+            return `<button type="button" class="custom-select-option ${isSel ? 'is-selected' : ''}" data-idx="${origIndex}" ${opt.disabled ? 'disabled' : ''}>
+                <span>${opt.text.replace(/</g, '&lt;')}</span>
+                ${isSel ? '<span style="font-weight:800">&#10003;</span>' : ''}
+            </button>`;
+        }).join('');
+
+        positionSp();
+    }
+
+    function ensureSpPopup() {
+        if (spPopup) return;
+        spPopup = document.createElement('div');
+        spPopup.className = 'custom-select-popover';
+
+        spPopup.addEventListener('mousedown', function(e) {
+            e.stopPropagation();
+        });
+
+        spPopup.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const optBtn = e.target.closest('.custom-select-option');
+            if (!optBtn || optBtn.disabled || !activeSelect) return;
+
+            const idx = Number(optBtn.dataset.idx);
+            activeSelect.selectedIndex = idx;
+            activeSelect.dispatchEvent(new Event('input', { bubbles: true }));
+            activeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            close();
+        });
+
+        spPopup.addEventListener('input', function(e) {
+            if (e.target.classList.contains('custom-select-search')) {
+                filterText = e.target.value;
+                renderOptions();
+            }
+        });
+
+        document.body.appendChild(spPopup);
+    }
+
+    function open(selectEl) {
+        if (!selectEl || selectEl.disabled || selectEl.multiple) return;
+        if (activeSelect === selectEl && spPopup && spPopup.style.display === 'block') {
+            close();
+            return;
+        }
+        activeSelect = selectEl;
+        filterText = '';
+        ensureSpPopup();
+
+        const showSearch = selectEl.options.length > 7 || selectEl.hasAttribute('data-searchable');
+        spPopup.innerHTML = (showSearch
+            ? '<div class="custom-select-search-wrap"><input type="text" class="custom-select-search" placeholder="Cari pilihan..."></div>'
+            : '') + '<div class="custom-select-list"></div>';
+
+        spPopup.style.display = 'block';
+        renderOptions();
+
+        const selBtn = spPopup.querySelector('.custom-select-option.is-selected');
+        if (selBtn) selBtn.scrollIntoView({ block: 'nearest' });
+
+        if (showSearch) {
+            const searchInput = spPopup.querySelector('.custom-select-search');
+            if (searchInput) setTimeout(() => searchInput.focus(), 20);
+        }
+    }
+
+    function close() {
+        if (spPopup) spPopup.style.display = 'none';
+        activeSelect = null;
+    }
+
+    document.addEventListener('mousedown', function(e) {
+        if (spPopup && spPopup.contains(e.target)) return;
+        const sel = e.target.closest('select.f-input, select.form-control, select.form-select');
+        if (sel && !sel.hasAttribute('data-native-select') && !sel.multiple) {
+            e.preventDefault();
+            open(sel);
+            return;
+        }
+        if (spPopup && spPopup.style.display === 'block') {
+            close();
+        }
+    });
+
+    window.addEventListener('scroll', positionSp, true);
+    window.addEventListener('resize', positionSp);
+    window.DesaSelectPicker = { open, close };
+})();
+
+/* ── Custom File Upload Enhancer ── */
+(function() {
+    function formatBytes(bytes) {
+        if (!bytes) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function enhanceFileInput(input) {
+        if (!input || input.dataset.fileEnhanced === '1') return;
+        if (input.classList.contains('dropzone-input') || input.style.display === 'none') return;
+        input.dataset.fileEnhanced = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'custom-file-wrap';
+
+        const box = document.createElement('div');
+        box.className = 'custom-file-box';
+
+        const acceptText = input.getAttribute('accept')
+            ? 'Format: ' + input.getAttribute('accept').replace(/image\//g, '').toUpperCase()
+            : (input.multiple ? 'Seret atau klik untuk memilih beberapa file' : 'Seret atau klik untuk memilih file');
+
+        box.innerHTML = `
+            <div class="custom-file-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+            </div>
+            <div class="custom-file-body">
+                <div class="custom-file-title">${input.multiple ? 'Pilih atau seret beberapa file ke sini' : 'Pilih atau seret file ke sini'}</div>
+                <div class="custom-file-sub">${acceptText}</div>
+            </div>
+            <span class="custom-file-action">${input.multiple ? 'Pilih File' : 'Unggah'}</span>
+        `;
+
+        const chips = document.createElement('div');
+        chips.className = 'custom-file-chips';
+        chips.style.display = 'none';
+
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(box);
+        wrap.appendChild(chips);
+        wrap.appendChild(input);
+
+        input.style.position = 'absolute';
+        input.style.width = '1px';
+        input.style.height = '1px';
+        input.style.opacity = '0';
+        input.style.pointerEvents = 'none';
+        input.style.padding = '0';
+
+        function syncDisplay() {
+            const files = Array.from(input.files || []);
+            const titleEl = box.querySelector('.custom-file-title');
+            if (files.length === 0) {
+                titleEl.textContent = input.multiple ? 'Pilih atau seret beberapa file ke sini' : 'Pilih atau seret file ke sini';
+                chips.style.display = 'none';
+                chips.innerHTML = '';
+                return;
+            }
+            titleEl.textContent = files.length === 1 ? files[0].name : files.length + ' file dipilih';
+            chips.style.display = 'flex';
+            chips.innerHTML = files.map(f =>
+                `<span class="custom-file-chip">${f.name.replace(/</g, '&lt;')} <span style="opacity:.7">(${formatBytes(f.size)})</span></span>`
+            ).join('') + '<button type="button" class="custom-file-clear">Hapus pilihan</button>';
+
+            chips.querySelector('.custom-file-clear').addEventListener('click', function(e) {
+                e.stopPropagation();
+                input.value = '';
+                syncDisplay();
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }
+
+        box.addEventListener('click', function() {
+            input.click();
+        });
+        box.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            box.classList.add('is-dragover');
+        });
+        box.addEventListener('dragleave', function() {
+            box.classList.remove('is-dragover');
+        });
+        box.addEventListener('drop', function(e) {
+            e.preventDefault();
+            box.classList.remove('is-dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                input.files = e.dataTransfer.files;
+                syncDisplay();
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+
+        input.addEventListener('change', syncDisplay);
+        input._syncCustomFile = syncDisplay;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('input[type="file"].f-input, input[type="file"].form-control').forEach(enhanceFileInput);
+    });
+})();
+
+/* ── Custom Textarea Enhancer (Auto-Grow + Character Counter) ── */
+(function() {
+    function enhanceTextarea(ta) {
+        if (!ta || ta.dataset.taEnhanced === '1' || ta.classList.contains('sr-only')) return;
+        ta.dataset.taEnhanced = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'custom-textarea-wrap';
+
+        const meta = document.createElement('div');
+        meta.className = 'custom-textarea-meta';
+
+        ta.parentNode.insertBefore(wrap, ta);
+        wrap.appendChild(ta);
+        wrap.appendChild(meta);
+
+        const maxLen = ta.getAttribute('maxlength');
+
+        function sync() {
+            const len = (ta.value || '').length;
+            meta.textContent = maxLen ? (len + ' / ' + maxLen + ' karakter') : (len + ' karakter');
+            ta.style.overflowY = 'hidden';
+            ta.style.height = 'auto';
+            if (ta.offsetParent !== null) {
+                const nextH = Math.max(ta.scrollHeight, 84);
+                ta.style.height = nextH + 'px';
+            }
+        }
+
+        ta._syncTextarea = sync;
+        ta.addEventListener('input', sync);
+        sync();
+    }
+
+    window.syncCustomTextareas = function(scope) {
+        const root = scope || document;
+        root.querySelectorAll('textarea.f-input, textarea.form-control').forEach(function(ta) {
+            if (typeof ta._syncTextarea === 'function') {
+                ta._syncTextarea();
+            } else {
+                enhanceTextarea(ta);
+            }
+        });
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        window.syncCustomTextareas(document);
+    });
+})();
+
+/* ── Warga Select + Isi Sendiri Helper ── */
+window.onWargaComboSelect = function(fieldId, selectedVal) {
+    const hidden = document.getElementById(fieldId);
+    const customInput = document.getElementById(fieldId + '_custom');
+    if (!hidden || !customInput) return;
+
+    if (selectedVal === '__custom__') {
+        customInput.style.display = 'block';
+        hidden.value = customInput.value;
+        customInput.focus();
+    } else {
+        customInput.style.display = 'none';
+        hidden.value = selectedVal;
+    }
+    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+window.onWargaComboCustomInput = function(fieldId, val) {
+    const hidden = document.getElementById(fieldId);
+    if (!hidden) return;
+    hidden.value = val;
+    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+window.setWargaFieldValue = function(fieldId, value) {
+    const hidden = document.getElementById(fieldId);
+    const select = document.getElementById(fieldId + '_select');
+    const customInput = document.getElementById(fieldId + '_custom');
+    if (!hidden || !select || !customInput) {
+        if (hidden) hidden.value = value || '';
+        return;
+    }
+
+    const val = String(value || '').trim();
+    if (val === '') {
+        select.value = '';
+        customInput.value = '';
+        customInput.style.display = 'none';
+        hidden.value = '';
+        return;
+    }
+
+    const matchedOpt = Array.from(select.options).find(opt =>
+        opt.value !== '' && opt.value !== '__custom__' && opt.value.toLowerCase() === val.toLowerCase()
+    );
+
+    if (matchedOpt) {
+        select.value = matchedOpt.value;
+        customInput.value = '';
+        customInput.style.display = 'none';
+        hidden.value = matchedOpt.value;
+    } else {
+        select.value = '__custom__';
+        customInput.value = val;
+        customInput.style.display = 'block';
+        hidden.value = val;
+    }
+    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+    hidden.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+if (window.innerWidth < 768) {
         btn.style.display = 'flex';
     } else {
         btn.style.display = 'none';

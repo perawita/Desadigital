@@ -50,17 +50,20 @@
 
         <div style="padding:14px 18px;border-bottom:1px solid #f3f4f6">
             <form method="GET" action="{{ route($prefix . '.pengajuan_surat.index') }}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                <div style="position:relative;flex:1;min-width:200px">
-                    <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                <div class="search-bar-box">
+                    <span class="search-bar-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
                     </span>
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama, NIK pemohon atau jenis surat..."
-                           style="width:100%;padding:8px 12px 8px 34px;border:1px solid #e5e7eb;border-radius:8px;font-size:.82rem;outline:none;box-sizing:border-box">
+                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama, NIK pemohon atau jenis surat..." class="search-bar-input">
+                    @if($search)
+                        <a href="{{ route($prefix . '.pengajuan_surat.index') }}" class="search-bar-clear" title="Reset pencarian">&times;</a>
+                    @endif
+                    <button type="submit" class="search-bar-btn">Cari</button>
                 </div>
 
-                <select name="status" style="padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:.82rem;outline:none;background:#fff;cursor:pointer;min-width:160px" onchange="this.form.submit()">
+                <select name="status" class="f-input" style="width:auto;min-width:170px;font-size:.82rem" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
                     <option value="Menunggu" {{ $status == 'Menunggu' ? 'selected' : '' }}>Menunggu Proses</option>
                     <option value="Menunggu Kades" {{ $status == 'Menunggu Kades' ? 'selected' : '' }}>Menunggu TTD Kades</option>
@@ -69,8 +72,7 @@
                     <option value="Ditolak" {{ $status == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
                 </select>
 
-                <button type="submit" class="btn btn-primary">Cari</button>
-                @if($search || $status)
+                @if($status && !$search)
                     <a href="{{ route($prefix . '.pengajuan_surat.index') }}" class="btn btn-outline">Reset</a>
                 @endif
             </form>
@@ -85,7 +87,7 @@
                         <th>Pemohon</th>
                         <th>Jenis Surat</th>
                         <th>Status</th>
-                        <th style="text-align:center;width:180px">Aksi</th>
+                        <th style="text-align:right;width:170px">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -124,11 +126,14 @@
                                     <span class="badge-red"><span class="badge-dot" style="background:#dc2626"></span>Ditolak</span>
                                 @endif
                             </td>
-                            <td style="text-align:center">
-                                <div style="display:flex;align-items:center;justify-content:center;gap:6px">
-                                    <a href="{{ route($prefix . '.pengajuan_surat.show', $p->id_pengajuan_surat) }}" class="btn btn-sm btn-primary">Detail</a>
+                            <td style="text-align:right">
+                                <div class="tbl-actions">
+                                    <a href="{{ route($prefix . '.pengajuan_surat.show', $p->id_pengajuan_surat) }}" class="tbl-act-btn tbl-act-edit">
+                                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                        Detail
+                                    </a>
                                     @if($p->status === 'Disetujui' && $p->surat)
-                                        <a href="{{ asset('storage/' . $p->surat->file_pdf) }}" target="_blank" class="btn btn-sm btn-yellow">PDF</a>
+                                        <a href="{{ asset('storage/' . $p->surat->file_pdf) }}" target="_blank" class="tbl-act-btn tbl-act-neutral">PDF</a>
                                     @endif
                                 </div>
                             </td>

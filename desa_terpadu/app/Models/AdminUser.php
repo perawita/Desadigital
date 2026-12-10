@@ -20,6 +20,7 @@ class AdminUser extends Authenticatable
     protected $primaryKey = 'id_admin';
 
     protected $fillable = [
+        'tenant_id',
         'name',
         'email',
         'password',
@@ -36,5 +37,10 @@ class AdminUser extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function dashboardRoute(): string
+    {
+        return 'admin.dashboard';
     }
 }

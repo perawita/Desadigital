@@ -5,6 +5,14 @@
 
 <x-app-layout>
     <x-slot name="header">Detail Template Surat</x-slot>
+    <x-slot name="breadcrumb">
+        <a href="{{ route($dashboardRoute) }}" class="tb-crumb-link">Dashboard</a>
+        <span class="tb-crumb-sep">/</span>
+        <a href="{{ route($routePrefix . '.index') }}" class="tb-crumb-link">Template Surat</a>
+        <span class="tb-crumb-sep">/</span>
+        <span class="tb-crumb-current">Pratinjau Template</span>
+    </x-slot>
+    <x-slot name="backUrl">{{ route($routePrefix . '.index') }}</x-slot>
 
     <style>
         .a4-paper { background: #fff; font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.8; padding: 36px 40px; min-height: 600px; box-shadow: 0 4px 20px rgba(0,0,0,.15); border-radius: 2px; }
@@ -29,24 +37,13 @@
         .data-table-fixed td:nth-child(2) { width: 14px; }
     </style>
 
-    <div class="mb-4 flex items-center justify-between flex-wrap gap-3">
-        <nav class="flex items-center gap-2 text-sm">
-            <a href="{{ route($dashboardRoute) }}" class="text-gray-400 hover:text-green-700">Dashboard</a>
-            <span class="text-gray-300">/</span>
-            <a href="{{ route($routePrefix . '.index') }}" class="text-gray-400 hover:text-green-700">Template Surat</a>
-            <span class="text-gray-300">/</span>
-            <span class="font-semibold text-gray-700">Pratinjau Template</span>
-        </nav>
-        <a href="{{ route($routePrefix . '.index') }}" class="btn btn-outline">← Kembali</a>
-    </div>
-
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {{-- Kolom Kiri: Informasi Metadata Template (Read-Only) --}}
-        <div class="xl:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-fit">
-            <div class="flex items-center justify-between px-6 py-4 bg-green-700">
+        <div class="xl:col-span-5 g-card xl:sticky xl:top-[76px]">
+            <div class="g-card-header">
                 <div>
-                    <h2 class="text-white font-bold text-sm">Informasi Template Surat</h2>
-                    <p class="text-green-200 text-xs">{{ $template->nama_surat }}</p>
+                    <h3>Informasi Template Surat</h3>
+                    <p>{{ $template->nama_surat }}</p>
                 </div>
                 @if($template->status === 'Aktif')
                     <span class="badge-green"><span class="badge-dot" style="background:#16a34a"></span>Aktif</span>
@@ -55,63 +52,62 @@
                 @endif
             </div>
 
-            <div class="p-6 space-y-4 text-sm">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Nama Surat</p>
-                    <p class="font-semibold text-gray-900 mt-1">{{ $template->nama_surat ?? '-' }}</p>
+            <div class="p-5 space-y-4 text-sm">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Nama Surat</p>
+                    <p class="font-bold text-slate-900 mt-1">{{ $template->nama_surat ?? '-' }}</p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Jenis Surat</p>
-                        <p class="font-medium text-gray-800 mt-1">{{ $template->jenisSurat->nama_surat ?? '-' }}</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Jenis Surat</p>
+                        <p class="font-semibold text-slate-800 mt-1">{{ $template->jenisSurat->nama_surat ?? '-' }}</p>
                     </div>
-                    <div>
-                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Kode Surat</p>
-                        <p class="font-mono font-semibold text-green-800 mt-1">{{ $template->jenisSurat->kode_surat ?? '-' }}</p>
-                    </div>
-                </div>
-
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Judul Surat</p>
-                    <p class="font-medium text-gray-800 mt-1">{{ $template->judul_surat ?: ($template->nama_surat ?? '-') }}</p>
-                </div>
-
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Keterangan</p>
-                    <p class="text-gray-700 mt-1 leading-relaxed">{{ $template->keterangan ?: '-' }}</p>
-                </div>
-
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Persyaratan / Catatan</p>
-                    <div class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-700 whitespace-pre-line">
-                        {{ $template->persyaratan ?: 'Tidak ada persyaratan khusus tercatat.' }}
+                    <div class="p-3.5 rounded-xl bg-green-50/70 border border-green-200">
+                        <p class="text-[11px] font-bold text-green-700 uppercase tracking-wider">Kode Surat</p>
+                        <p class="font-mono font-extrabold text-green-800 mt-1">{{ $template->jenisSurat->kode_surat ?? '-' }}</p>
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-gray-100 text-xs text-gray-500 flex items-center justify-between">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Judul Surat</p>
+                    <p class="font-semibold text-slate-800 mt-1">{{ $template->judul_surat ?: ($template->nama_surat ?? '-') }}</p>
+                </div>
+
+                <div>
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Keterangan</p>
+                    <p class="text-slate-700 leading-relaxed">{{ $template->keterangan ?: '-' }}</p>
+                </div>
+
+                <div>
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Persyaratan / Catatan</p>
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed whitespace-pre-line">{{ trim((string) ($template->persyaratan ?: 'Tidak ada persyaratan khusus tercatat.')) }}</div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
                     <span>Terakhir diperbarui</span>
-                    <span class="font-semibold text-gray-700">{{ $template->updated_at->translatedFormat('d F Y, H:i') }}</span>
+                    <span class="font-semibold text-slate-700">{{ $template->updated_at->translatedFormat('d F Y, H:i') }}</span>
                 </div>
             </div>
         </div>
 
         {{-- Kolom Kanan: Pratinjau Dokumen A4 --}}
-        <div class="xl:col-span-7 flex flex-col">
-            <div class="flex items-center justify-between bg-gray-800 rounded-t-2xl px-5 py-3">
+        <div class="xl:col-span-7 g-card flex flex-col">
+            <div class="g-card-header">
                 <div class="flex items-center gap-3">
-                    <div class="flex gap-1.5">
-                        <div class="w-3 h-3 rounded-full bg-red-400"></div>
-                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
-                        <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                    <div style="width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fde047;flex-shrink:0">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
-                    <span class="text-gray-300 text-xs font-medium ml-1">Preview Dokumen Surat</span>
+                    <div>
+                        <h3>Preview Dokumen Surat</h3>
+                        <p>Pratinjau tata letak kertas A4 resmi desa</p>
+                    </div>
                 </div>
-                <span class="text-green-400 text-xs font-semibold">Read-Only</span>
+                <span class="badge-green"><span class="badge-dot" style="background:#16a34a"></span>Read-Only</span>
             </div>
 
-            <div class="flex-1 bg-gray-500 rounded-b-2xl p-5 overflow-auto" style="min-height: 560px; max-height: 82vh;">
-                <div class="a4-paper mx-auto" style="max-width: 580px;">
+            <div class="flex-1 bg-slate-200/80 p-5 sm:p-7 overflow-x-auto">
+                <div class="a4-paper mx-auto" style="max-width: 600px;">
                     <div class="a4-kop">
                         @if($kopSurat->logo)
                             <img src="{{ Storage::url($kopSurat->logo) }}" alt="Logo">
@@ -136,14 +132,14 @@
                     </div>
 
                     <table class="data-table-fixed">
-                        <tr><td>N a m a</td><td>:</td><td><strong>[Nama Pemohon]</strong></td></tr>
+                        <tr><td>Nama</td><td>:</td><td><strong>[Nama Pemohon]</strong></td></tr>
                         <tr><td>NIK</td><td>:</td><td>[NIK Pemohon]</td></tr>
                         <tr><td>Tempat / Tanggal Lahir</td><td>:</td><td>[Tempat] / [Tanggal Lahir]</td></tr>
                         <tr><td>Jenis Kelamin</td><td>:</td><td>[Jenis Kelamin]</td></tr>
                         <tr><td>Kewarganegaraan</td><td>:</td><td>Indonesia</td></tr>
-                        <tr><td>A g a m a</td><td>:</td><td>[Agama]</td></tr>
+                        <tr><td>Agama</td><td>:</td><td>[Agama]</td></tr>
                         <tr><td>Pekerjaan</td><td>:</td><td>[Pekerjaan]</td></tr>
-                        <tr><td>A l a m a t</td><td>:</td><td>[Alamat]</td></tr>
+                        <tr><td>Alamat</td><td>:</td><td>[Alamat]</td></tr>
                     </table>
 
                     <div style="font-size:10.5pt;line-height:1.75;margin-top:10px;text-align:justify">

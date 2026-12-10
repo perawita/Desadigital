@@ -80,6 +80,46 @@ class User extends Authenticatable
                 'export' => 'Ekspor Excel Laporan',
             ],
         ],
+        'umkm' => [
+            'label'       => 'Operator UMKM Desa',
+            'description' => 'Kelola data UMKM, produk, lokasi, kontak, dan galeri penjual.',
+            'actions'     => [
+                'view'   => 'Buka Halaman Operator UMKM',
+                'manage' => 'Tambah, Edit, Publikasi & Hapus UMKM',
+            ],
+        ],
+        'pariwisata' => [
+            'label'       => 'Operator Pariwisata Desa',
+            'description' => 'Kelola destinasi pariwisata, pengelola, lokasi, dan galeri.',
+            'actions'     => [
+                'view'   => 'Buka Halaman Operator Pariwisata',
+                'manage' => 'Tambah, Edit, Publikasi & Hapus Pariwisata',
+            ],
+        ],
+        'profil_desa' => [
+            'label'       => 'Operator Informasi & Mading Desa',
+            'description' => 'Kelola profil desa (geografis, visi misi, potensi, perekonomian) dan mading desa.',
+            'actions'     => [
+                'view'   => 'Buka Halaman Operator Desa & Mading',
+                'manage' => 'Ubah Profil Desa & Kelola Mading',
+            ],
+        ],
+        'asisten_chat' => [
+            'label'       => 'Operator Asisten Chat',
+            'description' => 'Merespons pesan warga/pengunjung melalui halaman chat operator.',
+            'actions'     => [
+                'view'  => 'Buka Halaman Chat Operator',
+                'reply' => 'Balas Pesan di Halaman Chat',
+            ],
+        ],
+        'kontak_darurat' => [
+            'label'       => 'Operator Kontak Darurat',
+            'description' => 'Kelola kontak darurat desa (Babinsa, Bhabinkamtibmas, Ambulan, Damkar).',
+            'actions'     => [
+                'view'   => 'Buka Halaman Kontak Darurat',
+                'manage' => 'Tambah, Edit, Publikasi & Hapus Kontak Darurat',
+            ],
+        ],
     ];
 
     protected $fillable = [
@@ -252,6 +292,11 @@ class User extends Authenticatable
                 'jenis_surat.view'      => 'staf.jenis_surat.index',
                 'template_surat.view'   => 'staf.template_surat.index',
                 'laporan_surat.view'    => 'sekdes.laporan.index',
+                'umkm.view'             => 'operator.umkm.index',
+                'pariwisata.view'       => 'operator.pariwisata.index',
+                'profil_desa.view'      => 'operator.desa.edit',
+                'asisten_chat.view'     => 'operator.chat.index',
+                'kontak_darurat.view'   => 'operator.kontak_darurat.index',
             ];
 
             foreach ($candidates as $perm => $routeName) {

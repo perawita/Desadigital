@@ -182,16 +182,16 @@
                                 @endforeach
                             </select>
                         @elseif ($field === 'status_perkawinan')
-                            <select name="{{ $field }}" class="form-select">
-                                <option value="BELUM KAWIN">BELUM KAWIN</option>
-                                <option value="KAWIN">KAWIN</option>
-                                <option value="CERAI HIDUP">CERAI HIDUP</option>
-                                <option value="CERAI MATI">CERAI MATI</option>
-                            </select>
+                            @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                            <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" value="Belum Kawin" :options="$wargaFieldOptions['status_perkawinan']" class="form-select" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
+                        @elseif (in_array($field, ['tempat_lahir', 'pekerjaan', 'agama'], true))
+                            @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                            <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" :options="$wargaFieldOptions[$field]" class="form-select" placeholder="Pilih {{ str_replace('_', ' ', $field) }}" custom-placeholder="Ketik {{ str_replace('_', ' ', $field) }}..." />
                         @elseif ($field === 'tanggal_perkawinan')
                             <input type="date" name="{{ $field }}" class="form-control">
                         @elseif ($field === 'kewarganegaraan')
-                            <input type="text" name="{{ $field }}" value="WNI" class="form-control">
+                            @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                            <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" value="WNI" :options="$wargaFieldOptions['kewarganegaraan']" class="form-select" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
                         @elseif ($field === 'tgl_lahir')
                             <input type="date" id="add_tgl_lahir" name="{{ $field }}" class="form-control">
                         @elseif ($field === 'umur')
@@ -269,16 +269,16 @@
                                     @endforeach
                                 </select>
                             @elseif ($field === 'status_perkawinan')
-                                @php $currKawin = strtoupper($editData[$field] ?? ''); @endphp
-                                <select name="{{ $field }}" class="form-select">
-                                    @foreach (['BELUM KAWIN', 'KAWIN', 'CERAI HIDUP', 'CERAI MATI'] as $optKawin)
-                                        <option value="{{ $optKawin }}" {{ $currKawin === $optKawin ? 'selected' : '' }}>{{ $optKawin }}</option>
-                                    @endforeach
-                                </select>
+                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? ''" :options="$wargaFieldOptions['status_perkawinan']" class="form-select" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
+                            @elseif (in_array($field, ['tempat_lahir', 'pekerjaan', 'agama'], true))
+                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? ''" :options="$wargaFieldOptions[$field]" class="form-select" placeholder="Pilih {{ str_replace('_', ' ', $field) }}" custom-placeholder="Ketik {{ str_replace('_', ' ', $field) }}..." />
                             @elseif ($field === 'tanggal_perkawinan')
                                 <input type="date" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" class="form-control">
                             @elseif ($field === 'kewarganegaraan')
-                                <input type="text" name="{{ $field }}" value="{{ $editData[$field] ?? 'WNI' }}" class="form-control">
+                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? 'WNI'" :options="$wargaFieldOptions['kewarganegaraan']" class="form-select" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
                             @elseif ($field === 'tgl_lahir')
                                 <input type="date" id="edit_tgl_lahir" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" onchange="hitungUmurEdit()" class="form-control">
                             @elseif ($field === 'umur')
@@ -477,23 +477,23 @@
                                     <td class="px-4 py-3 sticky-col font-mono text-slate-500">{{ $offset + $index + 1 }}</td>
                                     @if($hasAnyRowAction)
                                         <td class="px-4 py-3 text-center">
-                                            <div class="flex items-center justify-center gap-1.5">
+                                            <div class="tbl-actions">
                                                 @if($canWargaEdit)
-                                                    <a href="{{ route($wargaRoutePrefix . '.list', array_merge(request()->query(), ['action' => 'edit', 'id' => $row['id']])) }}" class="btn btn-secondary text-[11px] py-1 px-2">Edit</a>
+                                                    <a href="{{ route($wargaRoutePrefix . '.list', array_merge(request()->query(), ['action' => 'edit', 'id' => $row['id']])) }}" class="tbl-act-btn tbl-act-edit">Edit</a>
                                                 @endif
                                                 @if($canWargaPindah)
                                                     @if ($statusWarga === 'Aktif')
-                                                        <button type="button" onclick="openPindahModal({{ $row['id'] }}, @js($row['nama']))" class="btn btn-secondary text-[11px] py-1 px-2 text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100">Pindah</button>
+                                                        <button type="button" onclick="openPindahModal({{ $row['id'] }}, @js($row['nama']))" class="tbl-act-btn tbl-act-neutral">Pindah</button>
                                                     @else
-                                                        <form method="POST" action="{{ route($wargaRoutePrefix . '.batalkan-pindah', $row['id']) }}" class="inline" onsubmit="return confirm('Kembalikan status warga {{ $row['nama'] }} ke Aktif?')">
+                                                        <form method="POST" action="{{ route($wargaRoutePrefix . '.batalkan-pindah', $row['id']) }}" style="display:inline-flex" onsubmit="return confirm('Kembalikan status warga {{ $row['nama'] }} ke Aktif?')">
                                                             @csrf
                                                             @method('PATCH')
-                                                            <button type="submit" class="btn btn-secondary text-[11px] py-1 px-2 text-emerald-700 border-emerald-300 bg-emerald-50">Aktifkan</button>
+                                                            <button type="submit" class="tbl-act-btn tbl-act-edit">Aktifkan</button>
                                                         </form>
                                                     @endif
                                                 @endif
                                                 @if($canWargaDelete)
-                                                    <a href="{{ route($wargaRoutePrefix . '.list', array_merge(request()->query(), ['action' => 'delete', 'id' => $row['id']])) }}" onclick="return confirm('Apakah Anda yakin ingin menghapus data atas nama {{ $row['nama'] }}?');" class="btn btn-danger text-[11px] py-1 px-2">Hapus</a>
+                                                    <a href="{{ route($wargaRoutePrefix . '.list', array_merge(request()->query(), ['action' => 'delete', 'id' => $row['id']])) }}" onclick="return confirm('Apakah Anda yakin ingin menghapus data atas nama {{ $row['nama'] }}?');" class="tbl-act-btn tbl-act-delete">Hapus</a>
                                                 @endif
                                             </div>
                                         </td>
@@ -633,14 +633,14 @@
     </div>
 
     @if($canWargaPindah)
-    {{-- Modal Tandai Pindah (Fitur Karombo) --}}
-    <div id="modal-pindah" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
-            <div class="flex items-center justify-between border-b pb-3">
-                <h3 class="text-sm font-bold text-slate-900">Tandai Warga Pindah — <span id="pindah-nama" class="text-emerald-700"></span></h3>
-                <button type="button" onclick="document.getElementById('modal-pindah').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+    {{-- Side Drawer Tandai Pindah (Fitur Karombo) --}}
+    <div id="modal-pindah" class="side-drawer-backdrop hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-end" onclick="if(event.target===this)window.closeSideDrawer(this)">
+        <div class="side-drawer-panel bg-white shadow-2xl max-w-md w-full h-full overflow-y-auto flex flex-col">
+            <div class="flex items-center justify-between px-6 py-4 bg-[#0f4c2a] text-white">
+                <h3 class="text-sm font-bold">Tandai Warga Pindah — <span id="pindah-nama" class="text-yellow-300"></span></h3>
+                <button type="button" onclick="window.closeSideDrawer('modal-pindah')" class="text-white/80 hover:text-white font-bold text-lg">&times;</button>
             </div>
-            <form id="form-pindah" method="POST" action="" class="space-y-3">
+            <form id="form-pindah" method="POST" action="" class="p-6 space-y-4 flex-1">
                 @csrf
                 <div>
                     <label class="form-label">Alamat Tujuan Pindah *</label>
@@ -655,7 +655,7 @@
                     <textarea name="keterangan_pindah" rows="2" class="form-control" placeholder="Opsional"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="document.getElementById('modal-pindah').classList.add('hidden')" class="btn btn-secondary text-xs">Batal</button>
+                    <button type="button" onclick="window.closeSideDrawer('modal-pindah')" class="btn btn-secondary text-xs">Batal</button>
                     <button type="submit" class="btn btn-primary text-xs">Simpan Status Pindah</button>
                 </div>
             </form>
@@ -668,7 +668,7 @@
             const form = document.getElementById('form-pindah');
             document.getElementById('pindah-nama').textContent = nama;
             form.action = @js(route($wargaRoutePrefix . '.pindah', ['id' => '__ID__'])).replace('__ID__', id);
-            modal.classList.remove('hidden');
+            window.openSideDrawer(modal);
         }
     </script>
     @endif

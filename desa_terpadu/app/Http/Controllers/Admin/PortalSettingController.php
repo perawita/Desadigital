@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PerangkatDesa;
 use App\Models\PortalSetting;
 use App\Models\TemplateSurat;
+use App\Services\ControlSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -124,6 +125,10 @@ class PortalSettingController extends Controller
             'footer_copyright'     => $validated['footer_copyright'] ?? null,
         ]);
 
+        app(ControlSyncService::class)->pushToControl($portal->tenant_id, [
+            'nama_desa' => $validated['nama_desa'],
+        ]);
+
         return redirect()->route('admin.portal_setting.edit')
             ->with('success', 'Konfigurasi tampilan portal berhasil diperbarui.');
     }
@@ -166,6 +171,12 @@ class PortalSettingController extends Controller
         $perangkat->users()->update([
             'name' => $perangkat->nama_pegawai ?: $perangkat->jabatan,
         ]);
+
+        if ($perangkat->kelompok === PerangkatDesa::KELOMPOK_PIMPINAN && $perangkat->nama_pegawai) {
+            app(ControlSyncService::class)->pushToControl(null, [
+                'kades_name' => $perangkat->nama_pegawai,
+            ]);
+        }
 
         return redirect()->to(route('admin.portal_setting.edit') . '#kelola-perangkat')
             ->with('success', 'Data perangkat desa berhasil diperbarui.');

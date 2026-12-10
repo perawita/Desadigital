@@ -23,7 +23,7 @@
         </div>
     </div>
 
-    <div style="max-width:800px">
+    <div class="w-full">
 
         {{-- Data Surat --}}
         <div class="g-card" style="margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.07)">

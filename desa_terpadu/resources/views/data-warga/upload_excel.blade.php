@@ -6,7 +6,7 @@
     <x-slot name="header">Upload Dataset Excel</x-slot>
     @include('data-warga.partials.assets')
 
-    <div class="max-w-4xl mx-auto space-y-6">
+    <div class="w-full space-y-6">
         @if($canWargaUpload)
         <div class="g-card">
             <div class="g-card-header">

@@ -14,8 +14,8 @@
         <div class="alert-success">{{ session('success') }}</div>
     @endif
 
-    <div class="space-y-6">
-        <div class="g-card">
+    <div class="bento-grid items-start">
+        <div class="bento-span-7 g-card">
             <div class="g-card-header">
                 <div>
                     <h3>Data Pengajuan / Pemohon</h3>
@@ -39,7 +39,7 @@
                     $alamat = $dp['alamat'] ?? ($penduduk?->alamat_lengkap ?? '-');
                     $tglFormatted = $tglLahir ? \Carbon\Carbon::parse($tglLahir)->format('d-m-Y') : '-';
                 @endphp
-                <table style="width:100%;border-collapse:collapse">
+                <table class="g-table">
                     @foreach([
                         'Nama Lengkap'          => '<strong>' . e($nama) . '</strong>',
                         'NIK'                   => e($nik),
@@ -61,7 +61,7 @@
                 @if($pengajuan->jenisSurat->kode_surat === 'SKM' || $pengajuan->id_jenis_surat == 4)
                     <div class="mt-4 border-t pt-4">
                         <h4 class="font-medium text-md text-gray-800 mb-2">Data Kematian &amp; Pelapor</h4>
-                        <table style="width:100%;border-collapse:collapse">
+                        <table class="g-table">
                             @foreach([
                                 'Hari Meninggal'    => $dp['kematian_hari'] ?? '-',
                                 'Tanggal Meninggal' => isset($dp['kematian_tanggal']) ? \Carbon\Carbon::parse($dp['kematian_tanggal'])->translatedFormat('d F Y') : '-',
@@ -86,7 +86,7 @@
             </div>
         </div>
 
-        <div class="g-card">
+        <div class="bento-span-5 g-card">
             <div class="g-card-header">
                 <div>
                     <h3>Detail Pengajuan &amp; Verifikasi</h3>

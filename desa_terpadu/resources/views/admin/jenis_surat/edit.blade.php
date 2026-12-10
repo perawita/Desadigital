@@ -5,7 +5,7 @@
 <x-app-layout>
     <x-slot name="header">Edit Jenis Surat</x-slot>
 
-    <div class="g-card" style="max-width:640px;box-shadow:0 1px 4px rgba(0,0,0,.07)">
+    <div class="g-card w-full" style="box-shadow:0 1px 4px rgba(0,0,0,.07)">
         <div class="g-card-header">
             <div>
                 <h3>Edit Jenis Surat</h3>

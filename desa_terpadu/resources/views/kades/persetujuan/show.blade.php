@@ -1,26 +1,26 @@
 <x-app-layout>
     <x-slot name="header">Detail Persetujuan Surat</x-slot>
 
-    <div style="background:#0f4c2a;border-radius:16px;padding:24px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-        <div>
-            <h2 style="color:#fff;font-size:1.3rem;font-weight:800">Detail Permohonan Surat</h2>
-            <p style="color:rgba(255,255,255,.7);font-size:.8rem;margin-top:2px">Tinjau data pemohon &amp; berkas persyaratan sebelum menandatangani surat.</p>
+    <div class="bento-grid items-start">
+        <div class="bento-span-12 bento-hero p-6 flex items-center justify-between flex-wrap gap-3">
+            <div>
+                <h2 style="color:#fff;font-size:1.3rem;font-weight:800">Detail Permohonan Surat</h2>
+                <p style="color:rgba(255,255,255,.72);font-size:.8rem;margin-top:2px">Tinjau data pemohon &amp; berkas persyaratan sebelum menandatangani surat.</p>
+            </div>
+            <a href="{{ route('kades.persetujuan.index') }}" class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)">
+                &larr; Kembali Ke Semua Data
+            </a>
         </div>
-        <a href="{{ route('kades.persetujuan.index') }}" class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22)">
-            &larr; Kembali Ke Semua Data
-        </a>
-    </div>
 
-    @if(session('error'))
-        <div class="alert-error">{{ session('error') }}</div>
-    @endif
+        @if(session('error'))
+            <div class="bento-span-12 alert-error mb-0">{{ session('error') }}</div>
+        @endif
 
-    @if($errors->any())
-        <div class="alert-error">{{ $errors->first() }}</div>
-    @endif
+        @if($errors->any())
+            <div class="bento-span-12 alert-error mb-0">{{ $errors->first() }}</div>
+        @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div class="lg:col-span-2 flex flex-col gap-5">
+        <div class="bento-span-8 flex flex-col gap-5">
             {{-- Data Surat --}}
             <div class="g-card">
                 <div class="g-card-header"><div><h3>Data Surat</h3></div></div>
@@ -147,7 +147,7 @@
         </div>
 
         {{-- Right Column: Approval Action --}}
-        <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="bento-span-4 flex flex-col gap-5">
             <div class="g-card">
                 <div class="g-card-header"><div><h3>Persetujuan Surat</h3></div></div>
                 <div class="p-6">
@@ -164,7 +164,7 @@
                             </button>
                         </form>
 
-                        <button type="button" onclick="document.getElementById('rejectModal').classList.remove('hidden')" class="btn btn-danger" style="width:100%;padding:11px">
+                        <button type="button" onclick="window.openSideDrawer('rejectModal')" class="btn btn-danger" style="width:100%;padding:11px">
                             Tolak Permohonan
                         </button>
                     @elseif($pengajuan->status == 'Disetujui' && $pengajuan->surat)
@@ -190,16 +190,19 @@
     </div>
 
     @if($pengajuan->status == 'Menunggu Kades')
-        <div id="rejectModal" class="hidden fixed inset-0 bg-gray-900/60 overflow-y-auto h-full w-full z-50 flex items-center justify-center backdrop-blur-sm">
-            <div class="relative w-full max-w-md p-6 border shadow-2xl rounded-xl bg-white m-4">
-                <form action="{{ route('kades.persetujuan.tolak', $pengajuan->id_pengajuan_surat) }}" method="POST">
+        <div id="rejectModal" class="side-drawer-backdrop hidden fixed inset-0 bg-gray-900/60 z-50 flex justify-end backdrop-blur-sm" onclick="if(event.target===this)window.closeSideDrawer(this)">
+            <div class="side-drawer-panel relative w-full max-w-md h-full overflow-y-auto shadow-2xl bg-white flex flex-col">
+                <div class="flex items-center justify-between px-6 py-4 bg-[#0f4c2a] text-white">
+                    <h3 class="text-base font-bold">Tolak Permohonan</h3>
+                    <button type="button" onclick="window.closeSideDrawer('rejectModal')" class="text-white/80 hover:text-white font-bold text-lg">&times;</button>
+                </div>
+                <form action="{{ route('kades.persetujuan.tolak', $pengajuan->id_pengajuan_surat) }}" method="POST" class="p-6 flex-1 flex flex-col">
                     @csrf
                     @method('PATCH')
-                    <h3 class="text-lg font-bold text-gray-900 mb-2">Tolak Permohonan</h3>
                     <p class="text-xs text-gray-600 mb-3">Sertakan alasan penolakan (minimal 5 karakter).</p>
-                    <textarea name="keterangan" rows="4" class="f-input" required placeholder="Tuliskan alasan penolakan..."></textarea>
+                    <textarea name="keterangan" rows="5" class="f-input" required placeholder="Tuliskan alasan penolakan..."></textarea>
                     <div class="flex justify-end gap-2 mt-4">
-                        <button type="button" onclick="document.getElementById('rejectModal').classList.add('hidden')" class="btn btn-outline">Batal</button>
+                        <button type="button" onclick="window.closeSideDrawer('rejectModal')" class="btn btn-outline">Batal</button>
                         <button type="submit" class="btn btn-danger">Kirim Penolakan</button>
                     </div>
                 </form>

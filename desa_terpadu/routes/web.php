@@ -24,7 +24,17 @@ use App\Http\Controllers\KepalaDesa\PendudukController as KadesPendudukControlle
 use App\Http\Controllers\KepalaDesa\PersetujuanController as KadesPersetujuanController;
 use App\Http\Controllers\KepalaDesa\TemplateSuratController as KadesTemplateSuratController;
 use App\Http\Controllers\Masyarakat\InfoDesaController;
+use App\Http\Controllers\Masyarakat\PariwisataSayaController;
 use App\Http\Controllers\Masyarakat\PengajuanController;
+use App\Http\Controllers\Masyarakat\UmkmSayaController;
+use App\Http\Controllers\Operator\ChatController as OperatorChatController;
+use App\Http\Controllers\Operator\DesaInfoController as OperatorDesaInfoController;
+use App\Http\Controllers\Operator\KontakDaruratController as OperatorKontakDaruratController;
+use App\Http\Controllers\Operator\MadingDesaController as OperatorMadingDesaController;
+use App\Http\Controllers\Operator\PariwisataController as OperatorPariwisataController;
+use App\Http\Controllers\Operator\UmkmController as OperatorUmkmController;
+use App\Http\Controllers\Portal\PublicChatController;
+use App\Http\Controllers\Portal\PublicPortalController;
 use App\Http\Controllers\Sekdes\DashboardController as SekdesDashboardController;
 use App\Http\Controllers\StorageFileController;
 use App\Http\Controllers\VerifikasiSuratController;
@@ -54,6 +64,20 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
 })->name('portal');
 
 Route::get('/verifikasi/{kode}', [VerifikasiSuratController::class, 'show'])->name('verifikasi.surat');
+
+// ── Portal Informasi Publik (Desa, UMKM, Pariwisata, Kontak Darurat, Asisten Chat) ──
+Route::get('/profil-desa', [PublicPortalController::class, 'profilDesa'])->name('portal.desa');
+Route::get('/mading/{id}', [PublicPortalController::class, 'madingShow'])->whereNumber('id')->name('portal.mading.show');
+Route::get('/umkm', [PublicPortalController::class, 'umkmIndex'])->name('portal.umkm.index');
+Route::get('/umkm/{id}', [PublicPortalController::class, 'umkmShow'])->whereNumber('id')->name('portal.umkm.show');
+Route::get('/pariwisata', [PublicPortalController::class, 'pariwisataIndex'])->name('portal.pariwisata.index');
+Route::get('/pariwisata/{id}', [PublicPortalController::class, 'pariwisataShow'])->whereNumber('id')->name('portal.pariwisata.show');
+Route::get('/kontak-darurat', [PublicPortalController::class, 'kontakDarurat'])->name('portal.kontak_darurat');
+
+Route::get('/chat', [PublicChatController::class, 'index'])->name('portal.chat');
+Route::get('/chat/messages', [PublicChatController::class, 'messages'])->name('portal.chat.messages');
+Route::post('/chat/send', [PublicChatController::class, 'send'])->name('portal.chat.send');
+Route::post('/chat/mode', [PublicChatController::class, 'switchMode'])->name('portal.chat.mode');
 
 // ── Fallback penyajian file storage/app/public jika symlink cPanel tidak aktif ──
 Route::get('/storage/{path}', [StorageFileController::class, 'show'])
@@ -127,6 +151,16 @@ Route::middleware(['auth:web,admin', 'role:masyarakat'])->prefix('pengajuan')->n
 
 Route::middleware(['auth:web,admin', 'role:masyarakat'])->prefix('warga')->name('warga.')->group(function () {
     Route::get('/info-desa', [InfoDesaController::class, 'index'])->name('info-desa');
+
+    // UMKM milik masyarakat (berdasarkan nama & NIK)
+    Route::get('/umkm-saya', [UmkmSayaController::class, 'index'])->name('umkm.index');
+    Route::get('/umkm-saya/{id}/edit', [UmkmSayaController::class, 'edit'])->whereNumber('id')->name('umkm.edit');
+    Route::put('/umkm-saya/{id}', [UmkmSayaController::class, 'update'])->whereNumber('id')->name('umkm.update');
+
+    // Pariwisata yang dikelola masyarakat (berdasarkan nama & NIK)
+    Route::get('/pariwisata-saya', [PariwisataSayaController::class, 'index'])->name('pariwisata.index');
+    Route::get('/pariwisata-saya/{id}/edit', [PariwisataSayaController::class, 'edit'])->whereNumber('id')->name('pariwisata.edit');
+    Route::put('/pariwisata-saya/{id}', [PariwisataSayaController::class, 'update'])->whereNumber('id')->name('pariwisata.update');
 });
 
 // ── Panel Kepala Desa ──
@@ -332,4 +366,80 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
     Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/cetak', [AdminLaporanController::class, 'cetak'])->name('laporan.cetak');
     Route::get('/laporan/excel', [AdminLaporanController::class, 'eksporExcel'])->name('laporan.excel');
+});
+
+// ── Panel Operator Terpadu (Admin & Staf Desa Berizin) ──
+Route::middleware(['auth:web,admin'])->prefix('operator')->name('operator.')->group(function () {
+    // UMKM
+    Route::get('/umkm', [OperatorUmkmController::class, 'index'])
+        ->middleware('operator:umkm.view')->name('umkm.index');
+    Route::get('/umkm/create', [OperatorUmkmController::class, 'create'])
+        ->middleware('operator:umkm.manage')->name('umkm.create');
+    Route::post('/umkm', [OperatorUmkmController::class, 'store'])
+        ->middleware('operator:umkm.manage')->name('umkm.store');
+    Route::get('/umkm/{id}/edit', [OperatorUmkmController::class, 'edit'])
+        ->whereNumber('id')->middleware('operator:umkm.manage')->name('umkm.edit');
+    Route::put('/umkm/{id}', [OperatorUmkmController::class, 'update'])
+        ->whereNumber('id')->middleware('operator:umkm.manage')->name('umkm.update');
+    Route::patch('/umkm/{id}/toggle-publish', [OperatorUmkmController::class, 'togglePublish'])
+        ->whereNumber('id')->middleware('operator:umkm.manage')->name('umkm.toggle');
+    Route::delete('/umkm/{id}', [OperatorUmkmController::class, 'destroy'])
+        ->whereNumber('id')->middleware('operator:umkm.manage')->name('umkm.destroy');
+
+    // Pariwisata
+    Route::get('/pariwisata', [OperatorPariwisataController::class, 'index'])
+        ->middleware('operator:pariwisata.view')->name('pariwisata.index');
+    Route::get('/pariwisata/create', [OperatorPariwisataController::class, 'create'])
+        ->middleware('operator:pariwisata.manage')->name('pariwisata.create');
+    Route::post('/pariwisata', [OperatorPariwisataController::class, 'store'])
+        ->middleware('operator:pariwisata.manage')->name('pariwisata.store');
+    Route::get('/pariwisata/{id}/edit', [OperatorPariwisataController::class, 'edit'])
+        ->whereNumber('id')->middleware('operator:pariwisata.manage')->name('pariwisata.edit');
+    Route::put('/pariwisata/{id}', [OperatorPariwisataController::class, 'update'])
+        ->whereNumber('id')->middleware('operator:pariwisata.manage')->name('pariwisata.update');
+    Route::patch('/pariwisata/{id}/toggle-publish', [OperatorPariwisataController::class, 'togglePublish'])
+        ->whereNumber('id')->middleware('operator:pariwisata.manage')->name('pariwisata.toggle');
+    Route::delete('/pariwisata/{id}', [OperatorPariwisataController::class, 'destroy'])
+        ->whereNumber('id')->middleware('operator:pariwisata.manage')->name('pariwisata.destroy');
+
+    // Informasi Desa & Mading Desa
+    Route::get('/desa', [OperatorDesaInfoController::class, 'edit'])
+        ->middleware('operator:profil_desa.view')->name('desa.edit');
+    Route::put('/desa', [OperatorDesaInfoController::class, 'update'])
+        ->middleware('operator:profil_desa.manage')->name('desa.update');
+
+    Route::get('/mading', [OperatorMadingDesaController::class, 'index'])
+        ->middleware('operator:profil_desa.view')->name('mading.index');
+    Route::get('/mading/create', [OperatorMadingDesaController::class, 'create'])
+        ->middleware('operator:profil_desa.manage')->name('mading.create');
+    Route::post('/mading', [OperatorMadingDesaController::class, 'store'])
+        ->middleware('operator:profil_desa.manage')->name('mading.store');
+    Route::get('/mading/{id}/edit', [OperatorMadingDesaController::class, 'edit'])
+        ->whereNumber('id')->middleware('operator:profil_desa.manage')->name('mading.edit');
+    Route::put('/mading/{id}', [OperatorMadingDesaController::class, 'update'])
+        ->whereNumber('id')->middleware('operator:profil_desa.manage')->name('mading.update');
+    Route::patch('/mading/{id}/toggle-publish', [OperatorMadingDesaController::class, 'togglePublish'])
+        ->whereNumber('id')->middleware('operator:profil_desa.manage')->name('mading.toggle');
+    Route::delete('/mading/{id}', [OperatorMadingDesaController::class, 'destroy'])
+        ->whereNumber('id')->middleware('operator:profil_desa.manage')->name('mading.destroy');
+
+    // Kontak Darurat
+    Route::get('/kontak-darurat', [OperatorKontakDaruratController::class, 'index'])
+        ->middleware('operator:kontak_darurat.view')->name('kontak_darurat.index');
+    Route::post('/kontak-darurat', [OperatorKontakDaruratController::class, 'store'])
+        ->middleware('operator:kontak_darurat.manage')->name('kontak_darurat.store');
+    Route::put('/kontak-darurat/{id}', [OperatorKontakDaruratController::class, 'update'])
+        ->whereNumber('id')->middleware('operator:kontak_darurat.manage')->name('kontak_darurat.update');
+    Route::patch('/kontak-darurat/{id}/toggle-publish', [OperatorKontakDaruratController::class, 'togglePublish'])
+        ->whereNumber('id')->middleware('operator:kontak_darurat.manage')->name('kontak_darurat.toggle');
+    Route::delete('/kontak-darurat/{id}', [OperatorKontakDaruratController::class, 'destroy'])
+        ->whereNumber('id')->middleware('operator:kontak_darurat.manage')->name('kontak_darurat.destroy');
+
+    // Asisten Chat Operator (Operator hanya dapat merespons melalui halaman chat)
+    Route::get('/chat', [OperatorChatController::class, 'index'])
+        ->middleware('operator:asisten_chat.view')->name('chat.index');
+    Route::post('/chat/{id}/reply', [OperatorChatController::class, 'reply'])
+        ->whereNumber('id')->middleware('operator:asisten_chat.reply')->name('chat.reply');
+    Route::patch('/chat/{id}/toggle-status', [OperatorChatController::class, 'toggleStatus'])
+        ->whereNumber('id')->middleware('operator:asisten_chat.reply')->name('chat.toggle');
 });

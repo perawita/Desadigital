@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -e
+
+cd /var/www/html
+
+if [ ! -f .env ] && [ -f .env.example ]; then
+    cp .env.example .env
+fi
+
+if ! grep -q "^APP_KEY=base64:" .env 2>/dev/null; then
+    php artisan key:generate --force --no-interaction || true
+fi
+
+if [ -n "${DB_HOST:-}" ]; then
+    echo "Waiting for database at ${DB_HOST}:${DB_PORT:-3306}..."
+    for i in $(seq 1 30); do
+        if mysqladmin ping -h"${DB_HOST}" -P"${DB_PORT:-3306}" -u"${DB_USERNAME:-root}" -p"${DB_PASSWORD:-}" --silent 2>/dev/null; then
+            echo "Database is ready."
+            break
+        fi
+        sleep 2
+    done
+fi
+
+php artisan migrate --force --no-interaction || true
+php artisan optimize:clear || true
+
+chown -R www-data:www-data storage bootstrap/cache || true
+
+exec "$@"

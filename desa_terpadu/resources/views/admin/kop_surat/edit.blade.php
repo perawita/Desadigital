@@ -8,7 +8,8 @@
         </div>
     @endif
 
-    <div class="g-card" style="margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.07)">
+    <div class="bento-grid items-start">
+        <div class="bento-span-12 g-card">
         <div class="g-card-header"><div><h3>Preview Kop Surat</h3><p>Tampilan kepala surat pada dokumen PDF</p></div></div>
         <div style="padding:24px">
             <div style="border-bottom:4px double #1e293b;padding-bottom:16px;display:flex;align-items:center;gap:16px;background:#fff;font-family:'Times New Roman',Times,serif">
@@ -27,8 +28,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="g-card" style="box-shadow:0 1px 4px rgba(0,0,0,.07)">
+        <div class="bento-span-5 g-card">
             <div class="g-card-header"><div><h3>Logo Instansi</h3><p>JPG/PNG, maks 1MB</p></div></div>
             <form action="{{ route('admin.kop_surat.update') }}" method="POST" enctype="multipart/form-data" style="padding:20px">
                 @csrf @method('PATCH')
@@ -52,7 +52,7 @@
             </form>
         </div>
 
-        <div class="g-card" style="box-shadow:0 1px 4px rgba(0,0,0,.07)">
+        <div class="bento-span-7 g-card">
             <div class="g-card-header"><div><h3>Informasi Kop Surat</h3><p>4 baris teks kepala surat</p></div></div>
             <form action="{{ route('admin.kop_surat.update') }}" method="POST" style="padding:20px">
                 @csrf @method('PATCH')

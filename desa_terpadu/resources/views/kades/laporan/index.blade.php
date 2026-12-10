@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">Laporan Surat</x-slot>
 
-    <div class="no-print" style="background:#0f4c2a;border-radius:16px;margin-bottom:24px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+    <div class="no-print bento-hero" style="margin-bottom:20px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
         <div>
             <p style="color:#86efac;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">Sistem Layanan Surat · Desa Karombo</p>
             <h1 style="color:#fff;font-size:1.5rem;font-weight:800;margin-bottom:6px">Laporan Pengajuan Surat — Kepala Desa</h1>

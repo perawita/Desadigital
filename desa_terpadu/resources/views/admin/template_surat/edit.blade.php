@@ -121,20 +121,21 @@
             </form>
         </div>
 
-        <div class="flex flex-col">
-            <div class="flex items-center justify-between bg-gray-800 rounded-t-2xl px-5 py-3">
+        <div class="g-card flex flex-col">
+            <div class="g-card-header">
                 <div class="flex items-center gap-3">
-                    <div class="flex gap-1.5">
-                        <div class="w-3 h-3 rounded-full bg-red-400"></div>
-                        <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
-                        <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                    <div style="width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fde047;flex-shrink:0">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
-                    <span class="text-gray-300 text-xs font-medium ml-1">Preview Dokumen Surat</span>
+                    <div>
+                        <h3>Preview Dokumen Surat</h3>
+                        <p>Pratinjau langsung tata letak kertas A4</p>
+                    </div>
                 </div>
-                <span class="text-green-400 text-xs font-semibold">Live</span>
+                <span class="badge-green"><span class="badge-dot" style="background:#16a34a"></span>Live</span>
             </div>
 
-            <div class="flex-1 bg-gray-500 rounded-b-2xl p-5 overflow-auto" style="min-height: 560px; max-height: 82vh;">
+            <div class="flex-1 bg-slate-200/80 p-5 overflow-x-auto">
                 <div class="a4-paper mx-auto" style="max-width: 560px;">
                     <div class="a4-kop">
                         @if($kopSurat->logo)

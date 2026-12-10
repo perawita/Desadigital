@@ -25,15 +25,19 @@
         <div style="padding:14px 18px;border-bottom:1px solid #f3f4f6">
             <form method="GET" action="{{ route('kades.persetujuan.index') }}"
                   style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                <div style="position:relative;flex:1;min-width:200px">
-                    <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af;pointer-events:none">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                <div class="search-bar-box">
+                    <span class="search-bar-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
                         </svg>
                     </span>
                     <input type="text" name="search" value="{{ $search }}"
                            placeholder="Cari nama / NIK pemohon atau jenis surat..."
-                           class="f-input" style="padding-left:34px;font-size:.82rem">
+                           class="search-bar-input">
+                    @if($search)
+                        <a href="{{ route('kades.persetujuan.index') }}" class="search-bar-clear" title="Reset pencarian">&times;</a>
+                    @endif
+                    <button type="submit" class="search-bar-btn">Cari</button>
                 </div>
 
                 <select name="status" class="f-input" style="width:auto;min-width:175px;font-size:.82rem" onchange="this.form.submit()">
@@ -43,8 +47,7 @@
                     <option value="Ditolak"        {{ $status == 'Ditolak'        ? 'selected' : '' }}>Ditolak</option>
                 </select>
 
-                <button type="submit" class="btn btn-primary">Cari</button>
-                @if($search || $status)
+                @if($status && !$search)
                     <a href="{{ route('kades.persetujuan.index') }}" class="btn btn-outline">Reset</a>
                 @endif
             </form>
@@ -68,7 +71,7 @@
                         <th>Jenis Surat</th>
                         <th>Status</th>
                         <th>Waktu Update</th>
-                        <th style="text-align:center;width:110px">Aksi</th>
+                        <th style="text-align:right;width:110px">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -105,11 +108,13 @@
                             <td style="font-size:.78rem;color:#6b7280;white-space:nowrap">
                                 {{ \Carbon\Carbon::parse($p->updated_at)->translatedFormat('d F Y, H:i') }}
                             </td>
-                            <td style="text-align:center">
-                                <a href="{{ route('kades.persetujuan.show', $p->id_pengajuan_surat) }}" class="btn btn-sm btn-primary">
-                                    <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                    Detail
-                                </a>
+                            <td style="text-align:right">
+                                <div class="tbl-actions">
+                                    <a href="{{ route('kades.persetujuan.show', $p->id_pengajuan_surat) }}" class="tbl-act-btn tbl-act-edit">
+                                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                        Detail
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

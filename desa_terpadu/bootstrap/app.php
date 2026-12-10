@@ -16,9 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
-            'role'   => \App\Http\Middleware\RoleMiddleware::class,
-            'sekdes' => \App\Http\Middleware\EnsureSekdes::class,
-            'perm'   => \App\Http\Middleware\CheckStaffPermission::class,
+            'role'     => \App\Http\Middleware\RoleMiddleware::class,
+            'sekdes'   => \App\Http\Middleware\EnsureSekdes::class,
+            'perm'     => \App\Http\Middleware\CheckStaffPermission::class,
+            'operator' => \App\Http\Middleware\OperatorPermissionMiddleware::class,
         ]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => route('login'));

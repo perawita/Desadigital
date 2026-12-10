@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\PerangkatDesa;
 use App\Models\TandaTangan;
+use App\Models\User;
+use App\Services\ControlSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -38,6 +41,14 @@ class TandaTanganController extends Controller
         }
 
         $tandaTangan->update($data);
+
+        PerangkatDesa::where('kelompok', PerangkatDesa::KELOMPOK_PIMPINAN)
+            ->update(['nama_pegawai' => $request->nama]);
+        User::where('role', 'kepala_desa')->update(['name' => $request->nama]);
+
+        app(ControlSyncService::class)->pushToControl(null, [
+            'kades_name' => $request->nama,
+        ]);
 
         return redirect()->route('admin.tanda_tangan.edit')->with('success', 'Pengaturan Tanda Tangan berhasil diperbarui.');
     }

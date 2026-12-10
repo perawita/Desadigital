@@ -46,7 +46,7 @@
                         <th>Nama Surat</th>
                         <th>Status</th>
                         <th>Waktu Input</th>
-                        <th style="text-align:center;width:190px">Aksi</th>
+                        <th style="text-align:right;width:190px">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -77,23 +77,17 @@
                             <td style="font-size:.78rem;color:#6b7280;white-space:nowrap">
                                 {{ \Carbon\Carbon::parse($p->tanggal_pengajuan)->format('d-m-Y H:i') }}
                             </td>
-                            <td style="text-align:center">
-                                <div style="display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap">
-                                    <a href="{{ route('pengajuan.show', $p->id_pengajuan_surat) }}" class="btn btn-sm btn-primary">
-                                        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            <td style="text-align:right">
+                                <div class="tbl-actions">
+                                    <a href="{{ route('pengajuan.show', $p->id_pengajuan_surat) }}" class="tbl-act-btn tbl-act-edit">
+                                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                         Detail
                                     </a>
                                     @if($p->status == 'Perbaikan')
-                                        <a href="{{ route('pengajuan.edit', $p->id_pengajuan_surat) }}" class="btn btn-sm" style="background:#d97706;color:#fff;border-color:#d97706">
-                                            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                            Perbaiki
-                                        </a>
+                                        <a href="{{ route('pengajuan.edit', $p->id_pengajuan_surat) }}" class="tbl-act-btn tbl-act-neutral">Perbaiki</a>
                                     @endif
                                     @if($p->status == 'Disetujui' && $p->surat)
-                                        <a href="{{ Storage::url($p->surat->file_pdf) }}" target="_blank" class="btn btn-sm btn-primary">
-                                            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                            Unduh PDF
-                                        </a>
+                                        <a href="{{ Storage::url($p->surat->file_pdf) }}" target="_blank" class="tbl-act-btn tbl-act-neutral">Unduh PDF</a>
                                     @endif
                                 </div>
                             </td>
