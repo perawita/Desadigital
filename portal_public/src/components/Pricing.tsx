@@ -19,6 +19,7 @@ import { PackagePricingConfig, BillingDuration } from '../types/pricing';
 import { defaultPackagesConfig } from '../data/mockData';
 import { getPublicPlans } from '../services/saasSidService';
 import { convertPlansToPackageConfigs } from '../utils/planConverter';
+import { checkRegistrationStatus, RegistrationStatusResult } from '../services/instansiService';
 
 export type { BillingDuration, PackageFeature, PackagePricingConfig } from '../types/pricing';
 export { defaultPackagesConfig };
@@ -45,6 +46,20 @@ export const Pricing: React.FC<PricingProps> = ({ customConfig, onSelectPackage 
 
   // State modal formulir pendaftaran
   const [modalPackage, setModalPackage] = useState<PackagePricingConfig | null>(null);
+
+  // State cek status pendaftaran desa
+  const [statusQuery, setStatusQuery] = useState('');
+  const [statusLoading, setStatusLoading] = useState(false);
+  const [statusResult, setStatusResult] = useState<RegistrationStatusResult | null>(null);
+
+  const handleCheckRegistrationStatus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!statusQuery.trim()) return;
+    setStatusLoading(true);
+    const res = await checkRegistrationStatus(statusQuery);
+    setStatusResult(res);
+    setStatusLoading(false);
+  };
 
   // State paket tersinkronisasi langsung dari Manajemen Paket Admin
   const [livePackages, setLivePackages] = useState<PackagePricingConfig[]>(
@@ -583,6 +598,58 @@ export const Pricing: React.FC<PricingProps> = ({ customConfig, onSelectPackage 
             <MessageSquare className="w-4 h-4 text-forest" />
             <span>Hubungi Tim Konsultasi Pengadaan</span>
           </a>
+        </div>
+
+        {/* Cek Status Pendaftaran Desa */}
+        <div className="mt-4 bg-white border border-softGreen rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h4 className="text-sm font-extrabold text-forest">Cek Status Permohonan Pendaftaran Desa</h4>
+              <p className="text-[11px] text-textMuted mt-0.5">Masukkan email resmi pendaftar atau usulan subdomain untuk melihat progres verifikasi.</p>
+            </div>
+            <form onSubmit={handleCheckRegistrationStatus} className="flex items-center gap-2 w-full md:w-auto">
+              <input
+                type="text"
+                value={statusQuery}
+                onChange={(e) => setStatusQuery(e.target.value)}
+                placeholder="email@desa.id atau subdomain"
+                className="flex-1 md:w-64 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-forest text-xs outline-none"
+              />
+              <button
+                type="submit"
+                disabled={statusLoading}
+                className="px-4 py-2 rounded-xl bg-forest text-lime font-bold text-xs hover:bg-forest-dark transition disabled:opacity-60 whitespace-nowrap"
+              >
+                {statusLoading ? 'Mengecek...' : 'Cek Status'}
+              </button>
+            </form>
+          </div>
+          {statusResult && (
+            <div className={`mt-3 p-3 rounded-xl border text-xs ${statusResult.success ? 'bg-bgMint border-emerald-200 text-forest' : 'bg-rose-50 border-rose-200 text-rose-700'}`}>
+              {statusResult.success && statusResult.data ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-extrabold">{statusResult.data.village_name}</span>{' '}
+                    <span className="font-mono text-[11px] text-emerald-700">({statusResult.data.requested_subdomain}.desadigital.id)</span>
+                    {statusResult.data.rejection_reason && (
+                      <p className="text-[11px] text-rose-600 mt-1">Alasan penolakan: {statusResult.data.rejection_reason}</p>
+                    )}
+                  </div>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                    statusResult.data.status === 'approved'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : statusResult.data.status === 'rejected'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}>
+                    {statusResult.data.status}
+                  </span>
+                </div>
+              ) : (
+                <p>{statusResult.message || 'Data permohonan tidak ditemukan.'}</p>
+              )}
+            </div>
+          )}
         </div>
 
       </div>

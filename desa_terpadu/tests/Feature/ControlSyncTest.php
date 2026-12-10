@@ -63,6 +63,47 @@ class ControlSyncTest extends TestCase
             $table->string('status')->default('active');
             $table->timestamps();
         });
+
+        $schema->create('plans', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('id_plan')->nullable();
+            $table->string('code')->nullable();
+            $table->string('name');
+            $table->string('tier_tag')->nullable();
+            $table->text('description')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
+        $schema->create('subscriptions', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('id_subscribe')->nullable();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->unsignedBigInteger('id_tenant')->nullable();
+            $table->unsignedBigInteger('plan_id')->nullable();
+            $table->unsignedBigInteger('id_plan')->nullable();
+            $table->string('status')->default('active');
+            $table->string('invoice_number')->nullable();
+            $table->integer('total_amount')->default(0);
+            $table->string('payment_status')->nullable();
+            $table->timestamp('starts_at')->nullable();
+            $table->timestamp('ends_at')->nullable();
+            $table->timestamps();
+        });
+
+        $schema->create('system_activities', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->string('action');
+            $table->text('description');
+            $table->string('subject_type')->nullable();
+            $table->unsignedBigInteger('subject_id')->nullable();
+            $table->string('ip_address')->nullable();
+            $table->text('user_agent')->nullable();
+            $table->text('payload')->nullable();
+            $table->timestamp('created_at')->nullable();
+        });
     }
 
     public function test_sync_gracefully_returns_unknown_when_control_is_unavailable(): void
@@ -109,6 +150,20 @@ class ControlSyncTest extends TestCase
         ]);
         $controlUser->update(['tenant_id' => $controlTenant->id]);
 
+        $planId = DB::connection('control')->table('plans')->insertGetId([
+            'code'      => 'MANDIRI',
+            'name'      => 'Desa Mandiri',
+            'is_active' => true,
+        ]);
+        DB::connection('control')->table('subscriptions')->insert([
+            'tenant_id'      => $controlTenant->id,
+            'plan_id'        => $planId,
+            'status'         => 'active',
+            'invoice_number' => 'INV-2026-0001',
+            'total_amount'   => 1500000,
+            'payment_status' => 'paid',
+        ]);
+
         // 1. Pull sync dari sid_control -> desa_terpadu
         $result = app(ControlSyncService::class)->syncFromControl($controlTenant->id);
 
@@ -117,6 +172,9 @@ class ControlSyncTest extends TestCase
         $this->assertSame('Desa Suka Maju', $result['nama_desa']);
         $this->assertSame('H. Ahmad Subandi', $result['nama_kepala_desa']);
         $this->assertSame('operator@sukamaju.desa.id', $result['operator_email']);
+        $this->assertSame('Desa Mandiri', $result['plan_name']);
+        $this->assertSame('active', $result['subscription_status']);
+        $this->assertSame('INV-2026-0001', $result['invoice_number']);
 
         $portal = PortalSetting::getSettings();
         $this->assertSame($controlTenant->id, (int) $portal->tenant_id);
@@ -153,5 +211,20 @@ class ControlSyncTest extends TestCase
         $freshTenant = ControlTenant::find($controlTenant->id);
         $this->assertSame('Desa Suka Maju Jaya', $freshTenant?->name);
         $this->assertSame('Drs. Budi Hartono', $freshTenant?->kades_name);
+
+        // 3. Aktivitas dari desa_terpadu tercatat ke sid_control.system_activities untuk dipantau admin_controllers
+        $activities = DB::connection('control')->table('system_activities')
+            ->where('tenant_id', $controlTenant->id)
+            ->pluck('action')
+            ->all();
+        $this->assertContains('DESA_UPDATE_PORTAL', $activities);
+        $this->assertContains('DESA_UPDATE_TTD', $activities);
+
+        // 4. Kontrol status tenant dari admin_controllers: suspended memblokir akses desa_terpadu, active memulihkan
+        $freshTenant->update(['status' => 'suspended']);
+        $this->get('/')->assertStatus(503)->assertSee('SUSPENDED');
+
+        $freshTenant->update(['status' => 'active']);
+        $this->get('/')->assertStatus(200);
     }
 }

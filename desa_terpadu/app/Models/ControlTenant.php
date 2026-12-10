@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ControlTenant extends Model
 {
@@ -44,5 +45,17 @@ class ControlTenant extends Model
     public function users(): HasMany
     {
         return $this->hasMany(ControlUser::class, 'tenant_id', 'id');
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(ControlSubscription::class, 'tenant_id', 'id');
+    }
+
+    public function currentSubscription(): HasOne
+    {
+        return $this->hasOne(ControlSubscription::class, 'tenant_id', 'id')
+            ->orderByRaw("CASE WHEN status IN ('active', 'trial') THEN 0 ELSE 1 END")
+            ->latest('id');
     }
 }

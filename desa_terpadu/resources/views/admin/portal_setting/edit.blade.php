@@ -42,6 +42,38 @@
         </div>
     </div>
 
+    @if(isset($controlSummary))
+        <div class="g-card" style="margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.07)">
+            <div class="g-card-header">
+                <div>
+                    <h3>Relasi Master Platform (SID Control)</h3>
+                    <p>Sinkronisasi Tenant Desa, Pengguna Platform, Paket Layanan, serta Langganan &amp; Faktur</p>
+                </div>
+                <span class="hdr-status-pill {{ $controlSummary['linked'] ? '' : 'is-hidden' }}">
+                    <span class="hdr-dot"></span>{{ $controlSummary['label'] }}
+                </span>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tenant Desa</p>
+                    <p class="font-bold text-slate-900 mt-0.5 truncate">{{ $controlSummary['nama_desa'] }}</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pengguna Operator</p>
+                    <p class="font-bold text-slate-900 mt-0.5 truncate">{{ $controlSummary['operator_email'] }}</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Paket Layanan</p>
+                    <p class="font-bold text-green-800 mt-0.5 truncate">{{ $controlSummary['plan_name'] }}</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Langganan &amp; Faktur</p>
+                    <p class="font-bold text-slate-900 mt-0.5 truncate">{{ strtoupper((string) $controlSummary['subscription_status']) }} &middot; {{ $controlSummary['invoice_number'] }}</p>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <form action="{{ route('admin.portal_setting.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PATCH')

@@ -45,8 +45,8 @@ class EnsureAdminAuthenticated
         }
 
         $role = strtolower($user->role ?? '');
-        if (!in_array($role, ['superadmin', 'admin'])) {
-            return $this->forbiddenResponse($request, 'Akses ditolak. Halaman ini hanya dapat diakses oleh Admin atau Super Admin.');
+        if (!in_array($role, ['superadmin', 'admin', 'asisten'])) {
+            return $this->forbiddenResponse($request, 'Akses ditolak. Halaman ini hanya dapat diakses oleh Super Admin, Admin, atau Asisten.');
         }
 
         if (in_array(strtolower($user->status ?? 'active'), ['suspended', 'inactive'])) {

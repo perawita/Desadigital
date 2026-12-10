@@ -171,3 +171,55 @@ export async function createInstansiTenantApi(payload: CreateInstansiPayload): P
   }
 }
 
+export async function checkSubdomainAvailability(subdomain: string): Promise<{ available: boolean; subdomain: string; message: string }> {
+  const clean = subdomain.toLowerCase().replace(/\.desadigital\.id$/i, '').replace(/[^a-z0-9-]/g, '');
+  if (clean.length < 3) {
+    return { available: false, subdomain: clean, message: 'Subdomain minimal 3 karakter.' };
+  }
+  try {
+    const baseUrl = getApiBaseUrl();
+    const res = await fetch(`${baseUrl}/api/v1/tenants/check-subdomain?subdomain=${encodeURIComponent(clean)}`, {
+      headers: { Accept: 'application/json' },
+    });
+    const json = await res.json();
+    return {
+      available: Boolean(json?.available),
+      subdomain: json?.subdomain || clean,
+      message: json?.message || (json?.available ? `${clean}.desadigital.id tersedia.` : `${clean}.desadigital.id sudah digunakan.`),
+    };
+  } catch {
+    return { available: true, subdomain: clean, message: `${clean}.desadigital.id` };
+  }
+}
+
+export interface RegistrationStatusResult {
+  success: boolean;
+  message?: string;
+  data?: {
+    village_name: string;
+    requested_subdomain: string;
+    status: string;
+    rejection_reason?: string | null;
+    plan_name: string;
+    created_at?: string;
+  };
+}
+
+export async function checkRegistrationStatus(query: string): Promise<RegistrationStatusResult> {
+  try {
+    const baseUrl = getApiBaseUrl();
+    const res = await fetch(`${baseUrl}/api/v1/registrations/status?query=${encodeURIComponent(query.trim())}`, {
+      headers: { Accept: 'application/json' },
+    });
+    const json = await res.json();
+    return {
+      success: Boolean(json?.success),
+      message: json?.message,
+      data: json?.data,
+    };
+  } catch {
+    return { success: false, message: 'Gagal terhubung ke server verifikasi.' };
+  }
+}
+
+

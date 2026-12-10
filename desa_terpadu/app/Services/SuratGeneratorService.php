@@ -9,6 +9,7 @@ use App\Models\TandaTangan;
 use App\Models\TemplateSurat;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -17,11 +18,15 @@ class SuratGeneratorService
 {
     public function generateAndApprove(PengajuanSurat $pengajuan): Surat
     {
-        $pengajuan->loadMissing(['user', 'user.penduduk', 'penduduk', 'jenisSurat']);
+        return DB::transaction(function () use ($pengajuan) {
+            $pengajuan = PengajuanSurat::with(['user', 'user.penduduk', 'penduduk', 'jenisSurat', 'surat'])
+                ->where('id_pengajuan_surat', $pengajuan->id_pengajuan_surat)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($pengajuan->surat) {
-            return $pengajuan->surat;
-        }
+            if ($pengajuan->surat) {
+                return $pengajuan->surat;
+            }
 
         $kopSurat = KopSurat::getSettings();
         $tandaTangan = TandaTangan::getSettings();
@@ -120,5 +125,6 @@ class SuratGeneratorService
         $pengajuan->save();
 
         return $surat;
+        });
     }
 }

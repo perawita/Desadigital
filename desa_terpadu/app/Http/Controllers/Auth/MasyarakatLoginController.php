@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Penduduk;
 use App\Models\User;
+use App\Services\ControlSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -94,6 +95,11 @@ class MasyarakatLoginController extends Controller
                 $penduduk->locked_until = now()->addMinutes(self::LOCK_MINUTES);
                 $penduduk->save();
 
+                app(ControlSyncService::class)->logActivity(
+                    'DESA_LOGIN_LOCKED',
+                    "Akun warga {$penduduk->nama} (NIK ***" . substr($penduduk->no_nik, -4) . ") dikunci sementara setelah " . self::MAX_ATTEMPTS . "x salah PIN"
+                );
+
                 return back()->withErrors([
                     'pin' => 'Terlalu banyak percobaan PIN yang salah. Akun dikunci selama ' . self::LOCK_MINUTES . ' menit. Hubungi Kantor Desa jika lupa PIN.',
                 ])->withInput(['nik' => $nikInput, 'identifier' => $nikInput]);
@@ -101,6 +107,11 @@ class MasyarakatLoginController extends Controller
 
             $sisa = self::MAX_ATTEMPTS - $attempts;
             $penduduk->save();
+
+            app(ControlSyncService::class)->logActivity(
+                'DESA_LOGIN_FAILED',
+                "Percobaan PIN warga gagal untuk NIK ***" . substr($penduduk->no_nik, -4) . " (sisa {$sisa})"
+            );
 
             return back()->withErrors([
                 'pin' => "PIN salah. Sisa percobaan: {$sisa} kali sebelum akun dikunci sementara.",
@@ -132,11 +143,19 @@ class MasyarakatLoginController extends Controller
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
 
+        $sync = app(ControlSyncService::class);
+        $sync->syncSessionHeartbeat($request, true);
+        $sync->logActivity('DESA_LOGIN_SUCCESS', "Warga {$user->name} login menggunakan NIK & PIN");
+
         return redirect()->route('dashboard');
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        $sync = app(ControlSyncService::class);
+        $sync->logActivity('DESA_LOGOUT', 'Warga keluar dari aplikasi desa');
+        $sync->revokeCurrentSession($request);
+
         Auth::guard('admin')->logout();
         Auth::guard('web')->logout();
         $request->session()->invalidate();

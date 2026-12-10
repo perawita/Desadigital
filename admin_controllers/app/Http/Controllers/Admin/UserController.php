@@ -34,7 +34,7 @@ class UserController extends Controller
         if ($request->filled('role')) {
             $role = $request->input('role');
             if ($role === 'admin') {
-                $query->whereIn('role', ['admin', 'superadmin']);
+                $query->whereIn('role', ['admin', 'superadmin', 'asisten']);
             } elseif ($role === 'tenant') {
                 $query->whereIn('role', ['tenant', 'village_admin', 'operator', 'staff']);
             } else {
@@ -103,7 +103,7 @@ class UserController extends Controller
             'nama_belakang' => 'nullable|string|max:100',
             'email' => 'required|email|max:255|unique:control.users,email',
             'nomer' => 'nullable|string|max:50',
-            'role' => 'required|in:admin,tenant,superadmin,village_admin,operator,staff',
+            'role' => 'required|in:admin,asisten,tenant,superadmin,village_admin,operator,staff',
             'status' => 'nullable|in:active,inactive,suspended',
             'avatar' => 'nullable|string|max:500',
             'tenant_id' => 'nullable|exists:control.tenants,id',
@@ -175,7 +175,7 @@ class UserController extends Controller
             'nama_belakang' => 'nullable|string|max:100',
             'email' => ['sometimes', 'email', 'max:255', Rule::unique('control.users', 'email')->ignore($id, 'id_user')],
             'nomer' => 'nullable|string|max:50',
-            'role' => 'sometimes|in:admin,tenant,superadmin,village_admin,operator,staff',
+            'role' => 'sometimes|in:admin,asisten,tenant,superadmin,village_admin,operator,staff',
             'status' => 'nullable|in:active,inactive,suspended',
             'online' => 'nullable|boolean',
             'avatar' => 'nullable|string|max:500',

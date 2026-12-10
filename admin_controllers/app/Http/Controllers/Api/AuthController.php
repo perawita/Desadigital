@@ -53,6 +53,16 @@ class AuthController extends Controller
 
         // 2. Verifikasi kredensial
         if (!$user || !Hash::check($validated['password'], $user->password)) {
+            SystemActivity::log(
+                'LOGIN_FAILED',
+                "Percobaan login gagal untuk email {$validated['email']}",
+                userId: $user?->id,
+                tenantId: $user?->tenant_id,
+                subjectType: $user ? User::class : null,
+                subjectId: $user?->id,
+                payload: ['email' => $validated['email'], 'severity' => 'warning']
+            );
+
             return response()->json([
                 'success' => false,
                 'message' => 'Email atau password yang Anda masukkan salah.',
@@ -61,6 +71,16 @@ class AuthController extends Controller
 
         // 3. Verifikasi status penangguhan akun jika suspended
         if ($user->status === 'suspended') {
+            SystemActivity::log(
+                'LOGIN_BLOCKED_SUSPENDED',
+                "Akses login ditolak untuk akun ditangguhkan: {$user->email}",
+                userId: $user->id,
+                tenantId: $user->tenant_id,
+                subjectType: User::class,
+                subjectId: $user->id,
+                payload: ['email' => $user->email, 'severity' => 'danger']
+            );
+
             return response()->json([
                 'success' => false,
                 'message' => 'Akun Anda sedang ditangguhkan. Silakan hubungi Super Administrator.',
@@ -80,7 +100,29 @@ class AuthController extends Controller
         $redirectInfo = $this->resolveRedirectTarget($user);
         $isAdminRole = $redirectInfo['is_admin'];
 
-        // Catat aktivitas log sistem
+        // Catat aktivitas log sistem & deteksi IP baru
+        $currentIp = $request->ip();
+        $hasPriorLogin = SystemActivity::where('user_id', $user->id)
+            ->where('action', 'USER_LOGIN')
+            ->whereNotNull('ip_address')
+            ->exists();
+        $knownIp = SystemActivity::where('user_id', $user->id)
+            ->where('action', 'USER_LOGIN')
+            ->where('ip_address', $currentIp)
+            ->exists();
+
+        if ($hasPriorLogin && !$knownIp && $currentIp) {
+            SystemActivity::log(
+                'LOGIN_NEW_IP',
+                "Deteksi login dari IP baru ({$currentIp}) untuk akun {$user->email}",
+                userId: $user->id,
+                tenantId: $user->tenant_id,
+                subjectType: User::class,
+                subjectId: $user->id,
+                payload: ['ip' => $currentIp, 'severity' => 'warning']
+            );
+        }
+
         SystemActivity::log(
             'USER_LOGIN',
             "Pengguna {$user->name} ({$user->email}) berhasil login dengan peran {$user->role}",
@@ -196,7 +238,7 @@ class AuthController extends Controller
     public function resolveRedirectTarget(User $user): array
     {
         $role = strtolower($user->role ?? 'tenant');
-        $isAdminRole = in_array($role, ['superadmin', 'admin']);
+        $isAdminRole = in_array($role, ['superadmin', 'admin', 'asisten']);
 
         if ($isAdminRole) {
             return [

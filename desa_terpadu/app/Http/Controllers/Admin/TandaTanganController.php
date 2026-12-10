@@ -46,9 +46,14 @@ class TandaTanganController extends Controller
             ->update(['nama_pegawai' => $request->nama]);
         User::where('role', 'kepala_desa')->update(['name' => $request->nama]);
 
-        app(ControlSyncService::class)->pushToControl(null, [
+        $syncService = app(ControlSyncService::class);
+        $syncService->pushToControl(null, [
             'kades_name' => $request->nama,
         ]);
+        $syncService->logActivity(
+            'DESA_UPDATE_TTD',
+            "Memperbarui data penandatangan Kepala Desa: {$request->nama}"
+        );
 
         return redirect()->route('admin.tanda_tangan.edit')->with('success', 'Pengaturan Tanda Tangan berhasil diperbarui.');
     }

@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
 use App\Models\User;
+use App\Services\ControlSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -51,6 +53,13 @@ class SsoLoginController extends Controller
             ]);
         }
 
+        // Anti-replay: pastikan tautan SSO hanya dapat digunakan satu kali
+        if (!Cache::add('sso_nonce_' . $sig, true, now()->addMinutes(6))) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Tautan SSO sudah pernah digunakan. Silakan login ulang melalui portal.',
+            ]);
+        }
+
         // Jika email terdaftar sebagai Staf Desa atau Kepala Desa di database utama, login lewat guard web.
         $staffUser = User::where('email', $email)
             ->whereIn('role', ['staf_desa', 'kepala_desa'])
@@ -68,6 +77,10 @@ class SsoLoginController extends Controller
             Auth::guard('web')->login($staffUser, $remember);
             $request->session()->regenerate();
             $request->session()->forget('url.intended');
+
+            $sync = app(ControlSyncService::class);
+            $sync->syncSessionHeartbeat($request, true);
+            $sync->logActivity('DESA_SSO_LOGIN', "Pengguna {$staffUser->name} ({$staffUser->role}) masuk via SSO");
 
             return $staffUser->role === 'kepala_desa'
                 ? redirect(route('kades.dashboard', absolute: false))
@@ -95,6 +108,10 @@ class SsoLoginController extends Controller
         Auth::guard('admin')->login($admin, $remember);
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
+
+        $sync = app(ControlSyncService::class);
+        $sync->syncSessionHeartbeat($request, true);
+        $sync->logActivity('DESA_SSO_LOGIN', "Admin desa {$admin->name} ({$admin->email}) masuk via SSO");
 
         return redirect(route('admin.dashboard', absolute: false));
     }

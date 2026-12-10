@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
 use App\Models\User;
+use App\Services\ControlSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -78,6 +79,7 @@ class AuthenticatedSessionController extends Controller
         if ($admin) {
             if ($admin->role !== 'admin' || !Hash::check($secret, $admin->password)) {
                 RateLimiter::hit($throttleKey);
+                app(ControlSyncService::class)->logActivity('DESA_LOGIN_FAILED', "Percobaan login admin desa gagal: {$email}");
                 return back()->withErrors([
                     'identifier' => 'Email atau kata sandi tidak sesuai.',
                 ])->withInput(['identifier' => $email]);
@@ -92,6 +94,10 @@ class AuthenticatedSessionController extends Controller
             Auth::guard('admin')->login($admin, $request->boolean('remember'));
             $request->session()->regenerate();
 
+            $sync = app(ControlSyncService::class);
+            $sync->syncSessionHeartbeat($request, true);
+            $sync->logActivity('DESA_LOGIN_SUCCESS', "Admin desa {$admin->name} ({$admin->email}) login langsung di aplikasi desa");
+
             return $this->redirectToIntendedOrDefault($request, route('admin.dashboard', [], false));
         }
 
@@ -99,6 +105,7 @@ class AuthenticatedSessionController extends Controller
         $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
         if (!$user || !in_array($user->role, ['staf_desa', 'kepala_desa'], true) || !Hash::check($secret, $user->password)) {
             RateLimiter::hit($throttleKey);
+            app(ControlSyncService::class)->logActivity('DESA_LOGIN_FAILED', "Percobaan login staf/kades gagal: {$email}");
             return back()->withErrors([
                 'identifier' => 'NIK / Email atau PIN / Kata Sandi tidak sesuai.',
             ])->withInput(['identifier' => $email]);
@@ -112,6 +119,10 @@ class AuthenticatedSessionController extends Controller
 
         Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+
+        $sync = app(ControlSyncService::class);
+        $sync->syncSessionHeartbeat($request, true);
+        $sync->logActivity('DESA_LOGIN_SUCCESS', "Pengguna {$user->name} ({$user->role}) login langsung di aplikasi desa");
 
         $user->load('perangkat');
         $defaultRoute = route($user->homeRouteName(), [], false);
@@ -150,6 +161,10 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        $sync = app(ControlSyncService::class);
+        $sync->logActivity('DESA_LOGOUT', 'Pengguna keluar dari aplikasi desa');
+        $sync->revokeCurrentSession($request);
+
         Auth::guard('admin')->logout();
         Auth::guard('web')->logout();
         $request->session()->invalidate();

@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
+        $middleware->web(append: [
+            \App\Http\Middleware\CheckTenantControlStatus::class,
+            \App\Http\Middleware\SecurityHeadersMiddleware::class,
+        ]);
+
         $middleware->alias([
             'role'     => \App\Http\Middleware\RoleMiddleware::class,
             'sekdes'   => \App\Http\Middleware\EnsureSekdes::class,

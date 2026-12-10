@@ -9,6 +9,7 @@ use App\Models\PerangkatDesa;
 use App\Models\PortalSetting;
 use App\Models\TandaTangan;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -60,13 +61,16 @@ class ControlSyncService
 
         if (!$tenant) {
             return [
-                'status'           => 'unknown',
-                'linked'           => false,
-                'tenant_id'        => null,
-                'nama_desa'        => 'Unknown',
-                'nama_kepala_desa' => 'Unknown',
-                'operator_name'    => 'Unknown',
-                'operator_email'   => 'Unknown',
+                'status'              => 'unknown',
+                'linked'              => false,
+                'tenant_id'           => null,
+                'nama_desa'           => 'Unknown',
+                'nama_kepala_desa'    => 'Unknown',
+                'operator_name'       => 'Unknown',
+                'operator_email'      => 'Unknown',
+                'plan_name'           => 'Unknown',
+                'subscription_status' => 'Unknown',
+                'invoice_number'      => 'Unknown',
             ];
         }
 
@@ -139,14 +143,26 @@ class ControlSyncService
             }
         }
 
+        $sub = null;
+        try {
+            if (Schema::connection('control')->hasTable('subscriptions')) {
+                $sub = $tenant->currentSubscription()->with('plan')->first();
+            }
+        } catch (Throwable) {
+            $sub = null;
+        }
+
         return [
-            'status'           => 'synced',
-            'linked'           => true,
-            'tenant_id'        => $tenant->id,
-            'nama_desa'        => $namaDesa !== '' ? $namaDesa : 'Unknown',
-            'nama_kepala_desa' => $namaKades !== '' ? $namaKades : 'Unknown',
-            'operator_name'    => $operator?->name ?: 'Unknown',
-            'operator_email'   => $operator?->email ?: 'Unknown',
+            'status'              => 'synced',
+            'linked'              => true,
+            'tenant_id'           => $tenant->id,
+            'nama_desa'           => $namaDesa !== '' ? $namaDesa : 'Unknown',
+            'nama_kepala_desa'    => $namaKades !== '' ? $namaKades : 'Unknown',
+            'operator_name'       => $operator?->name ?: 'Unknown',
+            'operator_email'      => $operator?->email ?: 'Unknown',
+            'plan_name'           => $sub?->plan?->name ?: 'Unknown',
+            'subscription_status' => $sub?->status ?: 'Unknown',
+            'invoice_number'      => $sub?->invoice_number ?: 'Unknown',
         ];
     }
 
@@ -203,12 +219,16 @@ class ControlSyncService
 
         if (!$tenant) {
             return [
-                'linked'           => false,
-                'tenant_id'        => null,
-                'label'            => 'Unknown',
-                'nama_desa'        => $portal->nama_desa ?: 'Unknown',
-                'nama_kepala_desa' => PerangkatDesa::where('kelompok', PerangkatDesa::KELOMPOK_PIMPINAN)->value('nama_pegawai') ?: 'Unknown',
-                'operator_email'   => AdminUser::query()->value('email') ?: 'Unknown',
+                'linked'              => false,
+                'tenant_id'           => null,
+                'label'               => 'Unknown',
+                'status'              => 'unknown',
+                'nama_desa'           => $portal->nama_desa ?: 'Unknown',
+                'nama_kepala_desa'    => PerangkatDesa::where('kelompok', PerangkatDesa::KELOMPOK_PIMPINAN)->value('nama_pegawai') ?: 'Unknown',
+                'operator_email'      => AdminUser::query()->value('email') ?: 'Unknown',
+                'plan_name'           => 'Unknown',
+                'subscription_status' => 'Unknown',
+                'invoice_number'      => 'Unknown',
             ];
         }
 
@@ -216,13 +236,274 @@ class ControlSyncService
             ? ControlUser::find($tenant->id_user)
             : ControlUser::where('tenant_id', $tenant->id)->first();
 
+        $sub = null;
+        try {
+            if (Schema::connection('control')->hasTable('subscriptions')) {
+                $sub = $tenant->currentSubscription()->with('plan')->first();
+            }
+        } catch (Throwable) {
+            $sub = null;
+        }
+
         return [
-            'linked'           => true,
-            'tenant_id'        => $tenant->id,
-            'label'            => 'Tenant #' . $tenant->id,
-            'nama_desa'        => $tenant->name ?: ($portal->nama_desa ?: 'Unknown'),
-            'nama_kepala_desa' => $tenant->kades_name ?: 'Unknown',
-            'operator_email'   => $operator?->email ?: 'Unknown',
+            'linked'              => true,
+            'tenant_id'           => $tenant->id,
+            'label'               => 'Tenant #' . $tenant->id,
+            'status'              => $tenant->status ?: 'active',
+            'nama_desa'           => $tenant->name ?: ($portal->nama_desa ?: 'Unknown'),
+            'nama_kepala_desa'    => $tenant->kades_name ?: 'Unknown',
+            'operator_email'      => $operator?->email ?: 'Unknown',
+            'plan_name'           => $sub?->plan?->name ?: 'Unknown',
+            'subscription_status' => $sub?->status ?: 'Unknown',
+            'invoice_number'      => $sub?->invoice_number ?: 'Unknown',
         ];
+    }
+
+    /**
+     * Catat aktivitas dari desa_terpadu ke sid_control.system_activities
+     * agar admin_controllers dapat memantau aktivitas desa secara terpusat.
+     */
+    public function logActivity(
+        string $action,
+        string $description,
+        ?int $tenantId = null,
+        ?string $subjectType = null,
+        ?int $subjectId = null,
+        array $payload = []
+    ): void {
+        try {
+            if (!Schema::connection('control')->hasTable('system_activities')) {
+                return;
+            }
+
+            $portal = PortalSetting::query()->first();
+            $resolvedTenantId = $tenantId ?? $portal?->tenant_id;
+            if (!$resolvedTenantId) {
+                $resolvedTenantId = $this->resolveTenant()?->id;
+            }
+            if (!$resolvedTenantId) {
+                return;
+            }
+
+            $actor = Auth::guard('admin')->user() ?? Auth::guard('web')->user();
+            $controlUserId = null;
+            if ($actor && !empty($actor->email)) {
+                $controlUserId = ControlUser::where('email', $actor->email)->value('id');
+            }
+
+            $enrichedPayload = array_merge([
+                'source'     => 'desa_terpadu',
+                'actor_name' => $actor?->name ?? 'System',
+                'actor_role' => $actor?->role ?? 'system',
+            ], $payload);
+
+            DB::connection('control')->table('system_activities')->insert([
+                'user_id'      => $controlUserId,
+                'tenant_id'    => $resolvedTenantId,
+                'action'       => $action,
+                'description'  => $description,
+                'subject_type' => $subjectType,
+                'subject_id'   => $subjectId,
+                'ip_address'   => request()?->ip(),
+                'user_agent'   => request()?->userAgent(),
+                'payload'      => json_encode($enrichedPayload, JSON_UNESCAPED_UNICODE),
+                'created_at'   => now(),
+            ]);
+        } catch (Throwable) {
+            // Abaikan jika koneksi sid_control tidak tersedia pada mode standalone/testing
+        }
+    }
+
+    /**
+     * Periksa apakah tenant desa diblokir/dinonaktifkan oleh admin_controllers.
+     */
+    public function getTenantBlockStatus(): ?string
+    {
+        try {
+            if (!$this->isControlAvailable()) {
+                return null;
+            }
+
+            $tenantId = PortalSetting::query()->value('tenant_id');
+            if (!$tenantId) {
+                return null;
+            }
+
+            $tenant = ControlTenant::find($tenantId);
+            if (!$tenant) {
+                return null;
+            }
+            if (in_array($tenant->status, ['suspended', 'inactive'], true)) {
+                return $tenant->status;
+            }
+            if (Schema::connection('control')->hasTable('subscriptions')) {
+                $sub = $tenant->currentSubscription()->first();
+                if ($sub && in_array($sub->status, ['expired', 'cancelled'], true)) {
+                    return 'subscription_' . $sub->status;
+                }
+            }
+
+            return null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Catat atau perbarui heartbeat sesi aktif di sid_control.tenant_sessions,
+     * sekaligus periksa apakah sesi atau akun pengguna dicabut/ditangguhkan oleh admin_controllers.
+     *
+     * @return bool false jika sesi dicabut atau akun ditangguhkan (harus force logout), true jika aman
+     */
+    public function syncSessionHeartbeat(\Illuminate\Http\Request $request, bool $force = false): bool
+    {
+        try {
+            $guard = null;
+            $actor = null;
+            if (Auth::guard('admin')->check()) {
+                $guard = 'admin';
+                $actor = Auth::guard('admin')->user();
+            } elseif (Auth::guard('web')->check()) {
+                $guard = 'web';
+                $actor = Auth::guard('web')->user();
+            }
+
+            if (!$actor || !$guard) {
+                return true;
+            }
+
+            if (!Schema::connection('control')->hasTable('tenant_sessions')) {
+                return true;
+            }
+
+            $sessionId = $request->session()->getId();
+            if ($sessionId === '') {
+                return true;
+            }
+
+            // Cek apakah sesi sudah dicabut oleh Super Admin
+            $existing = DB::connection('control')
+                ->table('tenant_sessions')
+                ->where('session_id', $sessionId)
+                ->where('guard_name', $guard)
+                ->first();
+
+            if ($existing && $existing->revoked_at !== null) {
+                return false;
+            }
+
+            $controlUser = null;
+            if (!empty($actor->email)) {
+                $controlUser = ControlUser::where('email', $actor->email)->first();
+                if ($controlUser && $controlUser->status === 'suspended') {
+                    return false;
+                }
+            }
+
+            $lastPing = (int) $request->session()->get('_control_heartbeat_at', 0);
+            if (!$force && $existing && (now()->timestamp - $lastPing) < 45) {
+                return true;
+            }
+
+            $resolvedTenantId = PortalSetting::query()->value('tenant_id')
+                ?? ($actor->tenant_id ?? null)
+                ?? $this->resolveTenant()?->id;
+
+            if (!$resolvedTenantId) {
+                return true;
+            }
+
+            $localUserId = $actor->getKey();
+            $role = $actor->role ?? $guard;
+            $now = now();
+
+            DB::connection('control')->table('tenant_sessions')->updateOrInsert(
+                [
+                    'session_id' => $sessionId,
+                    'guard_name' => $guard,
+                ],
+                [
+                    'tenant_id'       => $resolvedTenantId,
+                    'control_user_id' => $controlUser?->id,
+                    'local_user_id'   => is_numeric($localUserId) ? (int) $localUserId : null,
+                    'user_name'       => (string) ($actor->name ?? 'Pengguna Desa'),
+                    'user_email'      => !empty($actor->email) ? (string) $actor->email : null,
+                    'user_role'       => (string) $role,
+                    'ip_address'      => $request->ip(),
+                    'user_agent'      => substr((string) $request->userAgent(), 0, 500),
+                    'last_active_at'  => $now,
+                    'revoked_at'      => null,
+                    'updated_at'      => $now,
+                    'created_at'      => $existing?->created_at ?? $now,
+                ]
+            );
+
+            if ($controlUser) {
+                DB::connection('control')->table('users')
+                    ->where('id', $controlUser->id)
+                    ->update([
+                        'online'         => true,
+                        'last_active_at' => $now,
+                    ]);
+            }
+
+            $request->session()->put('_control_heartbeat_at', $now->timestamp);
+
+            return true;
+        } catch (Throwable) {
+            return true;
+        }
+    }
+
+    /**
+     * Tandai sesi saat ini sebagai berakhir di sid_control.tenant_sessions saat logout.
+     */
+    public function revokeCurrentSession(\Illuminate\Http\Request $request): void
+    {
+        try {
+            if (!Schema::connection('control')->hasTable('tenant_sessions')) {
+                return;
+            }
+
+            $sessionId = $request->session()->getId();
+            if ($sessionId === '') {
+                return;
+            }
+
+            $sessions = DB::connection('control')
+                ->table('tenant_sessions')
+                ->where('session_id', $sessionId)
+                ->whereNull('revoked_at')
+                ->get();
+
+            if ($sessions->isEmpty()) {
+                return;
+            }
+
+            DB::connection('control')
+                ->table('tenant_sessions')
+                ->where('session_id', $sessionId)
+                ->update(['revoked_at' => now(), 'updated_at' => now()]);
+
+            foreach ($sessions as $s) {
+                if ($s->control_user_id) {
+                    $hasOther = DB::connection('control')
+                        ->table('tenant_sessions')
+                        ->where('control_user_id', $s->control_user_id)
+                        ->whereNull('revoked_at')
+                        ->where('last_active_at', '>=', now()->subMinutes(5))
+                        ->exists();
+
+                    if (!$hasOther) {
+                        DB::connection('control')
+                            ->table('users')
+                            ->where('id', $s->control_user_id)
+                            ->update(['online' => false]);
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Abaikan jika koneksi control tidak tersedia
+        }
     }
 }

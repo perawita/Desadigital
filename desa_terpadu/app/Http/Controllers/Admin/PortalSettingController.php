@@ -28,11 +28,14 @@ class PortalSettingController extends Controller
             ->orderBy('id_perangkat')
             ->get();
 
+        $controlSummary = app(ControlSyncService::class)->statusSummary();
+
         return view('admin.portal_setting.edit', compact(
             'portal',
             'activeTemplates',
             'totalTemplates',
-            'perangkatList'
+            'perangkatList',
+            'controlSummary'
         ));
     }
 
@@ -125,9 +128,15 @@ class PortalSettingController extends Controller
             'footer_copyright'     => $validated['footer_copyright'] ?? null,
         ]);
 
-        app(ControlSyncService::class)->pushToControl($portal->tenant_id, [
+        $syncService = app(ControlSyncService::class);
+        $syncService->pushToControl($portal->tenant_id, [
             'nama_desa' => $validated['nama_desa'],
         ]);
+        $syncService->logActivity(
+            'DESA_UPDATE_PORTAL',
+            "Memperbarui konfigurasi portal {$validated['nama_desa']}",
+            $portal->tenant_id
+        );
 
         return redirect()->route('admin.portal_setting.edit')
             ->with('success', 'Konfigurasi tampilan portal berhasil diperbarui.');

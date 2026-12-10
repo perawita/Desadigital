@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Building, 
   MapPin, 
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { BuyerInfo } from '../../types/checkout';
 import { MOCK_DEMO_PRESETS } from '../../data/mockData';
+import { checkSubdomainAvailability } from '../../services/instansiService';
 
 interface BuyerInfoFormProps {
   buyerInfo: BuyerInfo;
@@ -40,6 +41,21 @@ export const BuyerInfoForm: React.FC<BuyerInfoFormProps> = ({
   isSubmitting = false,
   serverError = null,
 }) => {
+  const [subCheck, setSubCheck] = useState<{ checking: boolean; available?: boolean; message?: string }>({ checking: false });
+
+  useEffect(() => {
+    const sub = (buyerInfo.subdomain || '').trim();
+    if (sub.length < 3) {
+      setSubCheck({ checking: false });
+      return;
+    }
+    setSubCheck({ checking: true });
+    const timer = setTimeout(async () => {
+      const res = await checkSubdomainAvailability(sub);
+      setSubCheck({ checking: false, available: res.available, message: res.message });
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [buyerInfo.subdomain]);
   const demoPresets = MOCK_DEMO_PRESETS;
 
   const handleSelectPreset = (presetData: Partial<BuyerInfo>) => {
@@ -222,6 +238,12 @@ export const BuyerInfoForm: React.FC<BuyerInfoFormProps> = ({
             </div>
             {errors.subdomain ? (
               <p className="text-[11px] text-rose-500 font-medium">{errors.subdomain}</p>
+            ) : subCheck.checking ? (
+              <p className="text-[10px] text-textMuted">Memeriksa ketersediaan subdomain...</p>
+            ) : subCheck.message ? (
+              <p className={`text-[10px] font-semibold ${subCheck.available ? 'text-emerald-600' : 'text-rose-500'}`}>
+                {subCheck.message}
+              </p>
             ) : (
               <p className="text-[10px] text-textMuted">Unik di sistem multi-tenant. Otomatis dibersihkan dari ekstensi domain.</p>
             )}

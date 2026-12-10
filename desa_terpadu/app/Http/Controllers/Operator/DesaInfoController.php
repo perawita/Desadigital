@@ -85,9 +85,15 @@ class DesaInfoController extends Controller
             'perekonomian_konten'     => $validated['perekonomian_konten'] ?? null,
         ]);
 
-        app(ControlSyncService::class)->pushToControl($portal->tenant_id, [
+        $syncService = app(ControlSyncService::class);
+        $syncService->pushToControl($portal->tenant_id, [
             'nama_desa' => $validated['nama_desa'],
         ]);
+        $syncService->logActivity(
+            'DESA_UPDATE_PROFIL',
+            "Memperbarui informasi profil desa {$validated['nama_desa']}",
+            $portal->tenant_id
+        );
 
         $redirectTo = $request->input('_redirect_to');
         if (is_string($redirectTo) && str_starts_with($redirectTo, url('/'))) {

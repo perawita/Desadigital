@@ -44,9 +44,6 @@
                     <p class="text-[10px] text-textMuted font-medium truncate">Control Plane &bull; v2.4</p>
                 </div>
             </div>
-            <button @click="sidebarCollapsed = !sidebarCollapsed" class="hidden lg:flex p-1.5 rounded-lg text-textMuted hover:text-lime hover:bg-forest-light transition" title="Toggle Sidebar">
-                <i :data-lucide="sidebarCollapsed ? 'chevron-right' : 'chevron-left'" class="w-4 h-4"></i>
-            </button>
         </div>
 
         <!-- 5 Groups Navigation Menu -->
@@ -65,14 +62,14 @@
                 </div>
             </div>
 
-            <!-- 2. Master Platform (4 Modul Inti) -->
+            <!-- 2. Master Platform (5 Modul Inti) -->
             <div>
                 <div x-show="!sidebarCollapsed" class="px-3 flex items-center justify-between mb-2">
                     <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
                         <i data-lucide="layers" class="w-3.5 h-3.5 text-lime"></i>
                         <span>Master Platform</span>
                     </p>
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-forest-surface text-lime/90 border border-emerald-800">4 Modul</span>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-forest-surface text-lime/90 border border-emerald-800">5 Modul</span>
                 </div>
                 <div class="space-y-1">
                     <!-- Tenant Desa -->
@@ -126,32 +123,33 @@
                               :class="(currentTab === 'subscriptions' || currentTab === 'subscribe') ? 'bg-lime text-forest font-extrabold shadow-sm' : 'bg-forest-surface text-slate-300 border border-emerald-900/60'"
                               class="px-2 py-0.5 rounded-full text-[10px] min-w-[20px] text-center transition" x-text="subscriptionsList.length"></span>
                     </button>
+
+                    <!-- Permohonan Pendaftaran -->
+                    <button @click="switchTab('registrations')"
+                            :class="currentTab === 'registrations' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-left" title="Permohonan Pendaftaran">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Permohonan Pendaftaran</span>
+                        </div>
+                        <span x-show="!sidebarCollapsed"
+                              :class="currentTab === 'registrations' ? 'bg-lime text-forest font-extrabold shadow-sm' : (pendingCount > 0 ? 'bg-amber-400 text-forest font-extrabold' : 'bg-forest-surface text-slate-300 border border-emerald-900/60')"
+                              class="px-2 py-0.5 rounded-full text-[10px] min-w-[20px] text-center transition" x-text="registrationsList.length"></span>
+                    </button>
                 </div>
             </div>
 
-            <!-- 3. Core Arsitektur SaaS -->
+            <!-- 3. Aktivasi & Entitlement Tenant -->
             <div>
-                <p x-show="!sidebarCollapsed" class="px-3 text-[10px] uppercase font-bold text-textMuted tracking-wider mb-2">Core Arsitektur SaaS</p>
+                <p x-show="!sidebarCollapsed" class="px-3 text-[10px] uppercase font-bold text-textMuted tracking-wider mb-2">Kontrol Tenant</p>
                 <div class="space-y-1">
-                    <button @click="switchTab('modules')"
-                            :class="currentTab === 'modules' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
-                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-left" title="Master Modul">
-                        <i data-lucide="boxes" class="w-4 h-4 shrink-0"></i>
-                        <span x-show="!sidebarCollapsed" class="truncate">Master Modul</span>
-                    </button>
-
-                    <button @click="switchTab('contracts')"
-                            :class="currentTab === 'contracts' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
-                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-left" title="Kontrak API">
-                        <i data-lucide="file-code" class="w-4 h-4 shrink-0"></i>
-                        <span x-show="!sidebarCollapsed" class="truncate">Kontrak API</span>
-                    </button>
-
-                    <button @click="switchTab('features')"
-                            :class="currentTab === 'features' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
-                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-left" title="Katalog Fitur & Kuota">
-                        <i data-lucide="sliders" class="w-4 h-4 shrink-0"></i>
-                        <span x-show="!sidebarCollapsed" class="truncate">Katalog Fitur & Kuota</span>
+                    <button @click="switchTab('monitor')"
+                            :class="currentTab === 'monitor' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-left" title="Monitoring &amp; Kontrol Desa">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="monitor-check" class="w-4 h-4 shrink-0"></i>
+                            <span x-show="!sidebarCollapsed" class="truncate">Monitoring &amp; Kontrol</span>
+                        </div>
                     </button>
 
                     <button @click="switchTab('entitlements')"
@@ -161,29 +159,6 @@
                             <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Aktivasi Paket Tenant</span>
                         </div>
-                    </button>
-
-                    <button @click="switchTab('developer')"
-                            :class="currentTab === 'developer' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
-                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-left" title="Review & Developer">
-                        <i data-lucide="git-pull-request" class="w-4 h-4 shrink-0"></i>
-                        <span x-show="!sidebarCollapsed" class="truncate">Review & Developer</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 4. Layanan Desa & Permohonan -->
-            <div>
-                <p x-show="!sidebarCollapsed" class="px-3 text-[10px] uppercase font-bold text-textMuted tracking-wider mb-2">Layanan Desa</p>
-                <div class="space-y-1">
-                    <button @click="switchTab('registrations')"
-                            :class="currentTab === 'registrations' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
-                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-left" title="Permohonan Pendaftaran">
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i>
-                            <span x-show="!sidebarCollapsed" class="truncate">Permohonan Pendaftaran</span>
-                        </div>
-                        <span x-show="!sidebarCollapsed && pendingCount > 0" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-forest" x-text="pendingCount"></span>
                     </button>
                 </div>
             </div>
@@ -212,7 +187,7 @@
             <div>
                 <p x-show="!sidebarCollapsed" class="px-3 text-[10px] uppercase font-bold text-textMuted tracking-wider mb-2">Pengaturan</p>
                 <div class="space-y-1">
-                    <button @click="switchTab('settings')"
+                    <button x-show="isSuperAdmin" @click="switchTab('settings')"
                             :class="currentTab === 'settings' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
                             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-left" title="Pengaturan Platform">
                         <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
@@ -231,7 +206,7 @@
 
         <!-- User Profile Card in Sidebar -->
         <div class="p-3 border-t border-forest-light bg-forest-dark/70 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2" :class="sidebarCollapsed ? 'flex-col justify-center' : 'justify-between'">
                 <div class="flex items-center gap-2.5 overflow-hidden">
                     <div class="w-9 h-9 rounded-box bg-lime text-forest font-extrabold flex items-center justify-center shrink-0 shadow-sm text-xs">
                         {{ strtoupper(substr($user->name ?? 'SA', 0, 2)) }}
@@ -241,7 +216,7 @@
                         <span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-lime/20 text-lime uppercase tracking-wider">{{ $user->role ?? 'ROOT ADMIN' }}</span>
                     </div>
                 </div>
-                <button type="button" @click="logoutAdmin()" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-400 hover:bg-forest-light transition shrink-0" title="Keluar (Logout)">
+                <button type="button" x-show="sidebarCollapsed" @click="logoutAdmin()" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-400 hover:bg-forest-light transition shrink-0" title="Keluar (Logout)">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -258,53 +233,67 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
         <!-- ==================== B. HEADER (AdminHeader) ==================== -->
-        <header class="h-16 bg-white/95 backdrop-blur-md border-b border-emerald-100/70 flex items-center justify-between px-4 sm:px-6 z-20 shrink-0 shadow-soft">
-            <div class="flex items-center gap-3">
+        <header class="h-16 bg-white/95 backdrop-blur-md border-b border-emerald-100/80 flex items-center justify-between gap-3 px-4 sm:px-6 z-20 shrink-0 shadow-soft">
+            <div class="flex items-center gap-2.5 min-w-0">
                 <!-- Mobile Drawer Trigger -->
-                <button @click="mobileSidebarOpen = !mobileSidebarOpen" class="p-2 rounded-box text-textPrimary hover:bg-softGreen lg:hidden">
+                <button type="button" @click="mobileSidebarOpen = !mobileSidebarOpen" class="p-2 rounded-xl text-forest hover:bg-softGreen transition lg:hidden shrink-0" aria-label="Buka Menu">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
 
                 <!-- Desktop Collapse Button -->
-                <button @click="sidebarCollapsed = !sidebarCollapsed" class="hidden lg:flex p-2 rounded-box text-textPrimary hover:bg-softGreen transition">
-                    <i :data-lucide="sidebarCollapsed ? 'panel-left-open' : 'panel-left-close'" class="w-5 h-5"></i>
+                <button type="button" @click="sidebarCollapsed = !sidebarCollapsed" class="hidden lg:flex p-2 rounded-xl text-forest hover:bg-softGreen transition shrink-0" title="Ciutkan / Perluas Sidebar">
+                    <i :data-lucide="sidebarCollapsed ? 'panel-left-open' : 'panel-left-close'" class="w-4 h-4"></i>
                 </button>
 
                 <!-- Active Route Breadcrumb -->
-                <nav class="hidden sm:flex items-center gap-2 text-xs font-semibold text-textMuted">
-                    <span>SID Platform</span>
-                    <span>/</span>
-                    <span class="text-forest font-bold" x-text="tabTitles[currentTab]"></span>
-                    <span class="hidden xl:inline text-[11px] text-textMuted font-mono ml-2">&bull; sid_control & sid_shared</span>
+                <nav class="hidden sm:flex items-center gap-2 text-xs min-w-0">
+                    <span class="font-semibold text-textMuted whitespace-nowrap">SID Platform</span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+                    <span class="font-extrabold text-forest truncate" x-html="tabTitles[currentTab] || 'Dashboard'"></span>
                 </nav>
             </div>
 
             <!-- Header Right Actions -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
                 <!-- Global Search -->
                 <div class="relative hidden md:block">
-                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-textMuted"></i>
-                    <input type="text" x-model="globalSearch" placeholder="Cari modul, desa, NIK..."
-                           class="w-64 pl-9 pr-3 py-1.5 text-xs rounded-box border border-emerald-200/80 bg-bgMint focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest text-textPrimary placeholder:text-textMuted">
+                    <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-textMuted pointer-events-none"></i>
+                    <input type="text" x-model="globalSearch" placeholder="Cari desa, user, paket..."
+                           class="w-56 lg:w-64 pl-8 pr-7 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 text-textPrimary placeholder:text-textMuted transition">
+                    <button type="button" x-show="globalSearch" @click="globalSearch = ''"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 text-textMuted hover:text-forest" title="Bersihkan">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
 
-                <!-- Live Backend API Status Badge -->
-                <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-forest-dark text-lime text-xs font-mono font-bold shadow-sm border border-emerald-900">
-                    <span class="w-2 h-2 rounded-full bg-lime animate-pulse"></span>
-                    <span class="hidden sm:inline">172.20.10.2:8000</span>
-                    <span class="sm:hidden">LIVE</span>
+                <!-- Live Control Plane Status Pill + Role Badge -->
+                <div class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-softGreen border border-emerald-200/80 text-forest text-[11px] font-bold whitespace-nowrap"
+                     title="Host aktif: {{ request()->getHttpHost() }}">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                    <span>Control Plane</span>
                 </div>
+                <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap"
+                      :class="isSuperAdmin ? 'bg-forest text-lime' : (canAdminControl ? 'bg-emerald-100 text-forest' : 'bg-amber-100 text-amber-800')"
+                      x-text="isSuperAdmin ? 'ROOT SUPERADMIN' : (canAdminControl ? 'ADMIN' : 'ASISTEN · READ-ONLY')"></span>
 
-                <!-- Notification Bell Popover Button -->
-                <button @click="showToast('Notifikasi Sistem', 'Semua servis kontrol dan operasional berjalan optimal 99.98% SLA.', 'info')" class="p-2 rounded-box text-textPrimary hover:bg-softGreen relative" title="Notifikasi">
+                <!-- Notification Bell Anchored Popover -->
+                <button type="button"
+                        @click="openActionPopover($event, [
+                            { label: 'Permohonan Pending (' + (registrationsList || []).filter(r => r.status === 'pending').length + ')', icon: 'inbox', action: () => switchTab('registrations') },
+                            { label: 'Monitoring & Keamanan', icon: 'shield-check', action: () => switchTab('monitor') },
+                            { label: 'Audit Aktivitas Sistem', icon: 'activity', action: () => switchTab('activities') }
+                        ], 'Pusat Notifikasi')"
+                        class="p-2 rounded-xl border border-slate-200 bg-white text-forest hover:bg-softGreen hover:border-emerald-200 relative transition" title="Notifikasi & Pintasan">
                     <i data-lucide="bell" class="w-4 h-4"></i>
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span x-show="(registrationsList || []).filter(r => r.status === 'pending').length > 0 || (monitorData.summary?.security_alerts_24h ?? 0) > 0"
+                          class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-white"></span>
                 </button>
 
-                <!-- Logout Link -->
-                <button type="button" @click="logoutAdmin()" class="px-3 py-1.5 rounded-box bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition" title="Keluar dari Sesi">
+                <!-- Logout Button -->
+                <button type="button" @click="logoutAdmin()"
+                        class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition whitespace-nowrap" title="Keluar dari Sesi">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">Logout</span>
+                    <span class="hidden sm:inline">Keluar</span>
                 </button>
             </div>
         </header>
@@ -312,155 +301,163 @@
         <!-- ==================== BODY / VIEWS CONTAINER ==================== -->
         <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
 
-            <!-- 1. DASHBOARD OVERVIEW -->
-            <div x-show="currentTab === 'dashboard'" x-cloak class="space-y-6">
-                <!-- 4 Top Stat Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    <div class="bg-white p-5 rounded-card border border-emerald-100 shadow-soft flex items-center justify-between hover:shadow-card-hover transition">
-                        <div>
-                            <p class="text-xs font-bold text-textMuted uppercase tracking-wider">Total Tenant Desa</p>
-                            <h3 class="text-2xl font-black text-textPrimary mt-1" x-text="villagesList.length"></h3>
-                            <p class="text-xs text-forest font-semibold mt-1 flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-lime"></span>
-                                <span x-text="villagesList.filter(v => v.status === 'active').length + ' aktif beroperasi'"></span>
-                            </p>
-                        </div>
-                        <div class="w-12 h-12 rounded-full bg-softGreen text-forest flex items-center justify-center font-bold">
-                            <i data-lucide="building-2" class="w-6 h-6"></i>
-                        </div>
+            <!-- 1. DASHBOARD OVERVIEW (BENTO GRID) -->
+            <div x-show="currentTab === 'dashboard'" x-cloak class="bento-grid">
+                <!-- Bento Hero (8 col) + Status Tenant Ring (4 col) -->
+                <div class="bento-span-8 bento-hero flex flex-col justify-between gap-5">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-lime">SID Platform &bull; Control Plane</p>
+                        <h2 class="text-2xl font-black text-white mt-1.5 leading-tight">Selamat Datang, {{ $user->name ?? 'Super Admin' }}</h2>
+                        <p class="text-xs text-slate-300 mt-1.5 max-w-xl leading-relaxed">Pantau aktivasi tenant desa, pengguna platform, paket layanan, langganan, dan log aktivitas lintas desa dalam satu kendali terpusat.</p>
                     </div>
-
-                    <div class="bg-white p-5 rounded-card border border-emerald-100 shadow-soft flex items-center justify-between hover:shadow-card-hover transition">
-                        <div>
-                            <p class="text-xs font-bold text-textMuted uppercase tracking-wider">Permohonan Baru</p>
-                            <h3 class="text-2xl font-black text-amber-600 mt-1" x-text="pendingCount"></h3>
-                            <p class="text-xs text-amber-700 font-semibold mt-1 flex items-center gap-1">
-                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> Butuh verifikasi SK Kades
-                            </p>
-                        </div>
-                        <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
-                            <i data-lucide="inbox" class="w-6 h-6"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-5 rounded-card border border-emerald-100 shadow-soft flex items-center justify-between hover:shadow-card-hover transition">
-                        <div>
-                            <p class="text-xs font-bold text-textMuted uppercase tracking-wider">Modul Terbit</p>
-                            <h3 class="text-2xl font-black text-textPrimary mt-1">{{ $stats['published_modules'] }}</h3>
-                            <p class="text-xs text-textMuted font-semibold mt-1">dari {{ $stats['total_modules'] }} modul platform</p>
-                        </div>
-                        <div class="w-12 h-12 rounded-full bg-lime-soft text-forest flex items-center justify-center font-bold">
-                            <i data-lucide="boxes" class="w-6 h-6"></i>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-5 rounded-card border border-emerald-100 shadow-soft flex items-center justify-between hover:shadow-card-hover transition">
-                        <div>
-                            <p class="text-xs font-bold text-textMuted uppercase tracking-wider">Estimasi MRR</p>
-                            <h3 class="text-2xl font-black text-forest mt-1">{{ $stats['mrr'] }}</h3>
-                            <p class="text-xs text-emerald-600 font-semibold mt-1">+18.5% pertumbuhan APBD</p>
-                        </div>
-                        <div class="w-12 h-12 rounded-full bg-softGreen text-forest flex items-center justify-center font-bold">
-                            <i data-lucide="trending-up" class="w-6 h-6"></i>
-                        </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" @click="switchTab('monitor')" class="px-4 py-2 rounded-xl bg-lime text-forest font-extrabold text-xs hover:bg-lime-hover transition flex items-center gap-1.5">
+                            <i data-lucide="monitor-check" class="w-4 h-4"></i> Monitoring &amp; Kontrol Desa
+                        </button>
+                        <button type="button" @click="switchTab('tenants')" class="px-4 py-2 rounded-xl bg-forest-surface text-white border border-emerald-700 font-bold text-xs hover:bg-forest-light transition flex items-center gap-1.5">
+                            <i data-lucide="building-2" class="w-4 h-4 text-lime"></i> Kelola Tenant Desa
+                        </button>
                     </div>
                 </div>
 
-                <!-- Growth Trend & Donut Status Chart Simulation -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Left: Growth Trend Chart Card -->
-                    <div class="lg:col-span-2 bg-white rounded-card border border-emerald-100 shadow-soft p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <div>
-                                <h4 class="text-sm font-extrabold text-forest">Tren Pertumbuhan Tenant & Konsumsi API</h4>
-                                <p class="text-xs text-textMuted">Data adopsi desa digital 6 bulan terakhir</p>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-box text-[11px] font-bold bg-softGreen text-forest">Tahun 2026</span>
-                        </div>
-                        <!-- Line Chart Visual SVG -->
-                        <div class="h-48 w-full flex items-end gap-3 pt-6 pb-2 border-b border-emerald-100">
-                            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                                <div class="w-full bg-softGreen rounded-t-lg transition-all" style="height: 40%"></div>
-                                <span class="text-[10px] text-textMuted font-semibold">Jan</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                                <div class="w-full bg-softGreen rounded-t-lg transition-all" style="height: 55%"></div>
-                                <span class="text-[10px] text-textMuted font-semibold">Feb</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                                <div class="w-full bg-softGreen rounded-t-lg transition-all" style="height: 70%"></div>
-                                <span class="text-[10px] text-textMuted font-semibold">Mar</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                                <div class="w-full bg-lime rounded-t-lg transition-all shadow-glow-lime" style="height: 85%"></div>
-                                <span class="text-[10px] text-textMuted font-semibold">Apr</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                                <div class="w-full bg-forest-light rounded-t-lg transition-all" style="height: 92%"></div>
-                                <span class="text-[10px] text-textMuted font-semibold">Mei</span>
-                            </div>
-                            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                                <div class="w-full bg-forest rounded-t-lg transition-all" style="height: 100%"></div>
-                                <span class="text-[10px] text-forest font-bold">Jun (Kini)</span>
+                <div class="bento-span-4 bento-card p-5 flex flex-col justify-between">
+                    <h4 class="text-sm font-extrabold text-forest">Komposisi Status Tenant</h4>
+                    <div class="flex items-center justify-around py-2">
+                        <div class="relative w-24 h-24 rounded-full border-8 border-lime flex items-center justify-center shadow-soft">
+                            <div class="text-center">
+                                <p class="text-xl font-black text-forest" x-text="villagesList.length"></p>
+                                <p class="text-[9px] uppercase font-bold text-textMuted">Desa</p>
                             </div>
                         </div>
-                        <div class="mt-4 flex items-center justify-between text-xs text-textMuted">
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-forest"></span> Tenant Aktif</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-lime"></span> Transaksi TTE Warga</span>
-                            <span class="font-bold text-forest">Total Kuota Terpakai: 78.4%</span>
-                        </div>
-                    </div>
-
-                    <!-- Right: Donut Chart Status Tenant & Quick Actions -->
-                    <div class="space-y-6">
-                        <div class="bg-white rounded-card border border-emerald-100 shadow-soft p-6">
-                            <h4 class="text-sm font-extrabold text-forest mb-4">Komposisi Status Tenant</h4>
-                            <div class="flex items-center justify-around py-3">
-                                <div class="relative w-28 h-28 rounded-full border-8 border-lime flex items-center justify-center shadow-soft">
-                                    <div class="text-center">
-                                        <p class="text-xl font-black text-forest" x-text="villagesList.length"></p>
-                                        <p class="text-[9px] uppercase font-bold text-textMuted">Desa</p>
-                                    </div>
-                                </div>
-                                <div class="space-y-2 text-xs">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-lime"></span>
-                                        <span class="font-bold text-forest" x-text="villagesList.filter(v => v.status === 'active').length + ' Aktif'"></span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                                        <span class="font-bold text-amber-700" x-text="pendingCount + ' Menunggu'"></span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-                                        <span class="font-bold text-rose-700" x-text="villagesList.filter(v => v.status !== 'active').length + ' Nonaktif'"></span>
-                                    </div>
-                                </div>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-lime"></span>
+                                <span class="font-bold text-forest" x-text="villagesList.filter(v => v.status === 'active').length + ' Aktif'"></span>
                             </div>
-                        </div>
-
-                        <!-- Quick Actions -->
-                        <div class="bg-forest text-white rounded-card p-6 shadow-glow-forest space-y-3">
-                            <h4 class="text-sm font-extrabold text-lime flex items-center gap-2">
-                                <i data-lucide="zap" class="w-4 h-4"></i> Aksi Cepat Super Admin
-                            </h4>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <button @click="switchTab('registrations')" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5">
-                                    <i data-lucide="file-check" class="w-4 h-4 text-lime"></i> Verifikasi SK
-                                </button>
-                                <button @click="switchTab('plans'); openCreatePlanModal();" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5">
-                                    <i data-lucide="plus" class="w-4 h-4 text-lime"></i> Tambah Paket
-                                </button>
-                                <a href="/api/v1/admin/villages/export/csv" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5 col-span-2">
-                                    <i data-lucide="download" class="w-4 h-4 text-lime"></i> Ekspor Seluruh Master Data Desa (CSV)
-                                </a>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                <span class="font-bold text-amber-700" x-text="pendingCount + ' Menunggu'"></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                <span class="font-bold text-rose-700" x-text="villagesList.filter(v => v.status !== 'active').length + ' Nonaktif'"></span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Timeline Aktivitas Terkini -->
-                <div class="bg-white rounded-card border border-emerald-100 shadow-soft p-6">
+                <!-- 4 Bento Stat Cards (3 col each) -->
+                <div class="bento-span-3 bento-card p-5 flex items-center justify-between cursor-pointer hover:border-emerald-300 transition" @click="switchTab('tenants')">
+                    <div>
+                        <p class="text-xs font-bold text-textMuted uppercase tracking-wider">Total Tenant Desa</p>
+                        <h3 class="text-2xl font-black text-textPrimary mt-1" x-text="villagesList.length"></h3>
+                        <p class="text-xs text-forest font-semibold mt-1 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-lime"></span>
+                            <span x-text="villagesList.filter(v => v.status === 'active').length + ' aktif beroperasi'"></span>
+                        </p>
+                    </div>
+                    <div class="w-11 h-11 rounded-full bg-softGreen text-forest flex items-center justify-center font-bold shrink-0">
+                        <i data-lucide="building-2" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <div class="bento-span-3 bento-card p-5 flex items-center justify-between cursor-pointer hover:border-emerald-300 transition" @click="switchTab('monitor')">
+                    <div>
+                        <p class="text-xs font-bold text-textMuted uppercase tracking-wider">Online &amp; Sesi Aktif</p>
+                        <h3 class="text-2xl font-black text-emerald-600 mt-1">{{ $stats['online_users'] ?? 0 }}</h3>
+                        <p class="text-xs text-textMuted font-semibold mt-1">{{ $stats['active_sessions'] ?? 0 }} sesi Web &amp; API</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <div class="bento-span-3 bento-card p-5 flex items-center justify-between cursor-pointer hover:border-emerald-300 transition {{ ($stats['security_alerts_24h'] ?? 0) > 0 ? 'border-amber-300 bg-amber-50/40' : '' }}" @click="switchTab('monitor')">
+                    <div>
+                        <p class="text-xs font-bold text-textMuted uppercase tracking-wider">Alert Keamanan (24j)</p>
+                        <h3 class="text-2xl font-black {{ ($stats['security_alerts_24h'] ?? 0) > 0 ? 'text-amber-600' : 'text-forest' }} mt-1">{{ $stats['security_alerts_24h'] ?? 0 }}</h3>
+                        <p class="text-xs text-textMuted font-semibold mt-1">Failed jobs: {{ $stats['failed_jobs'] ?? 0 }}</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-full {{ ($stats['security_alerts_24h'] ?? 0) > 0 ? 'bg-amber-100 text-amber-700' : 'bg-softGreen text-forest' }} flex items-center justify-center font-bold shrink-0">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <div class="bento-span-3 bento-card p-5 flex items-center justify-between cursor-pointer hover:border-emerald-300 transition" @click="switchTab('subscriptions')">
+                    <div>
+                        <p class="text-xs font-bold text-textMuted uppercase tracking-wider">Estimasi MRR</p>
+                        <h3 class="text-2xl font-black text-forest mt-1">{{ $stats['mrr'] }}</h3>
+                        <p class="text-xs text-emerald-600 font-semibold mt-1">ARR: {{ $stats['arr'] ?? '-' }}</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-full bg-softGreen text-forest flex items-center justify-center font-bold shrink-0">
+                        <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- Real 7-Day Activity Trend Chart (8 col) & Perhatian & Aksi Cepat (4 col) -->
+                <div class="bento-span-8 bento-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-forest">Tren Aktivitas Lintas Platform (7 Hari Terakhir)</h4>
+                            <p class="text-xs text-textMuted">Aktivitas autentikasi, operasional desa, dan kontrol admin ({{ $stats['activities_24h'] ?? 0 }} aktivitas dalam 24 jam)</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-box text-[11px] font-bold bg-softGreen text-forest whitespace-nowrap">Real-Time DB</span>
+                    </div>
+                    <div class="h-44 w-full flex items-end gap-3 pt-4 pb-2 border-b border-emerald-100">
+                        @foreach(($stats['daily_trend'] ?? []) as $day)
+                        @php
+                            $pct = max(8, (int) round(($day['count'] / max(1, $stats['max_daily'] ?? 1)) * 100));
+                        @endphp
+                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                            <span class="text-[10px] font-mono font-bold text-forest">{{ $day['count'] }}</span>
+                            <div class="w-full {{ $loop->last ? 'bg-forest' : 'bg-lime/80' }} rounded-t-lg transition-all" style="height: {{ $pct }}%"></div>
+                            <span class="text-[10px] {{ $loop->last ? 'text-forest font-bold' : 'text-textMuted font-semibold' }}">{{ $day['label'] }}</span>
+                        </div>
+                        @endforeach
+                    </div>
+                    <div class="mt-4 flex items-center justify-between text-xs text-textMuted flex-wrap gap-2">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-lime/80"></span> Aktivitas Harian</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-forest"></span> Hari Ini</span>
+                        <span class="font-bold text-forest">Akses Fitur: Tanpa Batas (Unlimited)</span>
+                    </div>
+                </div>
+
+                <!-- Perhatian Platform & Quick Actions (4 col) -->
+                <div class="bento-span-4 bg-forest text-white rounded-card p-6 shadow-glow-forest flex flex-col justify-between space-y-4">
+                    <div>
+                        <h4 class="text-sm font-extrabold text-lime flex items-center gap-2">
+                            <i data-lucide="zap" class="w-4 h-4"></i> Perhatian &amp; Aksi Cepat
+                        </h4>
+                        <div class="mt-3 space-y-1.5 text-[11px]">
+                            <button type="button" @click="switchTab('registrations')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-forest-surface/80 hover:bg-forest-light transition">
+                                <span class="text-slate-200">Permohonan Pending</span>
+                                <span class="px-2 py-0.5 rounded-full font-black {{ ($stats['pending_registrations'] ?? 0) > 0 ? 'bg-amber-400 text-forest' : 'bg-forest text-lime' }}">{{ $stats['pending_registrations'] ?? 0 }}</span>
+                            </button>
+                            <button type="button" @click="switchTab('entitlements')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-forest-surface/80 hover:bg-forest-light transition">
+                                <span class="text-slate-200">Desa Tanpa Paket</span>
+                                <span class="px-2 py-0.5 rounded-full font-black bg-forest text-lime">{{ $stats['no_plan_tenants'] ?? 0 }}</span>
+                            </button>
+                            <button type="button" @click="switchTab('subscriptions')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-forest-surface/80 hover:bg-forest-light transition">
+                                <span class="text-slate-200">Langganan Kedaluwarsa / &le;30h</span>
+                                <span class="px-2 py-0.5 rounded-full font-black {{ (($stats['expired_subs'] ?? 0) + ($stats['expiring_soon'] ?? 0)) > 0 ? 'bg-rose-400 text-white' : 'bg-forest text-lime' }}">{{ ($stats['expired_subs'] ?? 0) + ($stats['expiring_soon'] ?? 0) }}</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-emerald-800/60">
+                        <button type="button" @click="switchTab('monitor')" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-lime"></i> Pantau Desa
+                        </button>
+                        <button type="button" @click="switchTab('plans'); openCreatePlanModal();" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4 text-lime"></i> Tambah Paket
+                        </button>
+                        <a href="/api/v1/admin/villages/export/csv" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5 col-span-2">
+                            <i data-lucide="download" class="w-4 h-4 text-lime"></i> Ekspor Seluruh Master Data Desa (CSV)
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Timeline Aktivitas Terkini (12 col) -->
+                <div class="bento-span-12 bento-card p-6">
                     <h4 class="text-sm font-extrabold text-forest mb-4">Aktivitas Terkini Multi-Tenant</h4>
                     <div class="divide-y divide-emerald-50 text-xs">
                         @foreach($activities->take(5) as $act)
@@ -833,7 +830,7 @@
                                 <h3 class="text-base font-extrabold text-forest">Aktivasi &amp; Manajemen Paket Tenant</h3>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-lime/30 text-forest border border-lime/50">Auto-Sync</span>
                             </div>
-                            <p class="text-xs text-textMuted mt-0.5">Pasang paket, perpanjang masa aktif, kelola akun pengguna administrator desa, serta sinkronisasi modul dan kuota secara otomatis.</p>
+                            <p class="text-xs text-textMuted mt-0.5">Pasang paket, perpanjang masa aktif, kelola akun pengguna administrator desa, serta sinkronisasi modul secara otomatis.</p>
                         </div>
 
                         <!-- Action Button to Open Activation Modal -->
@@ -879,140 +876,120 @@
                     <!-- Interactive CRUD Table -->
                     <div class="overflow-x-auto rounded-box border border-emerald-100">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-forest-surface text-lime uppercase text-[10px] font-bold">
+                            <thead class="bg-forest-surface text-lime uppercase text-[10px] font-bold tracking-wider">
                                 <tr>
-                                    <th class="py-3 px-4">Desa & Tenant</th>
-                                    <th class="py-3 px-4">Paket Berlangganan</th>
-                                    <th class="py-3 px-4">Status & Masa Aktif</th>
-                                    <th class="py-3 px-4">Pengguna Desa</th>
-                                    <th class="py-3 px-4">Modul & Kuota</th>
-                                    <th class="py-3 px-4 text-right">Aksi Manajemen</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Desa &amp; Tenant</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Paket Berlangganan</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Status &amp; Masa Aktif</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Pengguna Desa</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Modul &amp; Fitur</th>
+                                    <th class="py-3 px-4 text-right whitespace-nowrap">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-emerald-50">
                                 <template x-for="v in filteredTenantPlans" :key="v.id">
-                                    <tr class="hover:bg-softGreen/20 transition">
+                                    <tr class="hover:bg-softGreen/20 transition align-middle">
                                         <!-- Column 1: Desa & Tenant -->
-                                        <td class="py-3 px-4">
-                                            <div class="flex items-center gap-2.5">
+                                        <td class="py-3.5 px-4">
+                                            <div class="flex items-center gap-2.5 min-w-[190px]">
                                                 <div class="w-8 h-8 rounded-box bg-forest text-lime flex items-center justify-center font-black text-xs shrink-0" x-text="v.name ? v.name.charAt(0) : 'D'"></div>
                                                 <div class="min-w-0">
-                                                    <p class="font-extrabold text-forest text-xs truncate" x-text="v.name"></p>
-                                                    <div class="flex items-center gap-1.5 mt-0.5">
-                                                        <span class="px-1.5 py-0.2 rounded font-mono text-[9px] bg-slate-100 text-slate-700" x-text="v.code"></span>
-                                                        <span class="text-[10px] text-textMuted truncate" x-text="v.subdomain ? v.subdomain + '.desa.id' : (v.contact_email || '-')"></span>
+                                                    <p class="font-extrabold text-forest text-xs truncate max-w-[165px]" x-text="v.name"></p>
+                                                    <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                                        <span class="px-1.5 py-0.5 rounded font-mono text-[9px] bg-slate-100 text-slate-700 whitespace-nowrap" x-text="v.code"></span>
+                                                        <span class="text-[10px] text-textMuted truncate max-w-[130px]" x-text="v.subdomain ? v.subdomain + '.desadigital.id' : (v.contact_email || '-')"></span>
                                                     </div>
                                                 </div>
                                             </div>
                                         </td>
 
                                         <!-- Column 2: Paket Berlangganan -->
-                                        <td class="py-3 px-4">
+                                        <td class="py-3.5 px-4">
                                             <template x-if="v.current_subscription && v.current_subscription.plan">
                                                 <div>
-                                                    <div class="flex items-center gap-1.5">
-                                                        <span class="font-black text-forest text-xs" x-text="v.current_subscription.plan.name"></span>
-                                                        <span x-show="v.current_subscription.plan.tier_tag" class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-lime/30 text-forest" x-text="v.current_subscription.plan.tier_tag"></span>
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <span class="font-black text-forest text-xs whitespace-nowrap" x-text="v.current_subscription.plan.name"></span>
+                                                        <span x-show="v.current_subscription.plan.tier_tag" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-lime/30 text-forest whitespace-nowrap" x-text="v.current_subscription.plan.tier_tag"></span>
                                                     </div>
-                                                    <p class="text-[10px] text-textMuted mt-0.5" x-text="v.current_subscription.plan.code"></p>
+                                                    <p class="text-[10px] font-mono text-textMuted mt-0.5 whitespace-nowrap" x-text="v.current_subscription.plan.code"></p>
                                                 </div>
                                             </template>
                                             <template x-if="!v.current_subscription || !v.current_subscription.plan">
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">
-                                                    <i data-lucide="help-circle" class="w-3 h-3"></i> Belum Ada Paket
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 whitespace-nowrap">
+                                                    <i data-lucide="help-circle" class="w-3 h-3 shrink-0"></i> Belum Ada Paket
                                                 </span>
                                             </template>
                                         </td>
 
                                         <!-- Column 3: Status & Masa Aktif -->
-                                        <td class="py-3 px-4">
+                                        <td class="py-3.5 px-4">
                                             <template x-if="v.current_subscription">
                                                 <div class="space-y-1">
                                                     <div class="flex items-center gap-1.5">
-                                                        <!-- Active Badge -->
-                                                        <span x-show="v.current_subscription.status === 'active'" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                                                        <span x-show="v.current_subscription.status === 'active'" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 whitespace-nowrap">
                                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> Aktif
                                                         </span>
-                                                        <!-- Trial Badge -->
-                                                        <span x-show="v.current_subscription.status === 'trial'" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 flex items-center gap-1">
+                                                        <span x-show="v.current_subscription.status === 'trial'" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 whitespace-nowrap">
                                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Trial
                                                         </span>
-                                                        <!-- Expired Badge -->
-                                                        <span x-show="v.current_subscription.status === 'expired'" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">
+                                                        <span x-show="v.current_subscription.status === 'expired'" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 whitespace-nowrap">
                                                             Kedaluwarsa
                                                         </span>
-                                                        <!-- Cancelled Badge -->
-                                                        <span x-show="v.current_subscription.status === 'cancelled'" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">
+                                                        <span x-show="v.current_subscription.status === 'cancelled'" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 whitespace-nowrap">
                                                             Nonaktif
                                                         </span>
                                                     </div>
-                                                    <p class="text-[10px] text-textMuted" x-text="formatDateRange(v.current_subscription.starts_at, v.current_subscription.ends_at)"></p>
-                                                    <p class="text-[10px] font-semibold" :class="getDaysRemainingClass(v.current_subscription)" x-text="getDaysRemainingText(v.current_subscription)"></p>
+                                                    <p class="text-[10px] font-mono text-textMuted whitespace-nowrap" x-text="formatDateRange(v.current_subscription.starts_at, v.current_subscription.ends_at)"></p>
+                                                    <p class="text-[10px] font-semibold whitespace-nowrap" :class="getDaysRemainingClass(v.current_subscription)" x-text="getDaysRemainingText(v.current_subscription)"></p>
                                                 </div>
                                             </template>
                                             <template x-if="!v.current_subscription">
-                                                <span class="text-[11px] text-slate-400 italic">Masa aktif belum diset</span>
+                                                <span class="text-[11px] text-slate-400 italic whitespace-nowrap">Masa aktif belum diset</span>
                                             </template>
                                         </td>
 
                                         <!-- Column 4: Pengguna Desa (Relation with Users) -->
-                                        <td class="py-3 px-4">
-                                            <div class="space-y-1.5">
-                                                <div class="flex items-center gap-1.5">
-                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" :class="v.users && v.users.length ? 'bg-forest/10 text-forest' : 'bg-slate-100 text-slate-400'">
-                                                        <span x-text="(v.users ? v.users.length : (v.users_count || 0)) + ' Pengguna'"></span>
-                                                    </span>
-                                                    <button @click="openManageUsersModal(v)" class="p-1 rounded text-textMuted hover:text-forest hover:bg-emerald-50 transition" title="Kelola Pengguna Desa">
-                                                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                                                    </button>
-                                                </div>
-                                                <!-- Avatars / chips of assigned users -->
-                                                <div class="flex flex-wrap gap-1 max-w-[160px]">
-                                                    <template x-for="u in (v.users || []).slice(0, 2)" :key="u.id">
-                                                        <span class="px-1.5 py-0.2 rounded text-[9px] font-medium bg-emerald-50 text-forest border border-emerald-200/60 truncate" x-text="u.name"></span>
-                                                    </template>
-                                                    <span x-show="v.users && v.users.length > 2" class="px-1 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-600" x-text="'+' + (v.users.length - 2)"></span>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <!-- Column 5: Modul & Kuota -->
-                                        <td class="py-3 px-4">
+                                        <td class="py-3.5 px-4">
                                             <div class="space-y-1">
-                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-soft text-forest">
-                                                    <span x-text="(v.tenant_modules ? v.tenant_modules.filter(m => m.status === 'active').length : 0) + ' Modul Aktif'"></span>
-                                                </span>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap"
+                                                      :class="v.users && v.users.length ? 'bg-forest/10 text-forest' : 'bg-slate-100 text-slate-400'"
+                                                      x-text="(v.users ? v.users.length : (v.users_count || 0)) + ' Pengguna'"></span>
+                                                <div class="flex flex-wrap gap-1 max-w-[175px]">
+                                                    <template x-for="u in (v.users || []).slice(0, 2)" :key="u.id">
+                                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 text-forest border border-emerald-200/60 truncate max-w-[165px]" x-text="u.name"></span>
+                                                    </template>
+                                                    <span x-show="v.users && v.users.length > 2" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-600" x-text="'+' + (v.users.length - 2)"></span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Column 5: Modul & Fitur -->
+                                        <td class="py-3.5 px-4">
+                                            <div class="space-y-1">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-soft text-forest whitespace-nowrap"
+                                                      x-text="(v.tenant_modules ? v.tenant_modules.filter(m => m.status === 'active').length : 0) + ' Modul Aktif'"></span>
                                                 <div>
-                                                    <button @click="openDetailModulesModal(v)" class="text-[10px] font-bold text-forest hover:text-emerald-700 underline flex items-center gap-1">
-                                                        <span>Lihat Kuota & Fitur</span>
-                                                        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                                    <button type="button" @click="openDetailModulesModal(v)" class="text-[10px] font-bold text-forest hover:text-emerald-700 underline inline-flex items-center gap-0.5 whitespace-nowrap">
+                                                        <span>Lihat Modul &amp; Fitur</span>
+                                                        <i data-lucide="chevron-right" class="w-3 h-3 shrink-0"></i>
                                                     </button>
                                                 </div>
                                             </div>
                                         </td>
 
-                                        <!-- Column 6: Aksi (CRUD) -->
-                                        <td class="py-3 px-4 text-right">
-                                            <div class="inline-flex items-center gap-1.5">
-                                                <!-- Tombol Aktivasi / Ganti Paket -->
-                                                <button @click="openActivatePlanModal(v)" class="px-2.5 py-1.5 rounded-box text-xs font-bold bg-forest text-lime hover:bg-forest-dark transition flex items-center gap-1" title="Aktivasi atau Ganti Paket">
-                                                    <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
-                                                    <span x-text="v.current_subscription ? 'Ganti Paket' : 'Aktivasi'"></span>
-                                                </button>
-
-                                                <!-- Tombol Kelola User -->
-                                                <button @click="openManageUsersModal(v)" class="px-2.5 py-1.5 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition flex items-center gap-1" title="Kelola Pengguna">
-                                                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                                                    <span>User</span>
-                                                </button>
-
-                                                <!-- Tombol Nonaktifkan jika sedang aktif -->
-                                                <button x-show="v.current_subscription && (v.current_subscription.status === 'active' || v.current_subscription.status === 'trial')"
-                                                        @click="deactivateTenantPlan(v)"
-                                                        class="p-1.5 rounded-box text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition" title="Nonaktifkan Langganan">
-                                                    <i data-lucide="power" class="w-3.5 h-3.5"></i>
-                                                </button>
-                                            </div>
+                                        <!-- Column 6: Aksi (Anchored Popover) -->
+                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                            <button type="button"
+                                                    @click="openActionPopover($event, [
+                                                        { label: v.current_subscription ? 'Ganti Paket' : 'Aktivasi Paket', icon: 'credit-card', action: () => openActivatePlanModal(v) },
+                                                        { label: 'Kelola Pengguna', icon: 'users', action: () => openManageUsersModal(v) },
+                                                        { label: 'Lihat Modul & Fitur', icon: 'layers', action: () => openDetailModulesModal(v) },
+                                                        ...(v.current_subscription && (v.current_subscription.status === 'active' || v.current_subscription.status === 'trial') ? [{ label: 'Nonaktifkan Langganan', icon: 'power', danger: true, action: () => deactivateTenantPlan(v) }] : [])
+                                                    ], v.name)"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-softGreen text-forest hover:bg-lime font-bold text-[11px] border border-emerald-200 transition whitespace-nowrap">
+                                                <span>Aksi</span>
+                                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 </template>
@@ -1197,31 +1174,32 @@
                                             </p>
                                         </td>
                                         <td class="py-3.5 px-4">
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
                                                   :class="v.current_subscription ? 'bg-softGreen text-forest border border-emerald-200' : 'bg-slate-100 text-slate-500'"
                                                   x-text="v.current_subscription ? v.current_subscription.plan.name : (v.plan ? v.plan.name : 'Belum Ada Paket')"></span>
                                         </td>
                                         <td class="py-3.5 px-4 text-center">
-                                            <button @click="openManageUsersModal(v)" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-lime/20 text-forest hover:bg-lime transition border border-lime/30" title="Kelola Pengguna Desa">
+                                            <button @click="openManageUsersModal(v)" class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-lime/20 text-forest hover:bg-lime transition border border-lime/30 whitespace-nowrap" title="Kelola Pengguna Desa">
                                                 <span x-text="(v.users ? v.users.length : (v.users_count || 0)) + ' Pengguna'"></span>
                                             </button>
                                         </td>
                                         <td class="py-3.5 px-4">
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase"
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase whitespace-nowrap"
                                                   :class="v.status === 'active' ? 'bg-lime-soft text-forest border border-lime' : (v.status === 'trial' ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-rose-100 text-rose-800 border border-rose-300')"
                                                   x-text="v.status"></span>
                                         </td>
-                                        <td class="py-3.5 px-4 text-right">
-                                            <div class="flex items-center justify-end gap-1.5">
-                                                <button @click="openModalDetailDesa(v)" class="px-2.5 py-1 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition">Detail</button>
-                                                <button @click="openModalEditDesa(v)" class="px-2.5 py-1 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition">Edit</button>
-                                                <button @click="toggleVillageStatus(v)" class="px-2.5 py-1 rounded-box text-xs font-bold border transition"
-                                                        :class="v.status === 'active' ? 'border-rose-300 text-rose-700 hover:bg-rose-50' : 'border-lime text-forest bg-lime hover:bg-lime-hover'"
-                                                        x-text="v.status === 'active' ? 'Suspend' : 'Aktifkan'"></button>
-                                                <button @click="deleteTenant(v)" class="p-1 rounded text-rose-500 hover:bg-rose-50 transition" title="Hapus Tenant">
-                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                                </button>
-                                            </div>
+                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                            <button type="button"
+                                                    @click="openActionPopover($event, [
+                                                        { label: 'Detail Desa', icon: 'eye', action: () => openModalDetailDesa(v) },
+                                                        { label: 'Edit Profil Desa', icon: 'pencil', action: () => openModalEditDesa(v) },
+                                                        { label: v.status === 'active' ? 'Tangguhkan Desa' : 'Aktifkan Desa', icon: v.status === 'active' ? 'pause-circle' : 'check-circle', danger: v.status === 'active', action: () => toggleVillageStatus(v) },
+                                                        { label: 'Hapus Tenant', icon: 'trash-2', danger: true, action: () => deleteTenant(v) }
+                                                    ], v.name)"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-softGreen text-forest hover:bg-lime font-bold text-[11px] border border-emerald-200 transition whitespace-nowrap">
+                                                <span>Aksi</span>
+                                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 </template>
@@ -1391,13 +1369,16 @@
                                             </template>
                                         </td>
                                         <td class="py-3.5 px-4 text-textMuted font-mono text-[11px]" x-text="u.created_at ? String(u.created_at).substring(0, 10) : '-'"></td>
-                                        <td class="py-3.5 px-4 text-right">
-                                            <div class="flex items-center justify-end gap-1.5">
-                                                <button @click="openEditUserModal(u)" class="px-2.5 py-1 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition">Edit</button>
-                                                <button @click="deleteUser(u)" class="p-1 rounded text-rose-500 hover:bg-rose-50 transition" title="Hapus Pengguna">
-                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                                </button>
-                                            </div>
+                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                            <button type="button"
+                                                    @click="openActionPopover($event, [
+                                                        { label: 'Edit Pengguna', icon: 'pencil', action: () => openEditUserModal(u) },
+                                                        { label: 'Hapus Pengguna', icon: 'trash-2', danger: true, action: () => deleteUser(u) }
+                                                    ], u.name)"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-softGreen text-forest hover:bg-lime font-bold text-[11px] border border-emerald-200 transition whitespace-nowrap">
+                                                <span>Aksi</span>
+                                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 </template>
@@ -1494,6 +1475,7 @@
                             <option value="all">Semua Status Langganan</option>
                             <option value="active">Active (Aktif Beroperasi)</option>
                             <option value="trial">Trial (Masa Percobaan)</option>
+                            <option value="expiring_soon">Akan Habis &le; 30 Hari</option>
                             <option value="expired">Expired (Kedaluwarsa)</option>
                             <option value="cancelled">Cancelled (Dibatalkan)</option>
                         </select>
@@ -1514,68 +1496,65 @@
                     <!-- Subscriptions Table -->
                     <div class="overflow-x-auto rounded-box border border-emerald-100">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-forest-surface text-lime uppercase text-[10px] font-bold">
+                            <thead class="bg-forest-surface text-lime uppercase text-[10px] font-bold tracking-wider">
                                 <tr>
-                                    <th class="py-3 px-4">No. Faktur / ID</th>
-                                    <th class="py-3 px-4">Tenant Desa</th>
-                                    <th class="py-3 px-4">Pengguna Platform</th>
-                                    <th class="py-3 px-4">Paket Langganan</th>
-                                    <th class="py-3 px-4">Periode &amp; Durasi</th>
-                                    <th class="py-3 px-4">Status</th>
-                                    <th class="py-3 px-4">Sinkronisasi Hak Akses</th>
-                                    <th class="py-3 px-4 text-right">Aksi</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Faktur &amp; Desa</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Pengguna Platform</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Paket &amp; Periode</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Status &amp; Akses</th>
+                                    <th class="py-3 px-4 text-right whitespace-nowrap">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-emerald-50">
                                 <template x-for="s in filteredSubscriptions" :key="s.id">
-                                    <tr class="hover:bg-softGreen/30 transition">
-                                        <td class="py-3.5 px-4 font-mono font-bold text-forest">
-                                            <span class="px-2 py-0.5 rounded bg-bgMint border border-emerald-200" x-text="s.invoice_number || ('#SUB-' + (s.id_subscribe || s.id))"></span>
-                                            <p class="text-[10px] text-textMuted font-mono mt-0.5" x-text="'ID: #' + (s.id_subscribe || s.id)"></p>
-                                        </td>
+                                    <tr class="hover:bg-softGreen/30 transition align-top">
                                         <td class="py-3.5 px-4">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded bg-bgMint border border-emerald-200 font-mono font-bold text-[11px] text-forest whitespace-nowrap"
+                                                      x-text="s.invoice_number || ('#SUB-' + (s.id_subscribe || s.id))"></span>
+                                                <span class="text-[10px] text-textMuted font-mono whitespace-nowrap"
+                                                      x-text="'#' + (s.id_subscribe || s.id)"></span>
+                                            </div>
                                             <template x-if="s.tenant">
-                                                <div>
-                                                    <p class="font-extrabold text-forest text-xs" x-text="s.tenant.name"></p>
-                                                    <span class="font-mono text-[10px] text-emerald-700 font-bold" x-text="s.tenant.subdomain ? s.tenant.subdomain + '.desadigital.id' : s.tenant.code"></span>
+                                                <div class="mt-1.5">
+                                                    <p class="font-extrabold text-forest text-xs leading-tight" x-text="s.tenant.name"></p>
+                                                    <span class="font-mono text-[10px] text-emerald-700 font-semibold" x-text="s.tenant.subdomain ? s.tenant.subdomain + '.desadigital.id' : s.tenant.code"></span>
                                                 </div>
                                             </template>
                                             <template x-if="!s.tenant">
-                                                <span class="text-rose-500 font-bold">Tenant #<span x-text="s.tenant_id || s.id_tenant"></span> (Dihapus)</span>
+                                                <span class="inline-block mt-1.5 text-rose-500 font-bold text-[11px]">Tenant #<span x-text="s.tenant_id || s.id_tenant"></span> (Dihapus)</span>
                                             </template>
                                         </td>
                                         <td class="py-3.5 px-4">
                                             <template x-if="getSubscriptionPrimaryUser(s)">
-                                                <div class="space-y-1">
-                                                    <div class="flex items-center gap-2">
-                                                        <div class="relative shrink-0">
-                                                            <div class="w-7 h-7 rounded-full bg-forest text-lime font-black flex items-center justify-center text-[11px]"
-                                                                 x-text="getSubscriptionPrimaryUser(s).name ? getSubscriptionPrimaryUser(s).name.charAt(0).toUpperCase() : 'U'"></div>
-                                                            <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-white"
-                                                                  :class="getSubscriptionPrimaryUser(s).online ? 'bg-emerald-500' : 'bg-slate-300'"></span>
-                                                        </div>
-                                                        <div class="min-w-0">
-                                                            <div class="flex items-center gap-1 flex-wrap">
-                                                                <p class="font-extrabold text-forest text-xs truncate max-w-[140px]" x-text="getSubscriptionPrimaryUser(s).name"></p>
-                                                                <span class="px-1 py-0.2 rounded text-[9px] font-mono font-bold bg-bgMint text-emerald-800 border border-emerald-200"
-                                                                      x-text="'#ID-' + (getSubscriptionPrimaryUser(s).id_user || getSubscriptionPrimaryUser(s).id)"></span>
-                                                            </div>
-                                                            <p class="text-[10px] text-textMuted truncate max-w-[170px]" x-text="getSubscriptionPrimaryUser(s).email"></p>
-                                                        </div>
+                                                <div class="flex items-start gap-2.5 min-w-[200px]">
+                                                    <div class="relative shrink-0 mt-0.5">
+                                                        <div class="w-8 h-8 rounded-full bg-forest text-lime font-black flex items-center justify-center text-xs"
+                                                             x-text="getSubscriptionPrimaryUser(s).name ? getSubscriptionPrimaryUser(s).name.charAt(0).toUpperCase() : 'U'"></div>
+                                                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
+                                                              :class="getSubscriptionPrimaryUser(s).online ? 'bg-emerald-500' : 'bg-slate-300'"></span>
                                                     </div>
-                                                    <div class="flex items-center gap-1.5 flex-wrap pl-9">
-                                                        <span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold uppercase"
-                                                              :class="getUserRoleClass(getSubscriptionPrimaryUser(s).role)"
-                                                              x-text="getUserRoleLabel(getSubscriptionPrimaryUser(s).role)"></span>
-                                                        <span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase"
-                                                              :class="getSubscriptionPrimaryUser(s).status === 'active' ? 'bg-lime/40 text-forest' : (getSubscriptionPrimaryUser(s).status === 'suspended' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')"
-                                                              x-text="getSubscriptionPrimaryUser(s).status || 'active'"></span>
-                                                        <span x-show="getSubscriptionPrimaryUser(s).nomer || getSubscriptionPrimaryUser(s).phone"
-                                                              class="text-[10px] font-mono text-textPrimary"
-                                                              x-text="getSubscriptionPrimaryUser(s).nomer || getSubscriptionPrimaryUser(s).phone"></span>
-                                                        <span x-show="getSubscriptionUsers(s).length > 1"
-                                                              class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-softGreen text-forest border border-emerald-200"
-                                                              x-text="'+' + (getSubscriptionUsers(s).length - 1) + ' akun'"></span>
+                                                    <div class="min-w-0">
+                                                        <div class="flex items-center gap-1.5">
+                                                            <p class="font-extrabold text-forest text-xs truncate max-w-[140px]" x-text="getSubscriptionPrimaryUser(s).name"></p>
+                                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-bgMint text-emerald-800 border border-emerald-200 whitespace-nowrap shrink-0"
+                                                                  x-text="'#' + (getSubscriptionPrimaryUser(s).id_user || getSubscriptionPrimaryUser(s).id)"></span>
+                                                        </div>
+                                                        <p class="text-[11px] text-textMuted truncate max-w-[185px]" x-text="getSubscriptionPrimaryUser(s).email"></p>
+                                                        <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                                                            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase whitespace-nowrap"
+                                                                  :class="getUserRoleClass(getSubscriptionPrimaryUser(s).role)"
+                                                                  x-text="getUserRoleLabel(getSubscriptionPrimaryUser(s).role)"></span>
+                                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase whitespace-nowrap"
+                                                                  :class="getSubscriptionPrimaryUser(s).status === 'active' ? 'bg-lime/40 text-forest' : (getSubscriptionPrimaryUser(s).status === 'suspended' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')"
+                                                                  x-text="getSubscriptionPrimaryUser(s).status || 'active'"></span>
+                                                            <span x-show="getSubscriptionPrimaryUser(s).nomer || getSubscriptionPrimaryUser(s).phone"
+                                                                  class="text-[10px] font-mono text-textMuted whitespace-nowrap"
+                                                                  x-text="getSubscriptionPrimaryUser(s).nomer || getSubscriptionPrimaryUser(s).phone"></span>
+                                                            <span x-show="getSubscriptionUsers(s).length > 1"
+                                                                  class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-softGreen text-forest border border-emerald-200 whitespace-nowrap"
+                                                                  x-text="'+' + (getSubscriptionUsers(s).length - 1) + ' akun'"></span>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </template>
@@ -1586,48 +1565,54 @@
                                         <td class="py-3.5 px-4">
                                             <template x-if="s.plan">
                                                 <div>
-                                                    <div class="flex items-center gap-1.5">
-                                                        <span class="font-bold text-forest text-xs" x-text="s.plan.name"></span>
-                                                        <span x-show="s.plan.tier_tag" class="text-[9px] px-1.5 py-0.2 rounded-full font-bold bg-softGreen text-forest" x-text="s.plan.tier_tag"></span>
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <span class="font-extrabold text-forest text-xs whitespace-nowrap" x-text="s.plan.name"></span>
+                                                        <span x-show="s.plan.tier_tag" class="text-[9px] px-2 py-0.5 rounded-full font-bold bg-softGreen text-forest whitespace-nowrap" x-text="s.plan.tier_tag"></span>
                                                     </div>
-                                                    <p class="text-[11px] text-emerald-700 font-semibold mt-0.5" x-text="formatRupiah(getYearlyPrice(s.plan)) + ' / thn'"></p>
+                                                    <p class="text-[11px] text-emerald-700 font-bold mt-0.5 whitespace-nowrap" x-text="formatRupiah(getYearlyPrice(s.plan)) + ' / thn'"></p>
                                                 </div>
                                             </template>
                                             <template x-if="!s.plan">
                                                 <span class="text-slate-400">Paket #<span x-text="s.plan_id || s.id_plan"></span></span>
                                             </template>
-                                        </td>
-                                        <td class="py-3.5 px-4">
-                                            <div class="flex items-center gap-1.5 font-bold text-forest text-xs mb-0.5">
-                                                <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600"></i>
-                                                <span x-text="(s.durasi || s.duration_months || 12) + ' Bulan' + (s.billing_cycle ? ' (' + s.billing_cycle + ')' : '')"></span>
+                                            <div class="mt-1.5 pt-1.5 border-t border-emerald-50 space-y-0.5">
+                                                <div class="flex items-center gap-1 text-[11px] font-semibold text-forest whitespace-nowrap">
+                                                    <i data-lucide="clock" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+                                                    <span x-text="(s.durasi || s.duration_months || 12) + ' Bln' + (s.billing_cycle ? ' (' + s.billing_cycle + ')' : '')"></span>
+                                                    <span class="text-slate-300">•</span>
+                                                    <span class="font-mono text-[10px] text-textPrimary" x-text="formatDateRange(s.starts_at || s.started_at, s.ends_at || s.expired_at)"></span>
+                                                </div>
+                                                <p class="text-[10px] font-semibold whitespace-nowrap" :class="getDaysRemainingClass(s)" x-text="getDaysRemainingText(s)"></p>
                                             </div>
-                                            <p class="font-mono text-[11px] text-textPrimary" x-text="formatDateRange(s.starts_at || s.started_at, s.ends_at || s.expired_at)"></p>
-                                            <p class="text-[10px] mt-0.5" :class="getDaysRemainingClass(s)" x-text="getDaysRemainingText(s)"></p>
                                         </td>
                                         <td class="py-3.5 px-4">
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
-                                                  :class="{
-                                                      'bg-lime text-forest border border-lime/50 font-black': s.status === 'active',
-                                                      'bg-amber-100 text-amber-800 border border-amber-300': s.status === 'trial',
-                                                      'bg-rose-100 text-rose-800 border border-rose-300': s.status === 'expired',
-                                                      'bg-slate-100 text-slate-700 border border-slate-300': s.status === 'cancelled'
-                                                  }"
-                                                  x-text="s.status"></span>
-                                        </td>
-                                        <td class="py-3.5 px-4">
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold"
-                                                  :class="s.status === 'active' || s.status === 'trial' ? 'bg-softGreen text-forest border border-emerald-200' : 'bg-slate-50 text-slate-400'">
-                                                <i :data-lucide="s.status === 'active' || s.status === 'trial' ? 'check-circle' : 'circle-dashed'" class="w-3 h-3 text-emerald-600"></i>
-                                                <span x-text="s.status === 'active' || s.status === 'trial' ? 'Modul & Kuota Live' : 'Nonaktif'"></span>
-                                            </span>
-                                        </td>
-                                        <td class="py-3.5 px-4 text-right">
-                                            <div class="flex items-center justify-end gap-1.5">
-                                                <button @click="openDetailSubscriptionModal(s)" class="px-2.5 py-1 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition" title="Lihat Faktur & Modul">Detail</button>
-                                                <button @click="openEditSubscriptionModal(s)" class="px-2.5 py-1 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition" title="Ubah / Perpanjang Paket">Ubah</button>
-                                                <button x-show="s.status === 'active' || s.status === 'trial'" @click="cancelSubscription(s)" class="px-2 py-1 rounded-box text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition" title="Batalkan Langganan">Batal</button>
+                                            <div class="flex flex-col items-start gap-1.5">
+                                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"
+                                                      :class="{
+                                                          'bg-lime text-forest border border-lime/50 font-black': s.status === 'active',
+                                                          'bg-amber-100 text-amber-800 border border-amber-300': s.status === 'trial',
+                                                          'bg-rose-100 text-rose-800 border border-rose-300': s.status === 'expired',
+                                                          'bg-slate-100 text-slate-700 border border-slate-300': s.status === 'cancelled'
+                                                      }"
+                                                      x-text="s.status"></span>
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
+                                                      :class="s.status === 'active' || s.status === 'trial' ? 'bg-softGreen text-forest border border-emerald-200' : 'bg-slate-50 text-slate-400 border border-slate-200'">
+                                                    <i :data-lucide="s.status === 'active' || s.status === 'trial' ? 'check-circle' : 'circle-dashed'" class="w-3 h-3 shrink-0" :class="s.status === 'active' || s.status === 'trial' ? 'text-emerald-600' : 'text-slate-400'"></i>
+                                                    <span x-text="s.status === 'active' || s.status === 'trial' ? 'Modul & Fitur Live' : 'Nonaktif'"></span>
+                                                </span>
                                             </div>
+                                        </td>
+                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                            <button type="button"
+                                                    @click="openActionPopover($event, [
+                                                        { label: 'Detail Faktur & Modul', icon: 'file-text', action: () => openDetailSubscriptionModal(s) },
+                                                        { label: 'Ubah / Perpanjang Paket', icon: 'pencil', action: () => openEditSubscriptionModal(s) },
+                                                        ...(s.status === 'active' || s.status === 'trial' ? [{ label: 'Batalkan Langganan', icon: 'x-circle', danger: true, action: () => cancelSubscription(s) }] : [])
+                                                    ], s.invoice_number || ('#SUB-' + (s.id_subscribe || s.id)))"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-softGreen text-forest hover:bg-lime font-bold text-[11px] border border-emerald-200 transition whitespace-nowrap">
+                                                <span>Aksi</span>
+                                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 </template>
@@ -1736,22 +1721,19 @@
                                         </td>
 
                                         <!-- Column 7: Aksi -->
-                                        <td class="py-3.5 px-4 text-right">
-                                            <div class="flex items-center justify-end gap-1.5">
-                                                <button @click="openModalDetailRegistration(reg)" class="px-2.5 py-1 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition" title="Lihat detail lengkap formulir pemesan">
-                                                    Detail
-                                                </button>
-                                                <template x-if="reg.status === 'pending'">
-                                                    <div class="flex items-center gap-1.5">
-                                                        <button @click="openConfirmModal('approve', reg)" class="px-3 py-1 rounded-box text-xs font-bold bg-forest text-lime hover:bg-forest-dark transition">
-                                                            Setujui
-                                                        </button>
-                                                        <button @click="openConfirmModal('reject', reg)" class="px-2 py-1 rounded-box text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 transition">
-                                                            Tolak
-                                                        </button>
-                                                    </div>
-                                                </template>
-                                            </div>
+                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                            <button type="button"
+                                                    @click="openActionPopover($event, [
+                                                        { label: 'Lihat Detail', icon: 'eye', action: () => openModalDetailRegistration(reg) },
+                                                        ...(reg.status === 'pending' ? [
+                                                            { label: 'Setujui Permohonan', icon: 'check-circle', action: () => openConfirmModal('approve', reg) },
+                                                            { label: 'Tolak Permohonan', icon: 'x-circle', danger: true, action: () => openConfirmModal('reject', reg) }
+                                                        ] : [])
+                                                    ], reg.village_name || reg.name || 'Permohonan')"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-softGreen text-forest hover:bg-lime font-bold text-[11px] border border-emerald-200 transition whitespace-nowrap">
+                                                <span>Aksi</span>
+                                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 </template>
@@ -1761,76 +1743,401 @@
                 </div>
             </div>
 
-            <!-- 10. STATISTIK PLATFORM -->
-            <div x-show="currentTab === 'analytics'" x-cloak class="space-y-6">
-                <div class="bg-white rounded-card border border-emerald-100 shadow-soft p-6">
-                    <h3 class="text-base font-extrabold text-forest mb-4">Statistik Konsumsi & Sebaran Demografi</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div class="p-5 rounded-card bg-bgMint border border-emerald-200 text-center">
-                            <p class="text-xs font-bold text-textMuted uppercase">Trafik Request Harian</p>
-                            <h4 class="text-3xl font-black text-forest mt-2">142,850</h4>
-                            <p class="text-xs text-emerald-700 font-semibold mt-1">Avg response 118 ms</p>
+            <!-- 10. STATISTIK PLATFORM (BENTO GRID REAL-TIME) -->
+            <div x-show="currentTab === 'analytics'" x-cloak class="bento-grid">
+                <!-- Header + Refresh -->
+                <div class="bento-span-12 bento-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-extrabold text-forest">Statistik Konsumsi &amp; Sebaran Demografi</h3>
+                        <p class="text-xs text-textMuted mt-0.5">Ringkasan adopsi wilayah, distribusi paket langganan, sebaran peran sesi, dan tren aktivitas platform.</p>
+                    </div>
+                    <button type="button" @click="loadAnalytics()" class="px-4 py-2 rounded-box bg-forest text-lime font-bold text-xs hover:bg-forest-dark transition inline-flex items-center gap-1.5 self-start sm:self-auto">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="analyticsLoading ? 'animate-spin' : ''"></i>
+                        Perbarui Statistik
+                    </button>
+                </div>
+
+                <!-- Row 1: 4 KPI Utama -->
+                <div class="bento-span-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bento-card p-5">
+                        <p class="text-[10px] font-bold text-textMuted uppercase tracking-wider">Aktivitas Platform (24j / 7h)</p>
+                        <h4 class="text-2xl font-black text-forest mt-1.5">
+                            <span x-text="analyticsData.summary?.activities_24h ?? 0"></span>
+                            <span class="text-sm font-bold text-textMuted" x-text="'/ ' + (analyticsData.summary?.activities_7d ?? 0) + ' (7h)'"></span>
+                        </h4>
+                        <p class="text-[11px] text-emerald-700 font-semibold mt-1" x-text="(analyticsData.summary?.active_sessions_total ?? 0) + ' sesi aktif Web & API'"></p>
+                    </div>
+                    <div class="bento-card p-5">
+                        <p class="text-[10px] font-bold text-textMuted uppercase tracking-wider">Desa &amp; Pengguna Terdaftar</p>
+                        <h4 class="text-2xl font-black text-forest mt-1.5">
+                            <span x-text="analyticsData.summary?.active_tenants ?? 0"></span>
+                            <span class="text-sm font-bold text-textMuted" x-text="'/ ' + (analyticsData.summary?.total_tenants ?? 0) + ' Desa'"></span>
+                        </h4>
+                        <p class="text-[11px] text-textMuted font-semibold mt-1" x-text="(analyticsData.summary?.total_users ?? 0) + ' akun platform terdaftar'"></p>
+                    </div>
+                    <div class="bento-card p-5">
+                        <p class="text-[10px] font-bold text-textMuted uppercase tracking-wider">Cakupan Demografi Wilayah</p>
+                        <h4 class="text-2xl font-black text-forest mt-1.5" x-text="(analyticsData.summary?.regencies_count ?? 0) + ' Kab / Kota'"></h4>
+                        <p class="text-[11px] text-emerald-700 font-semibold mt-1" x-text="'Tersebar di ' + (analyticsData.summary?.provinces_count ?? 0) + ' Provinsi'"></p>
+                    </div>
+                    <div class="bento-card p-5">
+                        <p class="text-[10px] font-bold text-textMuted uppercase tracking-wider">Konsumsi Modul Aktif</p>
+                        <h4 class="text-2xl font-black text-forest mt-1.5" x-text="analyticsData.summary?.active_tenant_modules ?? 0"></h4>
+                        <p class="text-[11px] text-textMuted font-semibold mt-1" x-text="'Dari ' + (analyticsData.summary?.total_modules ?? 0) + ' modul katalog'"></p>
+                    </div>
+                </div>
+
+                <!-- Row 2: Sebaran Wilayah & Distribusi Paket -->
+                <div class="bento-span-12 lg:col-span-7 bento-card p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-forest">Sebaran Demografi Wilayah Desa</h4>
+                        <span class="text-[11px] font-bold text-textMuted" x-text="(analyticsData.region_stats?.length ?? 0) + ' Wilayah'"></span>
+                    </div>
+                    <div class="space-y-3 max-h-64 overflow-y-auto pr-1">
+                        <template x-for="(reg, idx) in (analyticsData.region_stats || [])" :key="idx">
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-forest" x-text="reg.regency + ', ' + reg.province"></span>
+                                    <span class="font-mono text-[11px] text-textMuted" x-text="reg.tenants_count + ' Desa (' + reg.percentage + '%)'"></span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-bgMint overflow-hidden">
+                                    <div class="h-full rounded-full bg-forest transition-all" :style="'width: ' + Math.max(6, reg.percentage) + '%'"></div>
+                                </div>
+                            </div>
+                        </template>
+                        <template x-if="!analyticsData.region_stats || analyticsData.region_stats.length === 0">
+                            <p class="py-6 text-center text-xs text-textMuted">Belum ada data wilayah desa.</p>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="bento-span-12 lg:col-span-5 bento-card p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-forest">Distribusi Paket Langganan</h4>
+                        <span class="text-[11px] font-bold text-textMuted">Aktif &amp; Trial</span>
+                    </div>
+                    <div class="space-y-3">
+                        <template x-for="(p, idx) in (analyticsData.plan_distribution || [])" :key="idx">
+                            <div class="p-3 rounded-box bg-bgMint border border-emerald-100 flex items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-extrabold text-forest" x-text="p.plan_name"></span>
+                                        <span x-show="p.tier_tag" class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-lime/40 text-forest" x-text="p.tier_tag"></span>
+                                    </div>
+                                    <p class="text-[10px] text-textMuted mt-0.5" x-text="p.percentage + '% dari total desa'"></p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-black bg-forest text-lime shrink-0" x-text="p.count + ' Desa'"></span>
+                            </div>
+                        </template>
+                        <template x-if="!analyticsData.plan_distribution || analyticsData.plan_distribution.length === 0">
+                            <p class="py-6 text-center text-xs text-textMuted">Belum ada paket langganan aktif.</p>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Row 3: Sebaran Status & Peran Sesi & Tren Aktivitas 7 Hari -->
+                <div class="bento-span-12 lg:col-span-6 bento-card p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-forest">Status Tenant &amp; Sesi per Peran</h4>
+                        <span class="text-[11px] font-bold text-textMuted">Akses Tanpa Batas</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                        <div class="p-3 rounded-box bg-bgMint border border-emerald-100">
+                            <p class="text-[10px] font-bold uppercase text-textMuted">Aktif</p>
+                            <p class="text-lg font-black text-emerald-600 mt-0.5" x-text="analyticsData.tenant_distribution?.active ?? 0"></p>
                         </div>
-                        <div class="p-5 rounded-card bg-bgMint border border-emerald-200 text-center">
-                            <p class="text-xs font-bold text-textMuted uppercase">Surat & TTE Divalidasi</p>
-                            <h4 class="text-3xl font-black text-forest mt-2">18,420</h4>
-                            <p class="text-xs text-lime font-bold mt-1 bg-forest px-2 py-0.5 rounded-full inline-block">100% QR Sah</p>
+                        <div class="p-3 rounded-box bg-bgMint border border-emerald-100">
+                            <p class="text-[10px] font-bold uppercase text-textMuted">Trial</p>
+                            <p class="text-lg font-black text-amber-600 mt-0.5" x-text="analyticsData.tenant_distribution?.trial ?? 0"></p>
                         </div>
-                        <div class="p-5 rounded-card bg-bgMint border border-emerald-200 text-center">
-                            <p class="text-xs font-bold text-textMuted uppercase">Cakupan Wilayah</p>
-                            <h4 class="text-3xl font-black text-forest mt-2">24 Kab / Kota</h4>
-                            <p class="text-xs text-textMuted font-semibold mt-1">Jawa Barat, Jateng, Sumsel</p>
+                        <div class="p-3 rounded-box bg-bgMint border border-emerald-100">
+                            <p class="text-[10px] font-bold uppercase text-textMuted">Suspended</p>
+                            <p class="text-lg font-black text-rose-600 mt-0.5" x-text="analyticsData.tenant_distribution?.suspended ?? 0"></p>
                         </div>
+                        <div class="p-3 rounded-box bg-bgMint border border-emerald-100">
+                            <p class="text-[10px] font-bold uppercase text-textMuted">Inactive</p>
+                            <p class="text-lg font-black text-slate-600 mt-0.5" x-text="analyticsData.tenant_distribution?.inactive ?? 0"></p>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-emerald-100 space-y-2">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-textMuted">Sesi Web Desa Aktif per Peran</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <template x-for="rs in (analyticsData.role_sessions || [])" :key="rs.role">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-softGreen text-forest border border-emerald-200"
+                                      x-text="rs.role + ': ' + rs.total + ' sesi'"></span>
+                            </template>
+                            <span x-show="!analyticsData.role_sessions || analyticsData.role_sessions.length === 0" class="text-xs text-textMuted italic">
+                                Belum ada sesi web aktif dalam 24 jam terakhir.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bento-span-12 lg:col-span-6 bento-card p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-forest">Tren Aktivitas 7 Hari &amp; Top Aksi</h4>
+                        <span class="text-[11px] font-bold text-textMuted">Real-Time DB</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2 items-end h-28 pt-3 px-2 bg-bgMint/60 rounded-box border border-emerald-100">
+                        <template x-for="d in (analyticsData.traffic_history || [])" :key="d.date">
+                            <div class="flex flex-col items-center justify-end h-full gap-1">
+                                <span class="text-[10px] font-mono font-bold text-forest" x-text="d.requests"></span>
+                                <div class="w-full max-w-[28px] rounded-t-md bg-forest transition-all"
+                                     :style="'height: ' + Math.max(10, Math.round((d.requests / Math.max(1, ...(analyticsData.traffic_history || []).map(x => x.requests))) * 64)) + 'px'"></div>
+                                <span class="text-[9px] font-mono text-textMuted pb-1" x-text="d.label"></span>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <template x-for="act in (analyticsData.top_actions || [])" :key="act.action">
+                            <span class="px-2 py-1 rounded-full text-[10px] font-mono font-bold bg-softGreen text-forest border border-emerald-200"
+                                  x-text="act.action + ': ' + act.total"></span>
+                        </template>
                     </div>
                 </div>
             </div>
 
-            <!-- 11. AKTIVITAS SISTEM (Audit Log) -->
-            <div x-show="currentTab === 'activities'" x-cloak class="space-y-6">
-                <div class="bg-white rounded-card border border-emerald-100 shadow-soft p-6">
-                    <h3 class="text-base font-extrabold text-forest mb-4">Audit Trail Aktivitas Sistem (WIB)</h3>
-                    
+            <!-- 10b. MONITORING & KONTROL AKTIVASI & KEAMANAN DESA TERPADU (BENTO GRID) -->
+            <div x-show="currentTab === 'monitor'" x-cloak class="bento-grid">
+                <!-- Ringkasan KPI & Keamanan Bento -->
+                <div class="bento-span-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div class="bento-card p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-textMuted">Total Desa</p>
+                        <p class="text-2xl font-black text-forest mt-1" x-text="monitorData.summary?.total_tenants ?? 0"></p>
+                    </div>
+                    <div class="bento-card p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Desa Aktif</p>
+                        <p class="text-2xl font-black text-emerald-600 mt-1" x-text="monitorData.summary?.active_tenants ?? 0"></p>
+                    </div>
+                    <div class="bento-card p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-rose-700">Ditangguhkan</p>
+                        <p class="text-2xl font-black text-rose-600 mt-1" x-text="monitorData.summary?.suspended_tenants ?? 0"></p>
+                    </div>
+                    <div class="bento-card p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-textMuted">User Online / Total</p>
+                        <p class="text-2xl font-black text-forest mt-1">
+                            <span class="text-emerald-600" x-text="monitorData.summary?.online_users ?? 0"></span>
+                            <span class="text-sm font-bold text-textMuted" x-text="'/ ' + (monitorData.summary?.total_users ?? 0)"></span>
+                        </p>
+                    </div>
+                    <div class="bento-card p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-textMuted">Sesi Token Aktif</p>
+                        <p class="text-2xl font-black text-forest mt-1" x-text="monitorData.summary?.active_tokens ?? 0"></p>
+                    </div>
+                    <div class="bento-card p-4" :class="(monitorData.summary?.security_alerts_24h ?? 0) > 0 ? 'border-amber-300 bg-amber-50/40' : ''">
+                        <p class="text-[10px] font-bold uppercase tracking-wider" :class="(monitorData.summary?.security_alerts_24h ?? 0) > 0 ? 'text-amber-800' : 'text-textMuted'">Alert Keamanan (24j)</p>
+                        <p class="text-2xl font-black mt-1" :class="(monitorData.summary?.security_alerts_24h ?? 0) > 0 ? 'text-amber-700' : 'text-forest'" x-text="monitorData.summary?.security_alerts_24h ?? 0"></p>
+                    </div>
+                </div>
+
+                <!-- Filter & Tabel Kontrol Aktivasi & Keamanan -->
+                <div class="bento-span-12 bento-card p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-forest">Kontrol Aktivasi, Keamanan &amp; Aktivitas Desa</h3>
+                            <p class="text-xs text-textMuted mt-0.5">Pantau status aktivasi tiap desa, sesi aktif, percobaan login, serta tangguhkan atau putus sesi secara langsung.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select x-model="monitorTenantId" @change="loadTenantMonitor()" class="px-3 py-2 rounded-box border border-emerald-200 bg-bgMint text-xs font-semibold text-forest">
+                                <option value="">Semua Desa</option>
+                                <template x-for="v in villagesList" :key="v.id">
+                                    <option :value="v.id" x-text="v.name"></option>
+                                </template>
+                            </select>
+                            <button type="button" @click="loadTenantMonitor()" class="px-4 py-2 rounded-box bg-forest text-lime font-bold text-xs hover:bg-forest-dark transition flex items-center gap-1.5">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="monitorLoading ? 'animate-spin' : ''"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="overflow-x-auto rounded-box border border-emerald-100">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-forest-surface text-lime uppercase text-[10px] font-bold">
+                            <thead class="bg-forest-surface text-lime uppercase text-[10px] font-bold tracking-wider">
                                 <tr>
-                                    <th class="py-3 px-4">Waktu (WIB)</th>
-                                    <th class="py-3 px-4">Aksi</th>
-                                    <th class="py-3 px-4">Deskripsi Aktivitas</th>
-                                    <th class="py-3 px-4">User</th>
-                                    <th class="py-3 px-4">IP Address</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Desa &amp; Kepala Desa</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Paket &amp; Langganan</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">User &amp; Sesi</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Aktivitas Terakhir</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Status &amp; Keamanan</th>
+                                    <th class="py-3 px-4 text-right whitespace-nowrap">Kontrol</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-emerald-50">
-                                @foreach($activities as $act)
-                                <tr class="hover:bg-softGreen/30 transition">
-                                    <td class="py-3 px-4 text-textMuted font-mono text-[11px]">{{ $act->created_at->format('d/m/Y H:i:s') }}</td>
-                                    <td class="py-3 px-4">
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-softGreen text-forest">
-                                            {{ $act->action }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3 px-4 text-textPrimary font-semibold">{{ $act->description }}</td>
-                                    <td class="py-3 px-4 font-bold text-forest">{{ $act->user->name ?? 'System Root' }}</td>
-                                    <td class="py-3 px-4 font-mono text-textMuted">{{ $act->ip_address ?? '127.0.0.1' }}</td>
-                                </tr>
-                                @endforeach
+                                <template x-for="t in filteredMonitorTenants" :key="t.id">
+                                    <tr class="hover:bg-softGreen/30 transition align-top" :class="monitorSelected && monitorSelected.id === t.id ? 'bg-softGreen/40' : ''">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="font-extrabold text-forest whitespace-nowrap" x-text="t.name"></span>
+                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap"
+                                                      :class="t.onboarding_ready ? 'bg-softGreen text-forest' : 'bg-amber-100 text-amber-800'"
+                                                      x-text="t.onboarding_ready ? 'Siap' : 'Lengkapi Profil'"></span>
+                                            </div>
+                                            <div class="text-[11px] text-textMuted whitespace-nowrap" x-text="'Kades: ' + (t.kades_name || '-')"></div>
+                                            <div x-show="t.last_seen_at" class="text-[10px] font-mono text-emerald-700 mt-0.5 whitespace-nowrap"
+                                                 x-text="'Aktif: ' + new Date(t.last_seen_at).toLocaleString('id-ID')"></div>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="font-bold text-forest whitespace-nowrap" x-text="t.plan_name"></span>
+                                                <span x-show="t.subscription_expired" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-700 uppercase whitespace-nowrap">Kedaluwarsa</span>
+                                            </div>
+                                            <div class="text-[11px] text-textMuted uppercase whitespace-nowrap" x-text="t.subscription_status + ' • ' + t.invoice_number"></div>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-softGreen text-forest whitespace-nowrap" x-text="(t.online_users_count ?? 0) + '/' + (t.users_count ?? 0) + ' Online'"></span>
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-bgMint text-emerald-800 border border-emerald-200 whitespace-nowrap" x-text="(t.active_tokens_count ?? 0) + ' Sesi'"></span>
+                                            </div>
+                                            <p x-show="(t.suspended_users_count ?? 0) > 0" class="text-[10px] font-bold text-rose-600 mt-1 whitespace-nowrap" x-text="t.suspended_users_count + ' akun ditangguhkan'"></p>
+                                        </td>
+                                        <td class="py-3 px-4 max-w-xs">
+                                            <template x-if="t.last_activity_action">
+                                                <div>
+                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap" x-text="t.last_activity_action"></span>
+                                                    <p class="text-[11px] text-textMuted truncate mt-1" x-text="t.last_activity_desc"></p>
+                                                </div>
+                                            </template>
+                                            <template x-if="!t.last_activity_action">
+                                                <span class="text-[11px] text-textMuted italic">Belum ada aktivitas</span>
+                                            </template>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <div class="flex flex-col items-start gap-1">
+                                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase whitespace-nowrap"
+                                                      :class="(t.status === 'active' || t.status === 'trial') ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'"
+                                                      x-text="t.status"></span>
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
+                                                      :class="t.security_status === 'aman' ? 'bg-softGreen text-forest border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-300'">
+                                                    <i :data-lucide="t.security_status === 'aman' ? 'shield-check' : 'shield-alert'" class="w-3 h-3 shrink-0"></i>
+                                                    <span x-text="t.security_status === 'aman' ? 'Keamanan Aman' : 'Perlu Perhatian'"></span>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                                            <button type="button"
+                                                    @click="openActionPopover($event, [
+                                                        { label: 'Pantau Desa', icon: 'monitor-check', action: () => selectMonitorTenant(t) },
+                                                        ...(canAdminControl ? [{ label: (t.status === 'active' || t.status === 'trial') ? 'Tangguhkan Layanan' : 'Aktifkan Layanan', icon: (t.status === 'active' || t.status === 'trial') ? 'pause-circle' : 'check-circle', danger: (t.status === 'active' || t.status === 'trial'), action: () => confirmDanger((t.status === 'active' || t.status === 'trial') ? 'Tangguhkan Layanan Desa?' : 'Aktifkan Layanan Desa?', `Ubah status layanan ${t.name}?`, () => toggleMonitorStatus(t)) }] : []),
+                                                        ...(canAdminControl && (t.active_tokens_count ?? 0) > 0 ? [{ label: 'Putus Semua Sesi', icon: 'log-out', danger: true, action: () => confirmDanger('Putus Semua Sesi Desa?', `Seluruh sesi aktif pada ${t.name} akan langsung dihentikan.`, () => forceLogoutMonitorTenant(t)) }] : [])
+                                                    ], t.name)"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-softGreen text-forest hover:bg-lime font-bold text-[11px] border border-emerald-200 transition whitespace-nowrap">
+                                                <span>Aksi</span>
+                                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template x-if="!monitorLoading && (!monitorData.tenants || monitorData.tenants.length === 0)">
+                                    <tr>
+                                        <td colspan="6" class="py-8 text-center text-textMuted">Belum ada data tenant desa.</td>
+                                    </tr>
+                                </template>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- 12. PENGATURAN PLATFORM -->
-            <div x-show="currentTab === 'settings'" x-cloak class="space-y-6">
-                <div class="bg-white rounded-card border border-emerald-100 shadow-soft p-6 max-w-2xl">
-                    <h3 class="text-base font-extrabold text-forest mb-4">Pengaturan Global Platform</h3>
+            <!-- 11. AKTIVITAS SISTEM (Audit Log - BENTO GRID REAL-TIME + FILTER + CSV) -->
+            <div x-show="currentTab === 'activities'" x-cloak class="bento-grid">
+                <div class="bento-span-12 bento-card p-6 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-forest">Audit Trail Aktivitas Sistem (WIB)</h3>
+                            <p class="text-xs text-textMuted mt-0.5">Rekaman kronologis seluruh aksi administratif, autentikasi, dan keamanan lintas platform.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" x-model="activitySearch" @input.debounce.350ms="loadActivities(1)" placeholder="Cari aksi, deskripsi, user, IP..."
+                                   class="w-56 px-3 py-2 text-xs rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary">
+                            <select x-model="activityCategory" @change="loadActivities(1)" class="px-3 py-2 text-xs rounded-box border border-emerald-200 bg-bgMint text-forest font-semibold">
+                                <option value="all">Semua Kategori</option>
+                                <option value="security">Keamanan &amp; Auth</option>
+                                <option value="tenant">Tenant &amp; Pendaftaran</option>
+                                <option value="billing">Paket &amp; Langganan</option>
+                            </select>
+                            <a :href="'/api/v1/admin/activities/export/csv?category=' + encodeURIComponent(activityCategory) + '&search=' + encodeURIComponent(activitySearch)"
+                               class="px-3.5 py-2 rounded-box bg-softGreen text-forest hover:bg-lime font-bold text-xs border border-emerald-200 inline-flex items-center gap-1.5 transition whitespace-nowrap">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Ekspor CSV
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-box border border-emerald-100">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-forest-surface text-lime uppercase text-[10px] font-bold tracking-wider">
+                                <tr>
+                                    <th class="py-3 px-4 whitespace-nowrap">Waktu (WIB)</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Aksi</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">Deskripsi Aktivitas</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">User &amp; Desa</th>
+                                    <th class="py-3 px-4 whitespace-nowrap">IP Address</th>
+                                    <th class="py-3 px-4 text-right whitespace-nowrap">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-emerald-50">
+                                <template x-for="act in activitiesList" :key="act.id">
+                                    <tr class="hover:bg-softGreen/30 transition align-middle">
+                                        <td class="py-3 px-4 text-textMuted font-mono text-[11px] whitespace-nowrap" x-text="act.created_at ? new Date(act.created_at).toLocaleString('id-ID') : '-'"></td>
+                                        <td class="py-3 px-4 whitespace-nowrap">
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono bg-softGreen text-forest border border-emerald-200/70" x-text="act.action"></span>
+                                        </td>
+                                        <td class="py-3 px-4 text-textPrimary font-semibold min-w-[240px]" x-text="act.description"></td>
+                                        <td class="py-3 px-4 whitespace-nowrap">
+                                            <p class="font-bold text-forest" x-text="act.user?.name || act.payload?.actor_name || 'System Root'"></p>
+                                            <p class="text-[10px] text-textMuted" x-text="act.tenant?.name || 'Platform Pusat'"></p>
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-textMuted whitespace-nowrap" x-text="act.ip_address || '127.0.0.1'"></td>
+                                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                                            <button type="button"
+                                                    @click="openActionPopover($event, [
+                                                        { label: 'Detail Aktivitas', icon: 'eye', action: () => showToast(act.action, act.description + ' • IP: ' + (act.ip_address || '-'), 'info') }
+                                                    ], act.action)"
+                                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-box bg-softGreen text-forest hover:bg-lime font-bold text-[11px] border border-emerald-200 transition whitespace-nowrap">
+                                                <span>Aksi</span>
+                                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template x-if="!activitiesLoading && activitiesList.length === 0">
+                                    <tr>
+                                        <td colspan="6" class="py-8 text-center text-textMuted">Tidak ada log aktivitas yang sesuai filter.</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination Bar -->
+                    <div class="flex items-center justify-between text-xs text-textMuted pt-1">
+                        <span x-text="'Halaman ' + (activitiesMeta.current_page || 1) + ' dari ' + (activitiesMeta.last_page || 1) + ' (' + (activitiesMeta.total || 0) + ' total log)'"></span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" :disabled="(activitiesMeta.current_page || 1) <= 1" @click="loadActivities((activitiesMeta.current_page || 1) - 1)"
+                                    class="px-3 py-1.5 rounded-lg border border-emerald-200 font-bold text-forest disabled:opacity-40 hover:bg-softGreen transition">Sebelumnya</button>
+                            <button type="button" :disabled="(activitiesMeta.current_page || 1) >= (activitiesMeta.last_page || 1)" @click="loadActivities((activitiesMeta.current_page || 1) + 1)"
+                                    class="px-3 py-1.5 rounded-lg border border-emerald-200 font-bold text-forest disabled:opacity-40 hover:bg-softGreen transition">Berikutnya</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12. PENGATURAN PLATFORM (BENTO GRID) -->
+            <div x-show="currentTab === 'settings'" x-cloak class="bento-grid">
+                <div class="bento-span-12 lg:col-span-8 bento-card p-6 space-y-5">
+                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-emerald-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-forest">Pengaturan Global Platform</h3>
+                            <p class="text-xs text-textMuted mt-0.5">Konfigurasi identitas platform, batas laju API, dan integrasi webhook nasional.</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-softGreen text-forest border border-emerald-200 whitespace-nowrap">Control Plane</span>
+                    </div>
                     <form @submit.prevent="saveSettings()" class="space-y-4 text-xs">
                         <div>
                             <label class="block font-bold text-textPrimary mb-1">Nama Platform</label>
                             <input type="text" x-model="settings.platform_name" class="w-full px-3 py-2 rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary">
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block font-bold text-textPrimary mb-1">Versi Rilis</label>
                                 <input type="text" x-model="settings.platform_version" class="w-full px-3 py-2 rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary">
@@ -1844,23 +2151,100 @@
                             <label class="block font-bold text-textPrimary mb-1">Webhook Endpoint Kemendagri Satu Data</label>
                             <input type="url" x-model="settings.webhook_endpoint" class="w-full px-3 py-2 rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary">
                         </div>
-                        <div class="pt-4 flex items-center justify-end">
+                        <div class="pt-4 border-t border-emerald-100 flex items-center justify-end">
                             <button type="submit" class="px-5 py-2.5 rounded-box bg-forest text-lime font-extrabold text-xs shadow-glow-forest hover:bg-forest-dark transition">
                                 Simpan Pengaturan
                             </button>
                         </div>
                     </form>
                 </div>
+
+                <div class="bento-span-12 lg:col-span-4 space-y-5">
+                    <div class="bento-card p-5 space-y-3 text-xs">
+                        <h4 class="text-sm font-extrabold text-forest">Ringkasan Konfigurasi Aktif</h4>
+                        <div class="p-3 rounded-box bg-bgMint border border-emerald-100 space-y-1">
+                            <p class="text-[10px] font-bold uppercase text-textMuted">Identitas &amp; Versi</p>
+                            <p class="font-extrabold text-forest" x-text="(settings.platform_name || 'SID Platform') + ' • v' + (settings.platform_version || '2.4')"></p>
+                        </div>
+                        <div class="p-3 rounded-box bg-bgMint border border-emerald-100 space-y-1">
+                            <p class="text-[10px] font-bold uppercase text-textMuted">Proteksi Rate Limit</p>
+                            <p class="font-bold text-emerald-700" x-text="(settings.api_rate_limit_per_minute || 120) + ' request / menit'"></p>
+                        </div>
+                        <div class="p-3 rounded-box bg-bgMint border border-emerald-100 space-y-1">
+                            <p class="text-[10px] font-bold uppercase text-textMuted">Status Webhook</p>
+                            <p class="font-semibold text-textPrimary truncate" x-text="settings.webhook_endpoint || 'Belum dikonfigurasi'"></p>
+                        </div>
+                    </div>
+
+                    <!-- Antrean Gagal (failed_jobs) untuk Super Admin -->
+                    <div x-show="isSuperAdmin" class="bento-card p-5 space-y-3 text-xs">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-extrabold text-forest">Antrean Gagal (Failed Jobs)</h4>
+                            <button type="button" @click="loadFailedJobs()" class="text-[11px] font-bold text-emerald-700 hover:text-forest">Muat Ulang</button>
+                        </div>
+                        <div class="divide-y divide-emerald-50 max-h-48 overflow-y-auto">
+                            <template x-for="fj in failedJobsList" :key="fj.id">
+                                <div class="py-2 space-y-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-mono font-bold text-rose-700" x-text="'#' + fj.id + ' • ' + fj.queue"></span>
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" @click="retryFailedJob(fj.id)" class="px-2 py-0.5 rounded bg-softGreen text-forest font-bold text-[10px] hover:bg-lime">Retry</button>
+                                            <button type="button" @click="deleteFailedJob(fj.id)" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold text-[10px] hover:bg-rose-100">Hapus</button>
+                                        </div>
+                                    </div>
+                                    <p class="text-[10px] text-textMuted truncate" x-text="fj.exception"></p>
+                                </div>
+                            </template>
+                            <template x-if="failedJobsList.length === 0">
+                                <p class="py-4 text-center text-textMuted italic">Tidak ada antrean gagal saat ini.</p>
+                            </template>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- 13. PROFIL SUPER ADMIN -->
-            <div x-show="currentTab === 'profile'" x-cloak class="space-y-6">
-                <div class="bg-white rounded-card border border-emerald-100 shadow-soft p-6 max-w-2xl">
-                    <h3 class="text-base font-extrabold text-forest mb-4">Profil Akun Root Super Admin</h3>
-                    <div class="space-y-4 text-xs">
+            <!-- 13. PROFIL SUPER ADMIN (BENTO GRID) -->
+            <div x-show="currentTab === 'profile'" x-cloak class="bento-grid">
+                <div class="bento-span-12 lg:col-span-4 bento-card p-6 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-14 h-14 rounded-2xl bg-forest text-lime font-black text-xl flex items-center justify-center shrink-0 shadow-soft">
+                                {{ strtoupper(substr($user->name ?? 'R', 0, 1)) }}
+                            </div>
+                            <div class="min-w-0">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-lime text-forest">ROOT SUPERADMIN</span>
+                                <h3 class="text-base font-extrabold text-forest mt-1 truncate">{{ $user->name ?? 'Root Super Admin' }}</h3>
+                                <p class="text-xs text-textMuted truncate">{{ $user->email ?? 'admin@desadigital.id' }}</p>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-box bg-bgMint border border-emerald-100 text-xs space-y-1">
+                            <p class="text-[10px] font-bold uppercase text-textMuted">NIP / ID Petugas</p>
+                            <p class="font-mono font-bold text-forest">19840212 200801 1 002</p>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-emerald-100 flex flex-wrap items-center gap-2.5">
+                        <button type="button" @click="modalEditProfil = true" class="flex-1 px-4 py-2.5 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition text-center">
+                            Edit Profil
+                        </button>
+                        <button type="button" @click="modalUbahPassword = true" class="flex-1 px-4 py-2.5 rounded-box text-xs font-bold bg-forest text-lime hover:bg-forest-dark transition text-center">
+                            Ganti Password
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bento-span-12 lg:col-span-8 bento-card p-6 space-y-4">
+                    <div class="pb-3 border-b border-emerald-100">
+                        <h3 class="text-base font-extrabold text-forest">Informasi Akun &amp; Kredensial</h3>
+                        <p class="text-xs text-textMuted mt-0.5">Detail identitas akun pengelola utama Control Plane.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div>
                             <label class="block font-bold text-textPrimary mb-1">NIP / ID Petugas</label>
                             <input type="text" value="19840212 200801 1 002" class="w-full px-3 py-2 rounded-box border border-emerald-200 bg-bgMint" readonly>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-textPrimary mb-1">Peran Sistem</label>
+                            <input type="text" value="{{ strtoupper($user->role ?? 'SUPERADMIN') }}" class="w-full px-3 py-2 rounded-box border border-emerald-200 bg-bgMint font-bold text-forest" readonly>
                         </div>
                         <div>
                             <label class="block font-bold text-textPrimary mb-1">Nama Lengkap</label>
@@ -1869,14 +2253,6 @@
                         <div>
                             <label class="block font-bold text-textPrimary mb-1">Email Kredensial</label>
                             <input type="email" value="{{ $user->email ?? 'admin@desadigital.id' }}" class="w-full px-3 py-2 rounded-box border border-emerald-200 bg-bgMint" readonly>
-                        </div>
-                        <div class="pt-4 border-t border-emerald-100 flex items-center gap-3">
-                            <button @click="modalEditProfil = true" class="px-4 py-2 rounded-box text-xs font-bold bg-softGreen text-forest hover:bg-lime transition">
-                                Edit Profil
-                            </button>
-                            <button @click="modalUbahPassword = true" class="px-4 py-2 rounded-box text-xs font-bold bg-forest text-lime hover:bg-forest-dark transition">
-                                Ganti Password
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -1888,10 +2264,10 @@
     <!-- ==================== 5 MODAL INTERAKTIF WAJIB ==================== -->
 
     <!-- 1. ModalDetailDesa -->
-    <div x-show="modalDetailDesa" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalDetailDesa = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs transition-opacity"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalDetailDesa" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalDetailDesa = false" x-show="modalDetailDesa" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalDetailDesa" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div>
                         <div class="flex items-center gap-2">
@@ -1975,10 +2351,10 @@
     </div>
 
     <!-- 1b. ModalDetailRegistration (Form Informasi Pemesan & Data Tenant Desa) -->
-    <div x-show="modalDetailRegistration" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalDetailRegistration = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs transition-opacity"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalDetailRegistration" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalDetailRegistration = false" x-show="modalDetailRegistration" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalDetailRegistration" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div>
                         <div class="flex items-center gap-2">
@@ -2089,10 +2465,10 @@
     </div>
 
     <!-- 2. ModalEditDesa -->
-    <div x-show="modalEditDesa" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalEditDesa = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs transition-opacity"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalEditDesa" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalEditDesa = false" x-show="modalEditDesa" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalEditDesa" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div>
                         <h3 class="font-extrabold text-forest text-base">Ubah Data Instansi Tenant Desa</h3>
@@ -2227,10 +2603,10 @@
     </div>
 
     <!-- 4. ModalEditProfil -->
-    <div x-show="modalEditProfil" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 text-center">
-            <div @click="modalEditProfil = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs transition-opacity"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-md w-full p-6 relative border border-emerald-200">
+    <div x-show="modalEditProfil" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalEditProfil = false" x-show="modalEditProfil" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalEditProfil" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-md w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <h3 class="font-extrabold text-forest text-sm pb-2 border-b border-emerald-100">Ubah Data Profil Super Admin</h3>
                 <div class="mt-4 space-y-3 text-xs">
                     <div>
@@ -2251,10 +2627,10 @@
     </div>
 
     <!-- 5. ModalUbahPassword -->
-    <div x-show="modalUbahPassword" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 text-center">
-            <div @click="modalUbahPassword = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs transition-opacity"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-md w-full p-6 relative border border-emerald-200">
+    <div x-show="modalUbahPassword" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalUbahPassword = false" x-show="modalUbahPassword" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalUbahPassword" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-md w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <h3 class="font-extrabold text-forest text-sm pb-2 border-b border-emerald-100">Ubah Kata Sandi Root</h3>
                 <div class="mt-4 space-y-3 text-xs">
                     <div>
@@ -2279,10 +2655,10 @@
     </div>
 
     <!-- Modal CRUD Plan (Single Source of Truth Super Admin) -->
-    <div x-show="planModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 text-center">
-            <div @click="planModalOpen = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-xl w-full p-6 relative border border-emerald-200">
+    <div x-show="planModalOpen" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="planModalOpen = false" x-show="planModalOpen" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="planModalOpen" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div>
                         <h3 class="font-extrabold text-forest text-sm" x-text="isEditingPlan ? 'Ubah Paket Langganan' : 'Tambah Paket Langganan Baru'"></h3>
@@ -2415,10 +2791,10 @@
     </div>
 
     <!-- Modal Preview Website (Kartu Harga Publik Live) -->
-    <div x-show="previewWebsiteModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 text-center">
-            <div @click="previewWebsiteModal = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-bgMint rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-4xl w-full p-6 relative border border-emerald-200">
+    <div x-show="previewWebsiteModal" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="previewWebsiteModal = false" x-show="previewWebsiteModal" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="previewWebsiteModal" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-bgMint text-left max-w-4xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-200">
                     <div>
                         <h3 class="font-extrabold text-forest text-base">Live Preview Kartu Harga Publik</h3>
@@ -2446,10 +2822,10 @@
     </div>
 
     <!-- ==================== MODAL CRUD AKTIVASI PAKET TENANT ==================== -->
-    <div x-show="modalActivatePlan" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalActivatePlan = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-2xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalActivatePlan" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalActivatePlan = false" x-show="modalActivatePlan" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalActivatePlan" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-2xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-box bg-forest text-lime flex items-center justify-center font-bold">
@@ -2564,10 +2940,10 @@
     </div>
 
     <!-- ==================== MODAL KELOLA PENGGUNA DESA ==================== -->
-    <div x-show="modalManageUsers" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalManageUsers = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalManageUsers" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalManageUsers = false" x-show="modalManageUsers" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalManageUsers" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-box bg-lime-soft text-forest flex items-center justify-center font-bold">
@@ -2653,17 +3029,17 @@
     </div>
 
     <!-- ==================== MODAL RINCIAN MODUL & KUOTA DESA ==================== -->
-    <div x-show="modalDetailModules" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalDetailModules = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalDetailModules" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalDetailModules = false" x-show="modalDetailModules" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalDetailModules" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-box bg-forest text-lime flex items-center justify-center font-bold">
                             <i data-lucide="layers" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="font-black text-forest text-base">Rincian Hak Akses Modul & Kuota Desa</h3>
+                            <h3 class="font-black text-forest text-base">Rincian Hak Akses Modul &amp; Fitur Desa</h3>
                             <p class="text-[11px] text-textMuted" x-text="'Desa: ' + (selectedTenantForModules ? selectedTenantForModules.name : '-')"></p>
                         </div>
                     </div>
@@ -2692,12 +3068,12 @@
                     </div>
 
                     <div class="pt-2 border-t border-emerald-100">
-                        <p class="font-bold text-forest mb-2 uppercase text-[10px] tracking-wider">Batas Kuota Fitur:</p>
+                        <p class="font-bold text-forest mb-2 uppercase text-[10px] tracking-wider">Hak Akses Fitur:</p>
                         <div class="space-y-1.5">
                             <template x-for="ent in (selectedTenantForModules ? (selectedTenantForModules.entitlements || []) : [])" :key="ent.id">
                                 <div class="p-2 rounded border border-emerald-100 bg-bgMint flex items-center justify-between">
                                     <span class="font-bold text-forest" x-text="ent.feature ? ent.feature.name : 'Fitur #' + ent.feature_id"></span>
-                                    <span class="font-mono font-bold text-forest" x-text="ent.quota_limit ? Number(ent.quota_limit).toLocaleString('id-ID') : 'Unlimited'"></span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-softGreen text-forest">Unlimited (Aktif)</span>
                                 </div>
                             </template>
                         </div>
@@ -2712,10 +3088,10 @@
     </div>
 
     <!-- ==================== MODAL TAMBAH TENANT DESA BARU ==================== -->
-    <div x-show="modalCreateTenant" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalCreateTenant = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-2xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalCreateTenant" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalCreateTenant = false" x-show="modalCreateTenant" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalCreateTenant" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-2xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-box bg-forest text-lime flex items-center justify-center font-bold">
@@ -2848,10 +3224,10 @@
     </div>
 
     <!-- ==================== MODAL CRUD PENGGUNA (USER) ==================== -->
-    <div x-show="modalUserOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalUserOpen = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-lg w-full p-6 relative border border-emerald-200">
+    <div x-show="modalUserOpen" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalUserOpen = false" x-show="modalUserOpen" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalUserOpen" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-lg w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-box bg-forest text-lime flex items-center justify-center font-bold">
@@ -2897,8 +3273,9 @@
                         <div>
                             <label class="block font-bold text-textPrimary mb-1">Peran Pengguna (Role) <span class="text-rose-500">*</span></label>
                             <select x-model="userForm.role" required class="w-full px-3 py-2 text-xs rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary font-bold">
-                                <option value="superadmin">Super Admin</option>
+                                <option value="superadmin" x-show="isSuperAdmin">Super Admin</option>
                                 <option value="admin">Admin</option>
+                                <option value="asisten">Asisten (Monitoring &amp; Support)</option>
                                 <option value="tenant">Tenant</option>
                             </select>
                         </div>
@@ -2912,9 +3289,9 @@
                         </div>
                     </div>
 
-                    <div x-show="userForm.role !== 'admin' && userForm.role !== 'superadmin'">
+                    <div x-show="userForm.role !== 'admin' && userForm.role !== 'superadmin' && userForm.role !== 'asisten'">
                         <label class="block font-bold text-textPrimary mb-1">Instansi Tenant Desa Terkait (Member) <span class="text-rose-500">*</span></label>
-                        <select x-model="userForm.tenant_id" :required="userForm.role !== 'admin' && userForm.role !== 'superadmin'" class="w-full px-3 py-2 text-xs rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary">
+                        <select x-model="userForm.tenant_id" :required="userForm.role !== 'admin' && userForm.role !== 'superadmin' && userForm.role !== 'asisten'" class="w-full px-3 py-2 text-xs rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary">
                             <option value="">-- Pilih Tenant Desa --</option>
                             <template x-for="v in villagesList" :key="v.id">
                                 <option :value="v.id" x-text="v.name + ' (' + (v.subdomain ? v.subdomain + '.desadigital.id' : v.code) + ')'"></option>
@@ -2936,10 +3313,10 @@
     </div>
 
     <!-- ==================== MODAL CRUD SUBSCRIBE (SINGLE SOURCE OF TRUTH) ==================== -->
-    <div x-show="modalSubscriptionOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalSubscriptionOpen = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalSubscriptionOpen" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalSubscriptionOpen = false" x-show="modalSubscriptionOpen" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalSubscriptionOpen" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-box bg-forest text-lime flex items-center justify-center font-bold">
@@ -3038,10 +3415,10 @@
     </div>
 
     <!-- ==================== MODAL DETAIL FAKTUR LANGGANAN & HAK AKSES ==================== -->
-    <div x-show="modalDetailSubscriptionOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
-        <div class="flex items-center justify-center min-h-screen px-4 py-8 text-center">
-            <div @click="modalDetailSubscriptionOpen = false" class="fixed inset-0 bg-forest-dark/80 backdrop-blur-xs"></div>
-            <div class="inline-block bg-white rounded-2xl text-left overflow-hidden shadow-card-hover transform transition-all max-w-2xl w-full p-6 relative border border-emerald-200">
+    <div x-show="modalDetailSubscriptionOpen" x-cloak class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end items-stretch">
+            <div @click="modalDetailSubscriptionOpen = false" x-show="modalDetailSubscriptionOpen" x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalDetailSubscriptionOpen" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="relative z-10 bg-white text-left max-w-2xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200">
                 <div class="flex items-center justify-between pb-3 border-b border-emerald-100">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-box bg-forest text-lime flex items-center justify-center font-bold">
@@ -3189,6 +3566,261 @@
         </div>
     </div>
 
+    <!-- Side Drawer Pantau Tenant & Keamanan Desa -->
+    <div x-show="modalMonitorTenantOpen" x-cloak @keydown.escape.window="modalMonitorTenantOpen = false" class="fixed inset-0 z-50 overflow-hidden">
+        <div class="fixed inset-0 flex justify-end">
+            <div @click="modalMonitorTenantOpen = false" x-show="modalMonitorTenantOpen"
+                 x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+                 class="fixed inset-0 bg-forest-dark/75 backdrop-blur-xs"></div>
+            <div x-show="modalMonitorTenantOpen"
+                 x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
+                 x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
+                 class="relative z-10 bg-white text-left max-w-2xl w-full h-full overflow-y-auto overscroll-contain p-6 shadow-2xl border-l border-emerald-200 space-y-5">
+                <template x-if="monitorSelected">
+                    <div class="space-y-5">
+                        <!-- Header Drawer -->
+                        <div class="flex items-start justify-between gap-3 pb-4 border-b border-emerald-100">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase"
+                                          :class="(monitorSelected.status === 'active' || monitorSelected.status === 'trial') ? 'bg-lime text-forest' : 'bg-rose-100 text-rose-700'"
+                                          x-text="monitorSelected.status"></span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                                          :class="monitorSelected.security_status === 'aman' ? 'bg-softGreen text-forest border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-300'"
+                                          x-text="monitorSelected.security_status === 'aman' ? 'Keamanan Aman' : 'Perlu Perhatian'"></span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                                          :class="monitorSelected.onboarding_ready ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+                                          x-text="monitorSelected.onboarding_ready ? 'Profil Siap' : 'Lengkapi Profil'"></span>
+                                </div>
+                                <h3 class="text-lg font-black text-forest mt-2" x-text="'Pantau: ' + monitorSelected.name"></h3>
+                                <p class="text-xs font-mono text-textMuted" x-text="(monitorSelected.subdomain ? monitorSelected.subdomain + '.desadigital.id' : monitorSelected.code) + (monitorSelected.last_seen_at ? ' • Aktif terakhir: ' + new Date(monitorSelected.last_seen_at).toLocaleString('id-ID') : '')"></p>
+                            </div>
+                            <button type="button" @click="modalMonitorTenantOpen = false" class="p-2 rounded-lg text-textMuted hover:text-forest hover:bg-softGreen transition" title="Tutup">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Aksi Kontrol Cepat -->
+                        <div class="drawer-actions-bar flex items-center gap-2 flex-wrap">
+                            <button type="button" x-show="canAdminControl" @click="toggleMonitorStatus(monitorSelected)"
+                                    class="px-3.5 py-2 rounded-box font-bold text-xs transition"
+                                    :class="(monitorSelected.status === 'active' || monitorSelected.status === 'trial') ? 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100' : 'bg-emerald-600 text-white hover:bg-emerald-700'"
+                                    x-text="(monitorSelected.status === 'active' || monitorSelected.status === 'trial') ? 'Tangguhkan Layanan Desa' : 'Aktifkan Layanan Desa'"></button>
+                            <button type="button" x-show="canAdminControl && (monitorSelected.active_tokens_count ?? 0) > 0" @click="forceLogoutMonitorTenant(monitorSelected)"
+                                    class="px-3.5 py-2 rounded-box font-bold text-xs bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                                Putus Semua Sesi Desa
+                            </button>
+                            <button type="button" @click="loadTenantMonitor()"
+                                    class="ml-auto px-3 py-2 rounded-box bg-bgMint border border-emerald-200 text-forest font-bold text-xs hover:bg-softGreen transition flex items-center gap-1.5">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="monitorLoading ? 'animate-spin' : ''"></i>
+                                Segarkan
+                            </button>
+                        </div>
+
+                        <!-- KPI Ringkas Desa -->
+                        <div class="drawer-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div class="p-3 rounded-box bg-bgMint border border-emerald-100">
+                                <p class="text-[10px] font-bold uppercase text-textMuted">Paket Aktif</p>
+                                <p class="font-extrabold text-forest mt-1 truncate" x-text="monitorSelected.plan_name"></p>
+                                <p class="text-[10px] text-textMuted uppercase" x-text="monitorSelected.subscription_status"></p>
+                            </div>
+                            <div class="p-3 rounded-box bg-bgMint border border-emerald-100">
+                                <p class="text-[10px] font-bold uppercase text-textMuted">User Online</p>
+                                <p class="text-lg font-black text-emerald-600 mt-0.5" x-text="(monitorSelected.online_users_count ?? 0) + '/' + (monitorSelected.users_count ?? 0)"></p>
+                            </div>
+                            <div class="p-3 rounded-box bg-bgMint border border-emerald-100">
+                                <p class="text-[10px] font-bold uppercase text-textMuted">Sesi Aktif</p>
+                                <p class="text-lg font-black text-forest mt-0.5" x-text="monitorSelected.active_tokens_count ?? 0"></p>
+                            </div>
+                            <div class="p-3 rounded-box bg-bgMint border border-emerald-100">
+                                <p class="text-[10px] font-bold uppercase text-textMuted">Alert Keamanan</p>
+                                <p class="text-lg font-black mt-0.5" :class="(monitorSelected.security_alerts_count ?? 0) > 0 ? 'text-amber-600' : 'text-forest'" x-text="monitorSelected.security_alerts_count ?? 0"></p>
+                            </div>
+                        </div>
+
+                        <!-- Info Kepala Desa & Kontak -->
+                        <div class="p-4 rounded-card bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-textMuted">Info Kepala Desa &amp; Wilayah</p>
+                            <div class="drawer-info-grid grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <p class="text-[10px] text-textMuted font-bold">Kepala Desa</p>
+                                    <p class="font-extrabold text-forest" x-text="monitorSelected.kades_name || '-'"></p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-textMuted font-bold">Telepon / WA</p>
+                                    <p class="font-bold text-textPrimary" x-text="monitorSelected.contact_phone || '-'"></p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-textMuted font-bold">Email Desa</p>
+                                    <p class="font-bold text-textPrimary truncate" x-text="monitorSelected.contact_email || '-'"></p>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-textMuted pt-1 border-t border-slate-200/70"
+                               x-text="([monitorSelected.district, monitorSelected.regency, monitorSelected.province].filter(v => v && v !== '-').join(', ') || '-') + (monitorSelected.address && monitorSelected.address !== '-' ? ' — ' + monitorSelected.address : '')"></p>
+                        </div>
+
+                        <!-- Kontrol Akun & Sesi Aktif (2 kolom otomatis saat drawer diperlebar) -->
+                        <div class="drawer-two-col-grid grid grid-cols-1 gap-4 items-start">
+                            <!-- Kontrol User & Keamanan Akun Desa -->
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-forest">Kontrol Akun User Desa</h4>
+                                    <span class="text-[11px] font-bold text-textMuted" x-text="(monitorSelected.users?.length ?? 0) + ' Akun'"></span>
+                                </div>
+                                <div class="divide-y divide-emerald-50 rounded-box border border-emerald-100 bg-white max-h-60 overflow-y-auto px-3">
+                                    <template x-for="u in (monitorSelected.users || [])" :key="u.id">
+                                        <div class="py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                                <div class="relative shrink-0">
+                                                    <div class="w-8 h-8 rounded-full bg-forest text-lime font-black flex items-center justify-center text-xs"
+                                                         x-text="u.name ? u.name.charAt(0).toUpperCase() : 'U'"></div>
+                                                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
+                                                          :class="u.online ? 'bg-emerald-500' : 'bg-slate-300'"></span>
+                                                </div>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <span class="font-bold text-forest truncate" x-text="u.name"></span>
+                                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase"
+                                                              :class="u.status === 'suspended' ? 'bg-rose-100 text-rose-700' : 'bg-softGreen text-forest'"
+                                                              x-text="u.status || 'active'"></span>
+                                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold"
+                                                              :class="u.online ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'"
+                                                              x-text="u.online ? 'Online' : 'Offline'"></span>
+                                                    </div>
+                                                    <p class="text-[11px] text-textMuted truncate" x-text="u.email + ' • ' + u.role"></p>
+                                                    <p class="text-[10px] font-mono text-textMuted mt-0.5"
+                                                       x-text="(u.active_tokens_count || 0) + ' sesi aktif' + (u.last_active_at ? ' • ' + new Date(u.last_active_at).toLocaleString('id-ID') : '')"></p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <button type="button" x-show="(u.active_tokens_count || 0) > 0 || u.online" @click="forceLogoutMonitorUser(u.id, u.name)"
+                                                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">Putus</button>
+                                                <button type="button" x-show="u.role !== 'superadmin'" @click="toggleMonitorUserStatus(u)"
+                                                        class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition"
+                                                        :class="u.status === 'suspended' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'"
+                                                        x-text="u.status === 'suspended' ? 'Aktifkan' : 'Tangguhkan'"></button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template x-if="!monitorSelected.users || monitorSelected.users.length === 0">
+                                        <p class="py-5 text-center text-xs text-textMuted">Belum ada akun user platform tertaut.</p>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Sesi Aktif Desa Ini -->
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-forest">Sesi Aktif Desa Ini (Web &amp; API)</h4>
+                                    <span class="text-[11px] font-bold text-textMuted"
+                                          x-text="((monitorData.active_sessions || []).filter(s => Number(s.tenant_id) === Number(monitorSelected.id)).length) + ' Sesi'"></span>
+                                </div>
+                                <div class="divide-y divide-emerald-50 rounded-box border border-emerald-100 bg-white max-h-60 overflow-y-auto px-3">
+                                    <template x-for="sess in (monitorData.active_sessions || []).filter(s => Number(s.tenant_id) === Number(monitorSelected.id))" :key="sess.uid">
+                                        <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5 flex-wrap">
+                                                    <span class="w-2 h-2 rounded-full shrink-0" :class="sess.is_online ? 'bg-emerald-500' : 'bg-slate-300'"></span>
+                                                    <span class="font-bold text-forest" x-text="sess.user_name"></span>
+                                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-50 text-emerald-800 border border-emerald-200" x-text="sess.label"></span>
+                                                </div>
+                                                <p class="text-[10px] font-mono text-textMuted mt-0.5" x-text="(sess.ip_address ? 'IP: ' + sess.ip_address + ' • ' : '') + (sess.last_used_at ? new Date(sess.last_used_at).toLocaleString('id-ID') : '-')"></p>
+                                            </div>
+                                            <button type="button" @click="revokeActiveSession(sess)"
+                                                    class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 shrink-0">Cabut</button>
+                                        </div>
+                                    </template>
+                                    <template x-if="(monitorData.active_sessions || []).filter(s => Number(s.tenant_id) === Number(monitorSelected.id)).length === 0">
+                                        <p class="py-5 text-center text-xs text-textMuted">Tidak ada sesi aktif untuk desa ini.</p>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aktivitas & Keamanan Desa Ini -->
+                        <div class="space-y-2.5">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-forest">Log Aktivitas &amp; Keamanan Terbaru</h4>
+                            <div class="divide-y divide-emerald-50 rounded-box border border-emerald-100 bg-white max-h-56 overflow-y-auto px-3">
+                                <template x-for="a in (monitorData.activities || []).filter(act => Number(act.tenant_id) === Number(monitorSelected.id))" :key="a.id">
+                                    <div class="py-2 flex items-start justify-between gap-2 text-xs">
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase"
+                                                      :class="a.severity === 'danger' ? 'bg-rose-100 text-rose-700' : (a.severity === 'warning' ? 'bg-amber-100 text-amber-800' : 'bg-softGreen text-forest')"
+                                                      x-text="a.severity === 'danger' ? 'Kritis' : (a.severity === 'warning' ? 'Peringatan' : 'Info')"></span>
+                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-50 text-emerald-800" x-text="a.action"></span>
+                                            </div>
+                                            <p class="text-textPrimary mt-0.5" x-text="a.description"></p>
+                                            <p class="text-[10px] text-textMuted" x-text="a.user_name + (a.ip_address ? ' • ' + a.ip_address : '')"></p>
+                                        </div>
+                                        <span class="text-[10px] font-mono text-textMuted whitespace-nowrap shrink-0" x-text="a.created_at ? new Date(a.created_at).toLocaleString('id-ID') : '-'"></span>
+                                    </div>
+                                </template>
+                                <template x-if="(monitorData.activities || []).filter(act => Number(act.tenant_id) === Number(monitorSelected.id)).length === 0">
+                                    <p class="py-4 text-center text-xs text-textMuted">Belum ada aktivitas tercatat untuk desa ini.</p>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-emerald-100 flex justify-end">
+                            <button type="button" @click="modalMonitorTenantOpen = false" class="px-5 py-2 rounded-box bg-forest text-lime font-bold text-xs hover:bg-forest-dark">Tutup</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Custom Danger Confirmation Modal -->
+    <div x-show="dangerConfirm.open" x-cloak @keydown.escape.window="dangerConfirm.open = false" class="fixed inset-0 z-[70] flex items-center justify-center p-4">
+        <div @click="dangerConfirm.open = false" class="fixed inset-0 bg-forest-dark/70 backdrop-blur-xs"></div>
+        <div class="relative z-10 bg-white rounded-card border border-emerald-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h4 class="text-base font-black text-forest" x-text="dangerConfirm.title"></h4>
+                    <p class="text-xs text-textMuted mt-1 leading-relaxed" x-text="dangerConfirm.message"></p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-emerald-100">
+                <button type="button" @click="dangerConfirm.open = false" class="px-4 py-2 rounded-box border border-slate-200 text-xs font-bold text-textPrimary hover:bg-slate-50">Batal</button>
+                <button type="button" @click="executeDangerConfirm()" class="px-4 py-2 rounded-box bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Anchored Action Popover (Table Actions) -->
+    <div x-show="actionPopover.open" x-cloak
+         @click.away="actionPopover.open = false"
+         @keydown.escape.window="actionPopover.open = false"
+         @scroll.window="actionPopover.open = false"
+         x-transition:enter="transition ease-out duration-150"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-100"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         :style="`position: fixed; top: ${actionPopover.top}px; left: ${actionPopover.left}px; width: 216px; z-index: 60;`"
+         class="bg-white rounded-xl border border-emerald-200 shadow-xl py-1.5 text-xs overflow-hidden">
+        <div x-show="actionPopover.title" class="px-3 py-1.5 border-b border-emerald-100 bg-bgMint/70">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-textMuted truncate" x-text="actionPopover.title"></p>
+        </div>
+        <div class="py-1">
+            <template x-for="(item, idx) in actionPopover.items" :key="idx">
+                <button type="button"
+                        @click="runActionPopover(item)"
+                        class="w-full px-3 py-2 text-left font-bold flex items-center gap-2 transition"
+                        :class="item.danger ? 'text-rose-600 hover:bg-rose-50 border-t border-emerald-50 mt-1 pt-2' : 'text-forest hover:bg-softGreen'">
+                    <i :data-lucide="item.icon || 'circle'" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate" x-text="item.label"></span>
+                </button>
+            </template>
+        </div>
+    </div>
 
 </div>
 
@@ -3197,6 +3829,7 @@
     function superAdminApp(initialTab) {
         return {
             currentTab: initialTab || 'dashboard',
+            currentUserRole: '{{ strtolower($user->role ?? 'superadmin') }}',
             sidebarCollapsed: false,
             mobileSidebarOpen: false,
             globalSearch: '',
@@ -3336,9 +3969,26 @@
             subscriptionsList: @json($subscriptions ?? []),
             usersList: @json($users ?? []),
             settings: @json($settings ?? []),
+            monitorData: { summary: {}, tenants: [], activities: [], active_sessions: [] },
+            monitorLoading: false,
+            monitorTenantId: '',
+            monitorSelected: null,
+            monitorFeedTab: 'all',
+            modalMonitorTenantOpen: false,
+            analyticsData: { summary: {}, region_stats: [], plan_distribution: [], quota_consumption: [], traffic_history: [], top_actions: [], role_sessions: [] },
+            analyticsLoading: false,
+            actionPopover: { open: false, top: 0, left: 0, title: '', items: [], triggerEl: null },
+            dangerConfirm: { open: false, title: '', message: '', onConfirm: null },
+            activitiesList: @json($activities ?? []),
+            activitiesMeta: { current_page: 1, last_page: 1, total: {{ count($activities ?? []) }} },
+            activitySearch: '',
+            activityCategory: 'all',
+            activitiesLoading: false,
+            failedJobsList: [],
 
             tabTitles: {
                 dashboard: 'Dashboard Platform Overview',
+                monitor: 'Kontrol Tenant &bull; Monitoring Aktivasi & User Desa',
                 tenants: 'Master Platform &bull; Tenant Desa',
                 villages: 'Master Platform &bull; Tenant Desa',
                 users: 'Master Platform &bull; Pengguna Platform',
@@ -3350,11 +4000,30 @@
                 features: 'Core SaaS &bull; Katalog Fitur & Kuota',
                 entitlements: 'Core SaaS &bull; Aktivasi & Manajemen Paket Tenant',
                 developer: 'Core SaaS &bull; Review & Developer',
-                registrations: 'Layanan Desa &bull; Permohonan Pendaftaran',
+                registrations: 'Master Platform &bull; Permohonan Pendaftaran',
                 analytics: 'Platform &bull; Statistik Platform',
                 activities: 'Platform &bull; Aktivitas Sistem',
                 settings: 'Pengaturan &bull; Pengaturan Platform',
                 profile: 'Pengaturan &bull; Profil Super Admin'
+            },
+
+            init() {
+                if (this.currentTab === 'monitor') this.loadTenantMonitor();
+                else if (this.currentTab === 'analytics') this.loadAnalytics();
+                else if (this.currentTab === 'activities') this.loadActivities(1);
+                else if (this.currentTab === 'settings' && this.isSuperAdmin) this.loadFailedJobs();
+
+                // Idle session timeout (45 menit tanpa aktivitas)
+                let idleTimer = null;
+                const resetIdle = () => {
+                    if (idleTimer) clearTimeout(idleTimer);
+                    idleTimer = setTimeout(() => {
+                        this.showToast('Sesi Berakhir', 'Anda keluar otomatis karena tidak ada aktivitas selama 45 menit.', 'error');
+                        setTimeout(() => this.logoutAdmin(), 1500);
+                    }, 45 * 60 * 1000);
+                };
+                ['mousemove', 'keydown', 'click', 'scroll'].forEach(ev => window.addEventListener(ev, resetIdle, { passive: true }));
+                resetIdle();
             },
 
             get pendingCount() {
@@ -3408,9 +4077,31 @@
                 return list;
             },
 
+            get filteredMonitorTenants() {
+                let list = this.monitorData.tenants || [];
+                const q = (this.globalSearch || '').trim().toLowerCase();
+                if (q) {
+                    list = list.filter(t =>
+                        (t.name && t.name.toLowerCase().includes(q)) ||
+                        (t.kades_name && t.kades_name.toLowerCase().includes(q)) ||
+                        (t.subdomain && t.subdomain.toLowerCase().includes(q)) ||
+                        (t.plan_name && t.plan_name.toLowerCase().includes(q))
+                    );
+                }
+                return list;
+            },
+
             get filteredSubscriptions() {
                 let list = this.subscriptionsList || [];
-                if (this.subscriptionFilterStatus !== 'all') {
+                if (this.subscriptionFilterStatus === 'expiring_soon') {
+                    const nowTs = Date.now();
+                    const in30Days = nowTs + (30 * 24 * 60 * 60 * 1000);
+                    list = list.filter(s => {
+                        if (!['active', 'trial'].includes(s.status) || !s.ends_at) return false;
+                        const endTs = new Date(s.ends_at).getTime();
+                        return endTs >= nowTs && endTs <= in30Days;
+                    });
+                } else if (this.subscriptionFilterStatus !== 'all') {
                     list = list.filter(s => s.status === this.subscriptionFilterStatus);
                 }
                 if (this.subscriptionFilterPlan !== 'all') {
@@ -3466,7 +4157,325 @@
                 this.currentTab = tab;
                 this.mobileSidebarOpen = false;
                 window.history.pushState(null, '', '/admin/' + tab);
+                if (tab === 'monitor') {
+                    this.loadTenantMonitor();
+                } else if (tab === 'analytics') {
+                    this.loadAnalytics();
+                } else if (tab === 'activities') {
+                    this.loadActivities(1);
+                } else if (tab === 'settings' && this.isSuperAdmin) {
+                    this.loadFailedJobs();
+                }
                 this.$nextTick(() => lucide.createIcons());
+            },
+
+            confirmDanger(title, message, onConfirm) {
+                this.dangerConfirm = { open: true, title, message, onConfirm };
+                this.$nextTick(() => lucide.createIcons());
+            },
+
+            async executeDangerConfirm() {
+                const fn = this.dangerConfirm.onConfirm;
+                this.dangerConfirm.open = false;
+                if (typeof fn === 'function') {
+                    await fn();
+                }
+            },
+
+            async loadActivities(page = 1) {
+                this.activitiesLoading = true;
+                try {
+                    const params = new URLSearchParams({
+                        page: String(page),
+                        per_page: '20',
+                        category: this.activityCategory || 'all',
+                        search: this.activitySearch || (this.globalSearch || ''),
+                    });
+                    const res = await fetch('/api/v1/admin/activities?' + params.toString(), {
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success && json.data) {
+                        this.activitiesList = json.data.data || [];
+                        this.activitiesMeta = {
+                            current_page: json.data.current_page || 1,
+                            last_page: json.data.last_page || 1,
+                            total: json.data.total || 0,
+                        };
+                    }
+                } catch (e) {
+                    console.error('Load activities error', e);
+                } finally {
+                    this.activitiesLoading = false;
+                    this.$nextTick(() => lucide.createIcons());
+                }
+            },
+
+            async loadFailedJobs() {
+                if (!this.isSuperAdmin) return;
+                try {
+                    const res = await fetch('/api/v1/admin/failed-jobs', {
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.failedJobsList = json.data || [];
+                    }
+                } catch (e) {}
+            },
+
+            async retryFailedJob(id) {
+                try {
+                    const res = await fetch('/api/v1/admin/failed-jobs/' + id + '/retry', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.showToast('Job Dijalankan Ulang', json.message);
+                        await this.loadFailedJobs();
+                    }
+                } catch (e) {}
+            },
+
+            async deleteFailedJob(id) {
+                try {
+                    const res = await fetch('/api/v1/admin/failed-jobs/' + id, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.showToast('Job Dihapus', json.message);
+                        await this.loadFailedJobs();
+                    }
+                } catch (e) {}
+            },
+
+            async loadAnalytics() {
+                this.analyticsLoading = true;
+                try {
+                    const res = await fetch('/api/v1/admin/analytics', {
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.analyticsData = json.data;
+                    }
+                } catch (e) {
+                    console.error('Analytics load error', e);
+                } finally {
+                    this.analyticsLoading = false;
+                    this.$nextTick(() => lucide.createIcons());
+                }
+            },
+
+            async loadTenantMonitor() {
+                this.monitorLoading = true;
+                try {
+                    const qs = this.monitorTenantId ? ('?tenant_id=' + encodeURIComponent(this.monitorTenantId)) : '';
+                    const res = await fetch('/api/v1/admin/tenant-monitor' + qs, {
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.monitorData = json.data;
+                        if (!this.monitorSelected && json.data.tenants && json.data.tenants.length > 0) {
+                            this.monitorSelected = json.data.tenants[0];
+                        } else if (this.monitorSelected && json.data.tenants) {
+                            const updated = json.data.tenants.find(t => t.id === this.monitorSelected.id);
+                            if (updated) this.monitorSelected = updated;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Monitor load error', e);
+                } finally {
+                    this.monitorLoading = false;
+                    this.$nextTick(() => lucide.createIcons());
+                }
+            },
+
+            openActionPopover(event, items, title = '') {
+                const btn = event.currentTarget;
+                if (this.actionPopover.open && this.actionPopover.triggerEl === btn) {
+                    this.actionPopover.open = false;
+                    return;
+                }
+                const rect = btn.getBoundingClientRect();
+                const popW = 216;
+                const estH = (items.length * 36) + (title ? 34 : 12);
+                const spaceBelow = window.innerHeight - rect.bottom;
+                const top = spaceBelow < estH + 12 && rect.top > estH + 12
+                    ? Math.max(12, rect.top - estH - 6)
+                    : Math.min(window.innerHeight - estH - 12, rect.bottom + 6);
+                const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.right - popW));
+
+                this.actionPopover = {
+                    open: true,
+                    top: Math.round(top),
+                    left: Math.round(left),
+                    title,
+                    items,
+                    triggerEl: btn,
+                };
+                this.$nextTick(() => lucide.createIcons());
+            },
+
+            runActionPopover(item) {
+                this.actionPopover.open = false;
+                if (item && typeof item.action === 'function') {
+                    item.action();
+                }
+            },
+
+            selectMonitorTenant(tenant) {
+                this.monitorSelected = tenant;
+                this.modalMonitorTenantOpen = true;
+                this.$nextTick(() => lucide.createIcons());
+            },
+
+            get isSuperAdmin() {
+                return this.currentUserRole === 'superadmin';
+            },
+
+            get canAdminControl() {
+                return this.currentUserRole === 'superadmin' || this.currentUserRole === 'admin';
+            },
+
+            get filteredMonitorActivities() {
+                const list = this.monitorData.activities || [];
+                if (this.monitorFeedTab === 'security') {
+                    return list.filter(a => a.is_security);
+                }
+                return list;
+            },
+
+            async toggleMonitorUserStatus(user) {
+                try {
+                    const res = await fetch('/api/v1/admin/tenant-monitor/users/' + user.id + '/toggle-status', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.showToast('Keamanan Akun', json.message);
+                        await this.loadTenantMonitor();
+                    } else {
+                        this.showToast('Gagal', json?.message || 'Tidak dapat mengubah status user.', 'error');
+                    }
+                } catch (e) {
+                    this.showToast('Gagal', 'Tidak dapat mengubah status user.', 'error');
+                }
+            },
+
+            async revokeActiveSession(sess) {
+                if (sess.session_type === 'desa_web') {
+                    try {
+                        const res = await fetch('/api/v1/admin/tenant-monitor/sessions/' + sess.session_id + '/revoke', {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                            }
+                        });
+                        const json = await res.json();
+                        if (json && json.success) {
+                            this.showToast('Sesi Web Dicabut', json.message);
+                            await this.loadTenantMonitor();
+                        } else {
+                            this.showToast('Gagal', json?.message || 'Gagal mencabut sesi.', 'error');
+                        }
+                    } catch (e) {
+                        this.showToast('Gagal', 'Tidak dapat mencabut sesi.', 'error');
+                    }
+                    return;
+                }
+                await this.forceLogoutMonitorUser(sess.user_id, sess.user_name);
+            },
+
+            async forceLogoutMonitorUser(userId, userName) {
+                try {
+                    const res = await fetch('/api/v1/admin/tenant-monitor/users/' + userId + '/force-logout', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.showToast('Sesi Diputus', json.message);
+                        await this.loadTenantMonitor();
+                    } else {
+                        this.showToast('Gagal', json?.message || `Gagal memutus sesi ${userName}.`, 'error');
+                    }
+                } catch (e) {
+                    this.showToast('Gagal', `Tidak dapat memutus sesi ${userName}.`, 'error');
+                }
+            },
+
+            async forceLogoutMonitorTenant(tenant) {
+                try {
+                    const res = await fetch('/api/v1/admin/tenant-monitor/tenants/' + tenant.id + '/force-logout', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        }
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.showToast('Sesi Desa Diputus', json.message);
+                        await this.loadTenantMonitor();
+                    } else {
+                        this.showToast('Gagal', json?.message || 'Gagal memutus sesi tenant.', 'error');
+                    }
+                } catch (e) {
+                    this.showToast('Gagal', 'Tidak dapat memutus sesi tenant.', 'error');
+                }
+            },
+
+            async toggleMonitorStatus(tenant) {
+                const nextStatus = (tenant.status === 'active' || tenant.status === 'trial') ? 'suspended' : 'active';
+                try {
+                    const res = await fetch('/api/v1/admin/tenants/' + tenant.id + '/status', {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'Authorization': 'Bearer ' + (localStorage.getItem('sid_token') || '')
+                        },
+                        body: JSON.stringify({ status: nextStatus })
+                    });
+                    const json = await res.json();
+                    if (json && json.success) {
+                        this.showToast('Status Diperbarui', `${tenant.name} sekarang berstatus ${nextStatus.toUpperCase()}.`);
+                        await this.loadTenantMonitor();
+                    }
+                } catch (e) {
+                    this.showToast('Gagal', 'Tidak dapat memperbarui status tenant.', 'error');
+                }
             },
 
             showToast(title, message, type = 'success') {
@@ -3646,7 +4655,7 @@
                     const method = isEdit ? 'PUT' : 'POST';
 
                     const fullName = (this.userForm.nama_depan + ' ' + (this.userForm.nama_belakang || '')).trim() || this.userForm.name;
-                    const isSuper = this.userForm.role === 'admin' || this.userForm.role === 'superadmin';
+                    const isSuper = this.userForm.role === 'admin' || this.userForm.role === 'superadmin' || this.userForm.role === 'asisten';
 
                     const payload = {
                         name: fullName,

@@ -105,4 +105,70 @@ class PublicRegistrationController extends Controller
 
         return redirect('/admin')->with('success', 'Permohonan pendaftaran desa Anda berhasil dikirim!');
     }
+
+    public function checkStatus(Request $request)
+    {
+        $query = trim((string) $request->query('query', ''));
+        if ($query === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Masukkan email pemohon atau subdomain usulan.',
+            ], 422);
+        }
+
+        $cleanSub = Str::slug(preg_replace('/\.desadigital\.id$/i', '', $query));
+        $reg = TenantRegistration::with('plan:id,name')
+            ->whereRaw('LOWER(applicant_email) = ?', [strtolower($query)])
+            ->orWhere('requested_subdomain', $cleanSub)
+            ->latest('id')
+            ->first();
+
+        if (!$reg) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Permohonan pendaftaran tidak ditemukan untuk email atau subdomain tersebut.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data'    => [
+                'village_name'        => $reg->village_name,
+                'requested_subdomain' => $reg->requested_subdomain,
+                'status'              => $reg->status,
+                'rejection_reason'    => $reg->rejection_reason ?? null,
+                'plan_name'           => $reg->plan?->name ?? '-',
+                'created_at'          => $reg->created_at?->toIso8601String(),
+            ],
+        ]);
+    }
+
+    public function checkSubdomain(Request $request)
+    {
+        $raw = trim((string) $request->query('subdomain', ''));
+        $slug = Str::slug(preg_replace('/\.desadigital\.id$/i', '', $raw));
+
+        if (strlen($slug) < 3) {
+            return response()->json([
+                'success'   => true,
+                'available' => false,
+                'subdomain' => $slug,
+                'message'   => 'Subdomain minimal 3 karakter huruf/angka.',
+            ]);
+        }
+
+        $existsTenant = \App\Models\Control\Tenant::where('subdomain', $slug)->exists();
+        $existsPending = TenantRegistration::where('requested_subdomain', $slug)
+            ->where('status', 'pending')
+            ->exists();
+
+        $available = !$existsTenant && !$existsPending;
+
+        return response()->json([
+            'success'   => true,
+            'available' => $available,
+            'subdomain' => $slug,
+            'message'   => $available ? "{$slug}.desadigital.id tersedia." : "{$slug}.desadigital.id sudah digunakan atau sedang diproses.",
+        ]);
+    }
 }

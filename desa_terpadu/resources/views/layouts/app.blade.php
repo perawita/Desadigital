@@ -80,7 +80,7 @@
         #sidebar .brand-sub { color: rgba(255,255,255,.55); font-size: .68rem; }
 
         #sidebar nav {
-            flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 0;
+            flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 10px;
             scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent;
         }
         #sidebar nav::-webkit-scrollbar { width: 5px; }
@@ -89,35 +89,37 @@
         #sidebar nav::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.38); }
 
         .nav-group-label {
-            padding: 10px 20px 4px;
-            font-size: .65rem; font-weight: 700;
-            text-transform: uppercase; letter-spacing: .08em;
-            color: rgba(255,255,255,.38);
+            padding: 10px 12px 5px;
+            font-size: .64rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: .09em;
+            color: rgba(255,255,255,.46);
+            display: flex; align-items: center; justify-content: space-between;
         }
         .nav-item {
             display: flex; align-items: center; gap: 10px;
-            padding: 9px 20px;
-            color: rgba(255,255,255,.74);
+            padding: 9px 12px;
+            margin-bottom: 2px;
+            border-radius: 10px;
+            color: rgba(255,255,255,.78);
             text-decoration: none;
             font-size: .82rem; font-weight: 500;
-            transition: all .15s;
-            border-left: 3px solid transparent;
+            transition: background .15s ease, color .15s ease;
             cursor: pointer;
         }
-        .nav-item:hover { color: #fff; background: rgba(255,255,255,.08); }
+        .nav-item:hover { color: #fff; background: rgba(255,255,255,.09); }
         .nav-item.active {
-            color: #fff; background: rgba(255,255,255,.12);
-            border-left-color: var(--yellow);
-            font-weight: 600;
+            color: #fff; background: rgba(255,255,255,.16);
+            box-shadow: inset 3px 0 0 var(--yellow);
+            font-weight: 700;
         }
-        .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: .9; }
         .nav-item .badge {
             margin-left: auto; background: var(--yellow);
             color: #713f12; font-size: .6rem; font-weight: 800;
             padding: 1px 6px; border-radius: 999px;
         }
 
-        .nav-sep { border: none; border-top: 1px solid rgba(255,255,255,.08); margin: 6px 0; }
+        .nav-sep { border: none; border-top: 1px solid rgba(255,255,255,.09); margin: 8px 6px; }
 
         #sidebar .user-card {
             padding: 12px 16px;
@@ -223,28 +225,6 @@
 
         <div class="nav-sep"></div>
 
-        <div class="nav-group-label">Data Warga (Lihat Saja)</div>
-
-        <a href="{{ route('admin.warga.dashboard') }}"
-           class="nav-item {{ request()->routeIs('admin.warga.dashboard') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-            Beranda Data Warga
-        </a>
-
-        <a href="{{ route('admin.warga.list') }}"
-           class="nav-item {{ request()->routeIs('admin.warga.list') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            Data Penduduk
-        </a>
-
-        <a href="{{ route('admin.warga.export') }}" download
-           class="nav-item" onclick="if(window.AppUtils) AppUtils.hideLoading();">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Unduh Data Excel
-        </a>
-
-        <div class="nav-sep"></div>
-
         <div class="nav-group-label">Manajemen Surat (Karombo)</div>
 
         <a href="{{ route('admin.pengajuan_surat.index') }}"
@@ -291,12 +271,24 @@
 
         <div class="nav-sep"></div>
 
-        <div class="nav-group-label">Pengaturan &amp; Pengguna</div>
+        <div class="nav-group-label">Data Warga (Lihat Saja)</div>
 
-        <a href="{{ route('admin.users.index') }}"
-           class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            Kelola Pengguna
+        <a href="{{ route('admin.warga.dashboard') }}"
+           class="nav-item {{ request()->routeIs('admin.warga.dashboard') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Beranda Data Warga
+        </a>
+
+        <a href="{{ route('admin.warga.list') }}"
+           class="nav-item {{ request()->routeIs('admin.warga.list') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Data Penduduk
+        </a>
+
+        <a href="{{ route('admin.warga.export') }}" download
+           class="nav-item" onclick="if(window.AppUtils) AppUtils.hideLoading();">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Unduh Data Excel
         </a>
 
         <div class="nav-sep"></div>
@@ -326,6 +318,22 @@
         <a href="{{ route('operator.chat.index') }}" class="nav-item {{ request()->routeIs('operator.chat.*') ? 'active' : '' }}">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
             Halaman Chat Operator
+            @php
+                $openChatCount = \App\Models\ChatSession::where('status', 'open')->count();
+            @endphp
+            @if($openChatCount > 0)
+                <span class="badge">{{ $openChatCount }}</span>
+            @endif
+        </a>
+
+        <div class="nav-sep"></div>
+
+        <div class="nav-group-label">Pengaturan &amp; Pengguna</div>
+
+        <a href="{{ route('admin.users.index') }}"
+           class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            Kelola Pengguna
         </a>
         @elseif(Auth::user()->role === 'kepala_desa')
         <a href="{{ route('kades.dashboard') }}"
