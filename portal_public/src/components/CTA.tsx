@@ -32,10 +32,10 @@ export const CTA: React.FC = () => {
   ];
 
   return (
-    <section className="py-20 md:py-24 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="py-5 md:py-7 relative">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
         {/* Main CTA Box with Forest Green, Grid Pattern & Lime Accents */}
-        <div className="relative rounded-3xl bg-forest overflow-hidden px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16 shadow-2xl border border-forest-light">
+        <div className="relative rounded-3xl bg-forest overflow-hidden px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-12 shadow-2xl border border-forest-light">
           {/* Decorative Glowing Elements */}
           <div className="absolute -top-12 -right-12 w-80 h-80 bg-lime/20 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-16 -left-16 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />

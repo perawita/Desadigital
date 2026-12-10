@@ -82,14 +82,14 @@ export const Features: React.FC = () => {
     <section
       id="fitur"
       ref={sectionRef}
-      className="py-20 md:py-28 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5"
+      className="py-5 md:py-7 relative"
     >
       <div className="absolute top-20 -right-24 w-80 h-80 bg-lime/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-20 -left-24 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
         {/* Section Header */}
         <div
-          className={`text-center max-w-3xl mx-auto mb-10 transition-all duration-700 ${
+          className={`text-center max-w-3xl mx-auto mb-6 transition-all duration-700 ${
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
@@ -103,7 +103,7 @@ export const Features: React.FC = () => {
 
         {/* Filter Kategori */}
         <div
-          className={`flex flex-wrap items-center justify-center gap-2 mb-12 transition-all duration-700 delay-100 ${
+          className={`flex flex-wrap items-center justify-center gap-2 mb-6 transition-all duration-700 delay-100 ${
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >

@@ -53,8 +53,8 @@ export const VerifikasiSuratPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-bgMint flex flex-col font-sans selection:bg-lime selection:text-forest">
       {/* Top Bar */}
-      <header className="bg-forest border-b border-white/10 py-4 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <header className="bg-forest border-b border-white/10 py-4 px-4 sm:px-6 lg:px-8 xl:px-10">
+        <div className="w-full flex items-center justify-between">
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -225,8 +225,8 @@ export const VerifikasiSuratPage: React.FC = () => {
       </main>
 
       {/* Simple Footer */}
-      <footer className="bg-forest-dark text-white/70 py-4 px-4 text-center text-xs border-t border-white/5">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <footer className="bg-forest-dark text-white/70 py-4 px-4 sm:px-6 lg:px-8 xl:px-10 text-center text-xs border-t border-white/5">
+        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>Copyright © 2026 Sistem Desa Terpadu. Verifikasi Dokumen Resmi Desa.</span>
           <span className="text-lime text-[11px] font-medium">Akses Publik Tanpa Login</span>
         </div>

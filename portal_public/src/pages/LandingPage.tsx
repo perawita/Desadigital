@@ -53,7 +53,7 @@ export const LandingPage: React.FC = () => {
       />
 
       {/* Main Landing Page Content */}
-      <main className="flex-grow">
+      <main className="flex-grow primary-grid-bg overflow-x-clip">
         {/* 1. Hero Section */}
         <Hero onOpenLogin={handleOpenLogin} portalData={portalData} />
 

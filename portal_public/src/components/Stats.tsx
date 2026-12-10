@@ -134,16 +134,16 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
     <section
       id="statistik"
       ref={sectionRef}
-      className="py-16 md:py-24 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5"
+      className="pt-6 pb-5 md:pt-8 md:pb-6 relative"
     >
       {/* Hero-style ambient glow */}
       <div className="absolute -top-24 -right-24 w-80 h-80 bg-lime/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
         
         {/* Header Section */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-7">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-forest tracking-tight">
             Platform dalam Angka
           </h2>
@@ -226,7 +226,7 @@ export const Stats: React.FC<StatsProps> = ({ data }) => {
         </div>
 
         {/* Security & Separation Highlights Banner (Hero Forest Style) */}
-        <div className="mt-8 bg-forest text-white hero-pattern rounded-2xl p-5 sm:p-6 border border-forest-light shadow-xl max-w-4xl mx-auto relative overflow-hidden">
+        <div className="mt-5 bg-forest text-white hero-pattern rounded-2xl p-5 sm:p-6 border border-forest-light shadow-xl w-full relative overflow-hidden">
           <div className="absolute -right-12 -top-12 w-40 h-40 bg-lime/15 rounded-full blur-2xl pointer-events-none" />
           <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">

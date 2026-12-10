@@ -83,9 +83,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
         className={`mx-auto w-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-auto ${
           isScrolled
             ? `rounded-full bg-white/95 backdrop-blur-md shadow-[0_12px_36px_-10px_rgba(7,53,45,0.28)] border border-emerald-200/90 hover:border-lime/80 px-4 py-2 ${
-                isPillHovered ? 'max-w-6xl' : 'max-w-[295px] lg:max-w-[250px]'
+                isPillHovered ? 'max-w-[96vw]' : 'max-w-[295px] lg:max-w-[250px]'
               }`
-            : 'max-w-7xl rounded-2xl bg-transparent border border-transparent px-4 sm:px-6 lg:px-8 py-0'
+            : 'max-w-none rounded-2xl bg-transparent border border-transparent px-4 sm:px-6 lg:px-8 xl:px-10 py-0'
         }`}
       >
         <div

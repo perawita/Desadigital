@@ -19,8 +19,8 @@ export const FeatureDetailPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-bgMint flex flex-col font-sans selection:bg-lime selection:text-forest">
       {/* Top Bar */}
-      <header className="bg-forest border-b border-white/10 py-4 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+      <header className="bg-forest border-b border-white/10 py-4 px-4 sm:px-6 lg:px-8 xl:px-10">
+        <div className="w-full flex items-center justify-between">
           <button
             type="button"
             onClick={() => navigate('/#fitur')}

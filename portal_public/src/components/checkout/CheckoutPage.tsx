@@ -373,7 +373,7 @@ Instansi tenant dan password akun telah berhasil dikonfigurasi di sistem backend
     <div className="min-h-screen bg-bgMint/40 pb-20">
       {/* Top Header Checkout Bar */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[64px] py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 min-h-[64px] py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo & Back button */}
           <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
             <button
@@ -548,7 +548,7 @@ Instansi tenant dan password akun telah berhasil dikonfigurasi di sistem backend
       </header>
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-5 sm:pt-8">
+      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 pt-5 sm:pt-6">
         {/* TAHAP 5: SCREEN SELESAI */}
         {currentStep === 5 && whatsappOrderState && (
           <div className="py-4">

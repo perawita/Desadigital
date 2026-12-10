@@ -12,7 +12,7 @@ export const Footer: React.FC<FooterProps> = ({ portalData }) => {
       {/* Decorative Glow */}
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-lime/5 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 relative z-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-10 lg:py-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           
           {/* Kolom 1: Logo, Nama, Deskripsi */}

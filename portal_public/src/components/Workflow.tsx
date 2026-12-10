@@ -34,12 +34,12 @@ export const Workflow: React.FC = () => {
   ];
 
   return (
-    <section id="alur" className="py-20 md:py-28 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5">
+    <section id="alur" className="py-5 md:py-7 relative">
       <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-lime/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
+        <div className="text-center max-w-2xl mx-auto mb-7">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-forest tracking-tight">
             Proses Administrasi yang Lebih Terstruktur
           </h2>

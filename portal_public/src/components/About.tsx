@@ -28,13 +28,13 @@ export const About: React.FC = () => {
   ];
 
   return (
-    <section id="tentang" className="py-20 md:py-28 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5">
+    <section id="tentang" className="py-5 md:py-7 relative">
       <div className="absolute top-1/3 -left-24 w-72 h-72 bg-lime/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
           {/* Kolom Kiri: Deskripsi & 4 Poin Kunci */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-4">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-forest tracking-tight leading-tight">
               Mengenal Sistem Desa Terpadu
             </h2>
@@ -44,7 +44,7 @@ export const About: React.FC = () => {
             </p>
 
             {/* List 4 Poin Keunggulan */}
-            <div className="space-y-4 pt-2">
+            <div className="space-y-3 pt-1">
               {points.map((point, idx) => (
                 <div 
                   key={idx}

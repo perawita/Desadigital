@@ -53,8 +53,8 @@ export const PortalDesaSections: React.FC<PortalDesaSectionsProps> = ({
     <>
       {/* 1. Profil, Sejarah, Visi Misi & Potensi Desa (jika tersedia dari backend) */}
       {hasTentangDetails && (
-        <section id="profil-desa" className="py-16 md:py-20 bg-bgMint border-t border-emerald-100/80">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="profil-desa" className="py-8 md:py-10 bg-bgMint border-t border-emerald-100/80">
+          <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest bg-softGreen px-3 py-1 rounded-full mb-3">
                 <Landmark className="w-3.5 h-3.5" />
@@ -117,8 +117,8 @@ export const PortalDesaSections: React.FC<PortalDesaSectionsProps> = ({
       )}
 
       {/* 2. Pengumuman Resmi Desa */}
-      <section id="pengumuman" className="py-16 md:py-20 bg-white border-t border-emerald-100/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="pengumuman" className="py-8 md:py-10 bg-white border-t border-emerald-100/80">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest bg-softGreen px-3 py-1 rounded-full mb-3">
@@ -217,8 +217,8 @@ export const PortalDesaSections: React.FC<PortalDesaSectionsProps> = ({
       </section>
 
       {/* 3. Struktur Organisasi / Perangkat Desa Aktif */}
-      <section id="perangkat" className="py-16 md:py-20 bg-bgMint border-t border-emerald-100/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="perangkat" className="py-8 md:py-10 bg-bgMint border-t border-emerald-100/80">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest bg-softGreen px-3 py-1 rounded-full mb-3">
               <Users className="w-3.5 h-3.5" />
@@ -280,8 +280,8 @@ export const PortalDesaSections: React.FC<PortalDesaSectionsProps> = ({
       </section>
 
       {/* 4. Layanan Surat Aktif */}
-      <section id="layanan-desa" className="py-16 md:py-20 bg-white border-t border-emerald-100/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="layanan-desa" className="py-8 md:py-10 bg-white border-t border-emerald-100/80">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest bg-softGreen px-3 py-1 rounded-full mb-3">

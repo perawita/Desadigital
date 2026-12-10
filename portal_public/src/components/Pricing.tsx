@@ -233,15 +233,15 @@ export const Pricing: React.FC<PricingProps> = ({ customConfig, onSelectPackage 
   };
 
   return (
-    <section id="paket" className="py-20 md:py-28 primary-grid-bg relative overflow-hidden border-t border-emerald-900/5">
+    <section id="paket" className="py-5 md:py-7 relative">
       {/* Background Ambient Glow */}
       <div className="absolute top-1/4 -right-24 w-96 h-96 bg-lime/15 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-10 -left-24 w-96 h-96 bg-forest/5 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
         
         {/* Header Section */}
-        <div className="text-center max-w-3xl mx-auto mb-10">
+        <div className="text-center max-w-3xl mx-auto mb-6">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-forest tracking-tight">
             Paket Berlangganan Sistem Desa Terpadu
           </h2>
@@ -252,7 +252,7 @@ export const Pricing: React.FC<PricingProps> = ({ customConfig, onSelectPackage 
         </div>
 
         {/* 1. Pilihan Durasi Langganan */}
-        <div className="flex flex-col items-center justify-center mb-10 sm:mb-12">
+        <div className="flex flex-col items-center justify-center mb-6 sm:mb-7">
           <div className="flex flex-wrap sm:inline-flex items-center justify-center gap-1 p-1.5 bg-white rounded-2xl border border-softGreen shadow-soft max-w-full">
             <button
               onClick={() => setSelectedDuration('12')}

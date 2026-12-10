@@ -18,13 +18,13 @@ export const Hero: React.FC<HeroProps> = ({ onOpenLogin, portalData }) => {
   return (
     <section 
       id="beranda" 
-      className="relative bg-forest text-white pt-24 pb-12 sm:pt-28 md:pb-16 lg:pt-28 lg:pb-16 overflow-hidden hero-pattern"
+      className="relative bg-forest text-white pt-20 pb-8 sm:pt-24 md:pb-10 lg:pt-24 lg:pb-10 overflow-hidden hero-pattern"
     >
       {/* Decorative Glow Elements */}
       <div className="absolute top-1/4 -left-20 w-80 h-80 bg-lime/15 rounded-full blur-3xl pointer-events-none animate-pulse-slow"></div>
       <div className="absolute bottom-10 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center lg:-mt-2">
           
           {/* Kolom Kiri: Teks & Aksi */}
