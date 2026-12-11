@@ -74,7 +74,7 @@
                                     </a>
                                     <form method="POST" action="{{ route('operator.umkm.toggle', $umkm->id_umkm) }}" style="display:inline-flex">
                                         @csrf @method('PATCH')
-                                        <button type="submit" class="tbl-act-btn tbl-act-neutral">{{ $umkm->is_published ? 'Hide' : 'Publish' }}</button>
+                                        <button type="submit" class="tbl-act-btn tbl-act-neutral">{{ $umkm->is_published ? 'Sembunyikan' : 'Publikasikan' }}</button>
                                     </form>
                                     <form method="POST" action="{{ route('operator.umkm.destroy', $umkm->id_umkm) }}" style="display:inline-flex" onsubmit="return confirm('Hapus UMKM ini?')">
                                         @csrf @method('DELETE')

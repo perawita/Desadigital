@@ -10,16 +10,16 @@
 
         <form method="GET" action="{{ route('portal.umkm.index') }}" class="mt-6 flex flex-wrap gap-3">
             <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama usaha, pemilik, atau lokasi..."
-                   class="px-4 py-2.5 rounded-xl text-gray-900 bg-white w-full sm:w-80 text-sm">
+                   class="px-4 py-2.5 rounded-xl text-gray-900 bg-white w-full sm:w-80 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
             @if($kategoris->isNotEmpty())
-                <select name="kategori" class="px-4 py-2.5 rounded-xl text-gray-900 bg-white text-sm">
+                <select name="kategori" class="px-4 py-2.5 rounded-xl text-gray-900 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
                     <option value="">Semua Kategori</option>
                     @foreach($kategoris as $kat)
                         <option value="{{ $kat }}" @selected($kategori === $kat)>{{ $kat }}</option>
                     @endforeach
                 </select>
             @endif
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-yellow-400 text-green-950 font-bold text-sm hover:bg-yellow-300">Cari</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-yellow-400 text-green-950 font-bold text-sm hover:bg-yellow-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300 transition shadow-sm cursor-pointer">Cari</button>
         </form>
     </div>
 </div>

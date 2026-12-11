@@ -59,7 +59,7 @@
                                 <div class="tbl-actions">
                                     <form method="POST" action="{{ route('operator.kontak_darurat.toggle', $kontak->id_kontak_darurat) }}" style="display:inline-flex">
                                         @csrf @method('PATCH')
-                                        <button type="submit" class="tbl-act-btn tbl-act-neutral">{{ $kontak->is_published ? 'Hide' : 'Publish' }}</button>
+                                        <button type="submit" class="tbl-act-btn tbl-act-neutral">{{ $kontak->is_published ? 'Sembunyikan' : 'Publikasikan' }}</button>
                                     </form>
                                     <form method="POST" action="{{ route('operator.kontak_darurat.destroy', $kontak->id_kontak_darurat) }}" style="display:inline-flex" onsubmit="return confirm('Hapus kontak ini?')">
                                         @csrf @method('DELETE')

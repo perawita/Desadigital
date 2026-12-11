@@ -60,7 +60,33 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
         : collect();
     $strukturOrganisasi = PerangkatDesa::getStrukturOrganisasi();
 
-    return view('welcome', compact('portal', 'layananTemplates', 'strukturOrganisasi'));
+    $madings = \Illuminate\Support\Facades\Schema::hasTable('mading_desas')
+        ? \App\Models\MadingDesa::published()
+            ->orderByDesc('tanggal_terbit')
+            ->orderByDesc('id_mading')
+            ->take(3)
+            ->get()
+        : collect();
+
+    $umkmCount = \Illuminate\Support\Facades\Schema::hasTable('umkms')
+        ? \App\Models\Umkm::published()->count()
+        : 0;
+    $pariwisataCount = \Illuminate\Support\Facades\Schema::hasTable('pariwisatas')
+        ? \App\Models\Pariwisata::published()->count()
+        : 0;
+    $kontakDaruratCount = \Illuminate\Support\Facades\Schema::hasTable('kontak_darurats')
+        ? \App\Models\KontakDarurat::published()->count()
+        : 0;
+
+    return view('welcome', compact(
+        'portal',
+        'layananTemplates',
+        'strukturOrganisasi',
+        'madings',
+        'umkmCount',
+        'pariwisataCount',
+        'kontakDaruratCount'
+    ));
 })->name('portal');
 
 Route::get('/verifikasi/{kode}', [VerifikasiSuratController::class, 'show'])->name('verifikasi.surat');

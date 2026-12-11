@@ -9,8 +9,8 @@
         <p class="text-green-100 mt-2">Jelajahi destinasi wisata, informasi pengelola, lokasi, serta galeri wisata desa.</p>
         <form method="GET" action="{{ route('portal.pariwisata.index') }}" class="mt-6 flex flex-wrap gap-3">
             <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama wisata, pengelola, atau lokasi..."
-                   class="px-4 py-2.5 rounded-xl text-gray-900 bg-white w-full sm:w-80 text-sm">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-yellow-400 text-green-950 font-bold text-sm hover:bg-yellow-300">Cari</button>
+                   class="px-4 py-2.5 rounded-xl text-gray-900 bg-white w-full sm:w-80 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-yellow-400 text-green-950 font-bold text-sm hover:bg-yellow-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300 transition shadow-sm cursor-pointer">Cari</button>
         </form>
     </div>
 </div>

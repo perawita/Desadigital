@@ -19,6 +19,12 @@ class DatabaseSeeder extends Seeder
             StafDesaSeeder::class,
             JenisSuratSeeder::class,
             PerangkatDesaSeeder::class,
+            PortalSettingSeeder::class,
+            MadingDesaSeeder::class,
+            UmkmSeeder::class,
+            PariwisataSeeder::class,
+            KontakDaruratSeeder::class,
+            ChatSeeder::class,
         ]);
 
         KopSurat::getSettings();

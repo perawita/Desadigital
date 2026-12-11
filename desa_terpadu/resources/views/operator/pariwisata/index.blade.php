@@ -70,7 +70,7 @@
                                     </a>
                                     <form method="POST" action="{{ route('operator.pariwisata.toggle', $wisata->id_pariwisata) }}" style="display:inline-flex">
                                         @csrf @method('PATCH')
-                                        <button type="submit" class="tbl-act-btn tbl-act-neutral">{{ $wisata->is_published ? 'Hide' : 'Publish' }}</button>
+                                        <button type="submit" class="tbl-act-btn tbl-act-neutral">{{ $wisata->is_published ? 'Sembunyikan' : 'Publikasikan' }}</button>
                                     </form>
                                     <form method="POST" action="{{ route('operator.pariwisata.destroy', $wisata->id_pariwisata) }}" style="display:inline-flex" onsubmit="return confirm('Hapus destinasi ini?')">
                                         @csrf @method('DELETE')

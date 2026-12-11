@@ -15,17 +15,33 @@
     {{-- 1. Tentang Desa --}}
     @if($portal->tentang_aktif)
     <section id="tentang" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <h2 class="text-2xl font-bold text-green-900 mb-4">1. {{ $portal->tentang_judul ?: 'Tentang Desa' }}</h2>
-        <div class="grid md:grid-cols-2 gap-6 text-gray-700 leading-relaxed">
-            <div class="space-y-3">
-                @foreach($portal->getTentangParagraphs('left') as $p)
-                    <p>{{ $p }}</p>
-                @endforeach
+        <div class="flex flex-col lg:flex-row items-center gap-6 lg:gap-8">
+            <div class="flex-shrink-0 w-full lg:w-72 flex justify-center">
+                @if(!empty($portal->tentang_gambar))
+                    <img src="{{ $portal->tentang_gambar_url }}" alt="{{ $portal->tentang_judul ?: 'Tentang Desa' }}" class="w-full h-56 lg:h-64 object-cover rounded-xl shadow-sm">
+                @else
+                    <img src="{{ $portal->tentang_gambar_url }}" alt="Ikon {{ $portal->nama_desa }}" class="w-48 h-56 object-contain">
+                @endif
             </div>
-            <div class="space-y-3">
-                @foreach($portal->getTentangParagraphs('right') as $p)
-                    <p>{{ $p }}</p>
-                @endforeach
+            <div class="flex-1">
+                @if($portal->tentang_label)
+                    <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">
+                        {{ $portal->tentang_label }}
+                    </span>
+                @endif
+                <h2 class="text-2xl font-bold text-green-900 mb-4">1. {{ $portal->tentang_judul ?: 'Tentang Desa' }}</h2>
+                <div class="grid md:grid-cols-2 gap-6 text-gray-700 leading-relaxed">
+                    <div class="space-y-3">
+                        @foreach($portal->getTentangParagraphs('left') as $p)
+                            <p>{{ $p }}</p>
+                        @endforeach
+                    </div>
+                    <div class="space-y-3">
+                        @foreach($portal->getTentangParagraphs('right') as $p)
+                            <p>{{ $p }}</p>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -67,37 +83,12 @@
                 <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_barat ?: '-' }}</div>
             </div>
         </div>
+        @include('partials.geografis-maps', ['mapSuffix' => 'profil'])
     </section>
     @endif
 
-    {{-- 4. Mading Desa --}}
-    <section id="mading" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <h2 class="text-2xl font-bold text-green-900 mb-6">4. Mading Desa</h2>
-        @if($madings->isEmpty())
-            <p class="text-gray-500 text-sm">Belum ada pengumuman atau berita mading desa yang dipublikasikan.</p>
-        @else
-            <div class="grid md:grid-cols-3 gap-6">
-                @foreach($madings as $mading)
-                    <article class="rounded-xl border border-gray-200 overflow-hidden flex flex-col bg-gray-50 hover:shadow-md transition">
-                        @if($mading->gambar)
-                            <img src="{{ asset('storage/' . $mading->gambar) }}" alt="{{ $mading->judul }}" class="w-full h-44 object-cover">
-                        @endif
-                        <div class="p-5 flex-1 flex flex-col">
-                            <div class="flex items-center justify-between text-xs text-gray-500 mb-2">
-                                <span class="px-2.5 py-0.5 rounded-full bg-green-100 text-green-800 font-semibold">{{ $mading->kategori }}</span>
-                                <span>{{ $mading->tanggal_terbit?->format('d M Y') }}</span>
-                            </div>
-                            <h3 class="font-bold text-gray-900 text-lg mb-2">{{ $mading->judul }}</h3>
-                            <p class="text-sm text-gray-600 flex-1">{{ $mading->ringkasan ?: \Illuminate\Support\Str::limit(strip_tags($mading->konten), 120) }}</p>
-                            <a href="{{ route('portal.mading.show', $mading->id_mading) }}" class="mt-4 inline-flex items-center text-sm font-semibold text-green-700 hover:text-green-900">
-                                Baca selengkapnya &rarr;
-                            </a>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        @endif
-    </section>
+    {{-- 4. Mading Desa (Digital Village Story Wall) --}}
+    @include('portal.desa._mading-story-wall')
 
     {{-- 5. Potensi Desa --}}
     @if($portal->potensi_aktif)
@@ -131,5 +122,24 @@
         <div class="text-gray-700 leading-relaxed whitespace-pre-line">{{ $portal->perekonomian_konten }}</div>
     </section>
     @endif
+
+    {{-- 8. Sejarah Desa --}}
+    <section id="sejarah" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
+        <h2 class="text-2xl font-bold text-green-900 mb-4">8. Sejarah {{ $portal->nama_desa }}</h2>
+        <div class="grid md:grid-cols-2 gap-6 text-gray-700 leading-relaxed">
+            <div class="space-y-3">
+                <p>{{ $portal->nama_desa }} bermula dari permukiman agraris masyarakat yang tumbuh di kawasan subur lereng perbukitan dan persawahan. Nilai gotong royong, musyawarah, serta kearifan lokal menjadi fondasi utama kehidupan sosial warga sejak awal berdirinya desa.</p>
+                <p>Seiring perkembangan wilayah, masyarakat mulai mengembangkan sektor pertanian terpadu, perkebunan kopi dan palawija, serta kerajinan tradisional yang menjadi penggerak ekonomi keluarga.</p>
+            </div>
+            <div class="space-y-3 bg-green-50/70 rounded-xl p-5 border border-green-100">
+                <h3 class="font-bold text-green-900 text-sm uppercase tracking-wider">Tonggak Perkembangan</h3>
+                <ul class="space-y-2 text-sm text-gray-700">
+                    <li><strong class="text-green-800">Fase Awal:</strong> Pembentukan dusun-dusun perintis dan penguatan lembaga adat serta musyawarah desa.</li>
+                    <li><strong class="text-green-800">Fase Pembangunan:</strong> Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</li>
+                    <li><strong class="text-green-800">Era Digital:</strong> Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
 </div>
 @endsection
