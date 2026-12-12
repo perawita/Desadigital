@@ -6,45 +6,21 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $portal->hero_judul }} — {{ $portal->nama_desa }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        :root {
-            --portal-forest: #07352D;
-            --portal-forest-mid: #0C4D41;
-            --portal-lime: #A5CE58;
-            --portal-mint: #F6FBF7;
-            --portal-border: rgba(7, 53, 45, 0.10);
-        }
         html {
             overflow-x: clip;
             scroll-behavior: smooth;
             scroll-padding-top: 7.25rem;
         }
-        body {
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            background-color: #F6FBF7;
-            color: #0F2420;
-        }
-        .portal-bento-card {
-            background: #ffffff;
-            border: 1px solid var(--portal-border);
-            border-radius: 1.25rem;
-            box-shadow: 0 2px 12px -4px rgba(7, 53, 45, 0.06);
-        }
-        .hero-title-fluid {
-            font-size: clamp(2rem, 4.2vw, 3.35rem);
-            line-height: 1.12;
-            letter-spacing: -0.025em;
-        }
+        body { font-family: 'Poppins', sans-serif; }
         .sticky-portal-navbar {
-            position: sticky;
+            position: fixed;
             top: 0;
+            left: 0;
+            right: 0;
             z-index: 50;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            .animate-marquee, .hero-slide.is-active .hero-slide-bg { animation: none !important; }
         }
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -113,12 +89,12 @@
         }
     </style>
 </head>
-<body class="bg-[#F6FBF7] text-[#0F2420] flex flex-col min-h-screen antialiased">
-    <!-- Sticky Navbar + Pengumuman -->
-    <header class="sticky-portal-navbar sticky top-0 z-50 w-full shadow-sm bg-[#07352D]/95 backdrop-blur-md">
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen antialiased">
+    <!-- Fixed Transparent-to-Green Navbar + Scroll-Revealed Pengumuman -->
+    <header id="portal-sticky-header" class="sticky-portal-navbar w-full bg-transparent transition-all duration-300">
         @include('partials.portal-navbar', ['isHome' => true])
 
-        <!-- Running Text Pengumuman (bagian bawah navbar sticky) -->
+        <!-- Running Text Pengumuman (tersembunyi di scroll 0, muncul halus di bawah navbar saat scroll) -->
         @php
             $hasAnnouncementContent = $portal->pengumuman_judul
                 || $portal->pengumuman_hari
@@ -126,34 +102,40 @@
                 || $portal->pengumuman_catatan;
         @endphp
         @if($portal->pengumuman_aktif && $hasAnnouncementContent)
-            <div class="bg-yellow-50/95 border-t border-yellow-300/60 border-b border-yellow-200 py-1.5 overflow-hidden flex items-center relative">
-                <div class="inline-flex items-center gap-1.5 bg-yellow-400 text-green-950 font-bold px-3 sm:px-4 py-1 rounded-r-lg shadow-sm z-10 flex-shrink-0 text-xs uppercase tracking-wider">
-                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                        <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
-                    </svg>
-                    <span>{{ $portal->pengumuman_label ?: 'Pengumuman' }}</span>
-                </div>
+            <div id="portal-pengumuman-bar"
+                 class="grid grid-rows-[0fr] opacity-0 -translate-y-2 pointer-events-none transition-all duration-300 ease-out"
+                 aria-hidden="true">
+                <div class="overflow-hidden">
+                    <div class="bg-yellow-50/95 border-t border-yellow-300/60 border-b border-yellow-200 py-1.5 overflow-hidden flex items-center relative">
+                        <div class="inline-flex items-center gap-1.5 bg-yellow-400 text-green-950 font-bold px-3 sm:px-4 py-1 rounded-r-lg shadow-sm z-10 flex-shrink-0 text-xs uppercase tracking-wider">
+                            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                            </svg>
+                            <span>{{ $portal->pengumuman_label ?: 'Pengumuman' }}</span>
+                        </div>
 
-                <div class="relative w-full overflow-hidden flex items-center">
-                    <div class="animate-marquee whitespace-nowrap flex items-center gap-12 text-green-950 font-medium text-xs sm:text-sm">
-                        @for($copy = 0; $copy < 2; $copy++)
-                            <div class="flex items-center gap-6 sm:gap-8 flex-shrink-0 {{ $copy === 1 ? 'pr-12' : '' }}">
-                                @if($portal->pengumuman_judul)
-                                    <span><strong>{{ $portal->pengumuman_judul }}</strong></span>
-                                @endif
-                                @if($portal->pengumuman_hari)
-                                    <span>Hari Kerja: <strong>{{ $portal->pengumuman_hari }}</strong></span>
-                                    <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full flex-shrink-0"></span>
-                                @endif
-                                @if($portal->pengumuman_waktu)
-                                    <span>Waktu: <strong>{{ $portal->pengumuman_waktu }}</strong></span>
-                                    <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full flex-shrink-0"></span>
-                                @endif
-                                @if($portal->pengumuman_catatan)
-                                    <span><em>{{ $portal->pengumuman_catatan }}</em></span>
-                                @endif
+                        <div class="relative w-full overflow-hidden flex items-center">
+                            <div class="animate-marquee whitespace-nowrap flex items-center gap-12 text-green-950 font-medium text-xs sm:text-sm">
+                                @for($copy = 0; $copy < 2; $copy++)
+                                    <div class="flex items-center gap-6 sm:gap-8 flex-shrink-0 {{ $copy === 1 ? 'pr-12' : '' }}">
+                                        @if($portal->pengumuman_judul)
+                                            <span><strong>{{ $portal->pengumuman_judul }}</strong></span>
+                                        @endif
+                                        @if($portal->pengumuman_hari)
+                                            <span>Hari Kerja: <strong>{{ $portal->pengumuman_hari }}</strong></span>
+                                            <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full flex-shrink-0"></span>
+                                        @endif
+                                        @if($portal->pengumuman_waktu)
+                                            <span>Waktu: <strong>{{ $portal->pengumuman_waktu }}</strong></span>
+                                            <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full flex-shrink-0"></span>
+                                        @endif
+                                        @if($portal->pengumuman_catatan)
+                                            <span><em>{{ $portal->pengumuman_catatan }}</em></span>
+                                        @endif
+                                    </div>
+                                @endfor
                             </div>
-                        @endfor
+                        </div>
                     </div>
                 </div>
             </div>
@@ -177,14 +159,14 @@
             ],
         ];
     @endphp
-    <div id="hero-section" class="relative overflow-hidden bg-green-900 text-white py-16 sm:py-20 lg:py-24">
+    <div id="hero-section" class="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-green-950 text-white pt-24 pb-20 sm:pt-28 sm:pb-24">
         {{-- Automatic Horizontal Background Slider --}}
         <div id="hero-slider-viewport" class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
             <div id="hero-slider-track" class="flex h-full w-full will-change-transform" style="transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);">
                 @foreach($heroSlides as $idx => $slide)
                     <div class="hero-slide {{ $idx === 0 ? 'is-active' : '' }} w-full h-full flex-shrink-0 relative overflow-hidden" data-hero-slide="{{ $idx }}">
                         <div class="hero-slide-bg w-full h-full bg-cover bg-center bg-no-repeat"
-                             style="background-image: url('{{ $slide['src'] }}');"
+                             style="background-image: url('{{ $slide['src'] }}'); background-size: cover; background-position: center;"
                              role="img"
                              aria-label="{{ $slide['alt'] }}"></div>
                     </div>
@@ -192,48 +174,32 @@
                 {{-- Clone slide pertama untuk loop kanan-ke-kiri yang mulus --}}
                 <div class="hero-slide w-full h-full flex-shrink-0 relative overflow-hidden" data-hero-slide-clone="0">
                     <div class="hero-slide-bg w-full h-full bg-cover bg-center bg-no-repeat"
-                         style="background-image: url('{{ $heroSlides[0]['src'] }}');"></div>
+                         style="background-image: url('{{ $heroSlides[0]['src'] }}'); background-size: cover; background-position: center;"></div>
                 </div>
             </div>
         </div>
 
-        {{-- Overlay Gradient Deep Forest Editorial --}}
+        {{-- Overlay Gelap Tipis dengan Sedikit Gradient Hijau --}}
         <div class="absolute inset-0 pointer-events-none z-[1]"
-             style="background: linear-gradient(125deg, rgba(7, 53, 45, 0.92) 0%, rgba(12, 77, 65, 0.78) 54%, rgba(7, 53, 45, 0.54) 100%);"
+             style="background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(10, 38, 22, 0.36) 55%, rgba(5, 46, 22, 0.48) 100%);"
              aria-hidden="true"></div>
 
         {{-- Konten Hero Statis --}}
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left relative z-10">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#A5CE58] text-xs font-bold uppercase tracking-wider mb-5 backdrop-blur-xs">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#A5CE58]"></span>
-                Portal Resmi {{ $portal->nama_desa }}
-            </span>
-            <h1 class="hero-title-fluid font-extrabold mb-5 max-w-3xl text-white">{{ $portal->hero_judul }}</h1>
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left relative z-10">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-5 leading-tight tracking-tight max-w-3xl drop-shadow-sm">{{ $portal->hero_judul }}</h1>
             @if($portal->hero_deskripsi)
-                <p class="text-emerald-50/90 text-base sm:text-lg leading-relaxed max-w-2xl mb-8 sm:mb-9">
+                <p class="text-white/95 text-base sm:text-lg leading-relaxed max-w-2xl mb-8 sm:mb-10 drop-shadow-sm">
                     {{ $portal->hero_deskripsi }}
                 </p>
             @endif
-            <div class="flex flex-wrap items-center gap-3 justify-start">
-                @if(!auth('web')->check() && !auth('admin')->check())
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 bg-[#A5CE58] text-[#07352D] px-7 py-3.5 rounded-xl font-extrabold text-sm sm:text-base hover:bg-[#b8dc70] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#A5CE58] transition shadow-lg">
+            @if(!auth('web')->check() && !auth('admin')->check())
+                <div class="flex flex-col sm:flex-row gap-4 justify-start">
+                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 bg-yellow-400 text-green-950 px-8 py-3.5 rounded-xl font-bold text-base sm:text-lg hover:bg-yellow-300 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300 transition shadow-lg">
                         <span>Masuk ke Layanan</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                     </a>
-                @endif
-                <a href="#profil-desa" class="inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/25 px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base hover:bg-white/20 transition backdrop-blur-xs">
-                    <span>Jelajahi Profil Desa</span>
-                </a>
-            </div>
-            <!-- Quick Access Links -->
-            <div class="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-emerald-50/85">
-                <a href="{{ route('portal.desa') }}" class="hover:text-[#A5CE58] transition">Profil Lengkap &rarr;</a>
-                @if($portal->layanan_aktif)
-                    <a href="#layanan-surat" class="hover:text-[#A5CE58] transition">Layanan Surat &rarr;</a>
-                @endif
-                <a href="{{ route('portal.umkm.index') }}" class="hover:text-[#A5CE58] transition">UMKM Desa &rarr;</a>
-                <a href="{{ route('portal.pariwisata.index') }}" class="hover:text-[#A5CE58] transition">Pariwisata &rarr;</a>
-            </div>
+                </div>
+            @endif
         </div>
 
         {{-- Navigasi Panah Minimalis Kiri & Kanan --}}
@@ -255,7 +221,7 @@
         </button>
 
         {{-- Indikator 3 Titik di Bawah Hero --}}
-        <div id="hero-slider-dots" class="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2" role="group" aria-label="Pilih foto latar hero">
+        <div id="hero-slider-dots" class="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2" role="group" aria-label="Pilih foto latar hero">
             @foreach($heroSlides as $idx => $slide)
                 <button type="button"
                         data-hero-dot="{{ $idx }}"
@@ -548,11 +514,40 @@
     <script>
         (function () {
             const header = document.querySelector('.sticky-portal-navbar');
+            const nav = document.querySelector('[data-portal-nav]');
+            const pengumumanBar = document.getElementById('portal-pengumuman-bar');
             const mobileToggle = document.getElementById('mobile-nav-toggle');
             const mobileMenu = document.getElementById('mobile-nav-menu');
             const iconOpen = document.getElementById('mobile-nav-icon-open');
             const iconClose = document.getElementById('mobile-nav-icon-close');
             const navLinks = Array.from(document.querySelectorAll('[data-nav-link]'));
+
+            function updateNavbarAppearance() {
+                const isMobileOpen = mobileMenu && !mobileMenu.classList.contains('hidden');
+                const scrolledDown = window.scrollY > 60;
+                const isNavSolid = scrolledDown || isMobileOpen;
+
+                if (nav) {
+                    nav.classList.toggle('bg-green-800', isNavSolid);
+                    nav.classList.toggle('border-green-700/60', isNavSolid);
+                    nav.classList.toggle('shadow-sm', isNavSolid);
+                    nav.classList.toggle('bg-transparent', !isNavSolid);
+                    nav.classList.toggle('border-transparent', !isNavSolid);
+                    nav.classList.toggle('shadow-none', !isNavSolid);
+                }
+
+                if (pengumumanBar) {
+                    pengumumanBar.classList.toggle('grid-rows-[1fr]', scrolledDown);
+                    pengumumanBar.classList.toggle('opacity-100', scrolledDown);
+                    pengumumanBar.classList.toggle('translate-y-0', scrolledDown);
+                    pengumumanBar.classList.toggle('pointer-events-auto', scrolledDown);
+                    pengumumanBar.classList.toggle('grid-rows-[0fr]', !scrolledDown);
+                    pengumumanBar.classList.toggle('opacity-0', !scrolledDown);
+                    pengumumanBar.classList.toggle('-translate-y-2', !scrolledDown);
+                    pengumumanBar.classList.toggle('pointer-events-none', !scrolledDown);
+                    pengumumanBar.setAttribute('aria-hidden', String(!scrolledDown));
+                }
+            }
 
             function setMobileMenu(open) {
                 if (!mobileMenu || !mobileToggle) return;
@@ -560,6 +555,7 @@
                 mobileToggle.setAttribute('aria-expanded', String(open));
                 if (iconOpen) iconOpen.classList.toggle('hidden', open);
                 if (iconClose) iconClose.classList.toggle('hidden', !open);
+                updateNavbarAppearance();
             }
 
             if (mobileToggle && mobileMenu) {
@@ -660,7 +656,11 @@
                 });
             });
 
-            window.addEventListener('scroll', updateActiveOnScroll, { passive: true });
+            window.addEventListener('scroll', function () {
+                updateNavbarAppearance();
+                updateActiveOnScroll();
+            }, { passive: true });
+            updateNavbarAppearance();
             updateActiveOnScroll();
         })();
     </script>
