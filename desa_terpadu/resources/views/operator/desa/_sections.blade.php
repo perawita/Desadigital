@@ -167,9 +167,18 @@
                         @if($perangkatList->isNotEmpty())
                             <div class="grid sm:grid-cols-2 gap-2 pt-1">
                                 @foreach($perangkatList->take(6) as $perangkat)
-                                    <div class="px-3 py-2 rounded-lg bg-white border border-slate-200/80">
-                                        <p class="text-xs font-bold text-slate-800 truncate">{{ $perangkat->nama }}</p>
-                                        <p class="text-[11px] text-slate-500 truncate">{{ $perangkat->jabatan }}</p>
+                                    <div class="px-3 py-2 rounded-lg bg-white border border-slate-200/80 flex items-center gap-2.5">
+                                        @if($perangkat->display_foto_url)
+                                            <img src="{{ $perangkat->display_foto_url }}" alt="{{ $perangkat->nama_pegawai ?: $perangkat->jabatan }}" class="w-8 h-8 rounded-lg object-cover object-top border border-green-200 flex-shrink-0">
+                                        @else
+                                            <div class="w-8 h-8 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center text-green-700 flex-shrink-0">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                                            </div>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-800 truncate">{{ $perangkat->nama_pegawai ?: $perangkat->jabatan }}</p>
+                                            <p class="text-[11px] text-slate-500 truncate">{{ $perangkat->jabatan }}</p>
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>

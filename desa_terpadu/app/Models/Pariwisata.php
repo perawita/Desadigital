@@ -78,4 +78,62 @@ class Pariwisata extends Model
         return $this->pengelola_nik === $penduduk->no_nik
             && mb_strtolower(trim((string) $this->pengelola_nama)) === mb_strtolower(trim((string) $penduduk->nama));
     }
+
+    /**
+     * Kembalikan daftar URL foto galeri wisata yang valid, atau foto kurasi fallback bila belum ada unggahan.
+     */
+    public function resolveGaleriItems(): array
+    {
+        $items = [];
+        foreach (($this->galeri ?? []) as $idx => $path) {
+            if (!empty($path) && \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+                $items[] = [
+                    'src'   => asset('storage/' . $path),
+                    'title' => $this->nama_wisata . ' — Foto ' . ($idx + 1),
+                    'tag'   => $this->kategori ?: 'Pariwisata',
+                ];
+            }
+        }
+        if (!empty($items)) {
+            return $items;
+        }
+
+        $haystack = mb_strtolower(($this->nama_wisata ?? '') . ' ' . ($this->kategori ?? ''));
+        $primary = 'images/tentang-desa.jpg';
+        if (str_contains($haystack, 'terjun') || str_contains($haystack, 'air')) {
+            $primary = 'images/galeri/wisata-alam.jpg';
+        } elseif (str_contains($haystack, 'bukit') || str_contains($haystack, 'panorama') || str_contains($haystack, 'alam')) {
+            $primary = 'images/potensi/bukit-panorama.jpg';
+        }
+
+        $candidates = [
+            ['path' => $primary, 'title' => $this->nama_wisata, 'tag' => $this->kategori ?: 'Destinasi Wisata'],
+            ['path' => 'images/potensi/bukit-panorama.jpg', 'title' => 'Panorama Kawasan ' . $this->nama_wisata, 'tag' => 'Pemandangan'],
+            ['path' => 'images/galeri/wisata-alam.jpg', 'title' => 'Pesona Alam Desa', 'tag' => 'Wisata Alam'],
+            ['path' => 'images/tentang-desa.jpg', 'title' => 'Suasana Lingkungan Desa', 'tag' => 'Lanskap Desa'],
+        ];
+
+        $seen = [];
+        foreach ($candidates as $c) {
+            if (isset($seen[$c['path']]) || !file_exists(public_path($c['path']))) {
+                continue;
+            }
+            $seen[$c['path']] = true;
+            $items[] = [
+                'src'   => asset($c['path']),
+                'title' => $c['title'],
+                'tag'   => $c['tag'],
+            ];
+            if (count($items) >= 3) {
+                break;
+            }
+        }
+
+        return $items;
+    }
+
+    public function resolveCoverUrl(): ?string
+    {
+        return $this->resolveGaleriItems()[0]['src'] ?? null;
+    }
 }

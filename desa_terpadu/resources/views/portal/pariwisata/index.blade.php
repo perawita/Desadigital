@@ -21,25 +21,24 @@
             Belum ada destinasi pariwisata yang dipublikasikan.
         </div>
     @else
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($pariwisatas as $wisata)
-                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                    @php $cover = ($wisata->galeri ?? [])[0] ?? null; @endphp
-                    @if($cover)
-                        <img src="{{ asset('storage/' . $cover) }}" alt="{{ $wisata->nama_wisata }}" class="w-full h-48 object-cover">
-                    @else
-                        <div class="w-full h-48 bg-green-50 flex items-center justify-center text-green-700 font-semibold text-sm">Galeri Pariwisata</div>
-                    @endif
-                    <div class="p-5 flex-1 flex flex-col">
-                        <h2 class="text-lg font-bold text-gray-900">{{ $wisata->nama_wisata }}</h2>
-                        <p class="text-sm text-gray-600 mt-1">Pengelola: <span class="font-medium">{{ $wisata->pengelola_nama }}</span></p>
-                        <p class="text-sm text-gray-600">Lokasi: {{ $wisata->lokasi }}</p>
-                        <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-                            <span class="text-xs text-gray-500">{{ $wisata->jam_buka ?: 'Buka setiap hari' }}</span>
-                            <a href="{{ route('portal.pariwisata.show', $wisata->id_pariwisata) }}" class="text-sm font-bold text-green-700 hover:text-green-900">Lihat Detail &rarr;</a>
-                        </div>
-                    </div>
-                </div>
+        @php $wisataTotal = $pariwisatas->count(); @endphp
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
+            @foreach($pariwisatas as $idx => $wisata)
+                @php
+                    $isFeaturedWisata = $idx === 0 && $pariwisatas->currentPage() === 1 && ($wisataTotal === 1 || $wisataTotal === 3 || $wisataTotal === 4 || $wisataTotal === 5);
+                    if ($isFeaturedWisata) {
+                        $wisataSpan = 'md:col-span-2 lg:col-span-12';
+                    } elseif ($wisataTotal === 2 || ($wisataTotal === 3 && $idx > 0)) {
+                        $wisataSpan = 'lg:col-span-6';
+                    } else {
+                        $wisataSpan = 'lg:col-span-4';
+                    }
+                @endphp
+                @include('partials.pariwisata-card', [
+                    'wisata' => $wisata,
+                    'isFeatured' => $isFeaturedWisata,
+                    'spanClass' => $wisataSpan,
+                ])
             @endforeach
         </div>
         <div class="mt-8">{{ $pariwisatas->links() }}</div>

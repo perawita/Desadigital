@@ -30,29 +30,21 @@
             Belum ada data UMKM yang dipublikasikan.
         </div>
     @else
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($umkms as $umkm)
-                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                    @php $cover = ($umkm->galeri ?? [])[0] ?? null; @endphp
-                    @if($cover)
-                        <img src="{{ asset('storage/' . $cover) }}" alt="{{ $umkm->nama_usaha }}" class="w-full h-48 object-cover">
-                    @else
-                        <div class="w-full h-48 bg-green-50 flex items-center justify-center text-green-700 font-semibold text-sm">Galeri UMKM</div>
-                    @endif
-                    <div class="p-5 flex-1 flex flex-col">
-                        @if($umkm->kategori)
-                            <span class="inline-block self-start px-2.5 py-0.5 rounded-full bg-green-100 text-green-800 text-xs font-semibold mb-2">{{ $umkm->kategori }}</span>
-                        @endif
-                        <h2 class="text-lg font-bold text-gray-900">{{ $umkm->nama_usaha }}</h2>
-                        <p class="text-sm text-gray-600 mt-1">Pemilik: <span class="font-medium">{{ $umkm->pemilik_nama }}</span></p>
-                        <p class="text-sm text-gray-600">Lokasi: {{ $umkm->lokasi }}</p>
-                        <p class="text-sm text-green-700 font-semibold mt-1">Kontak: {{ $umkm->kontak_penjual }}</p>
-                        <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-                            <span class="text-xs text-gray-500">{{ count($umkm->produk ?? []) }} Produk</span>
-                            <a href="{{ route('portal.umkm.show', $umkm->id_umkm) }}" class="text-sm font-bold text-green-700 hover:text-green-900">Lihat Detail &rarr;</a>
-                        </div>
-                    </div>
-                </div>
+        @php $umkmTotal = $umkms->count(); @endphp
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach($umkms as $idx => $umkm)
+                @php
+                    $isFeaturedUmkm = $idx === 0 && $umkms->currentPage() === 1 && ($umkmTotal === 1 || $umkmTotal === 4 || $umkmTotal === 5);
+                    $umkmSpan = '';
+                    if ($isFeaturedUmkm) {
+                        $umkmSpan = $umkmTotal === 5 ? 'md:col-span-2 lg:col-span-2' : 'md:col-span-2 lg:col-span-3';
+                    }
+                @endphp
+                @include('partials.umkm-card', [
+                    'umkm' => $umkm,
+                    'isFeatured' => $isFeaturedUmkm,
+                    'spanClass' => $umkmSpan,
+                ])
             @endforeach
         </div>
         <div class="mt-8">{{ $umkms->links() }}</div>

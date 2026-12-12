@@ -329,6 +329,7 @@
             </div>
             <div class="hdr-action-group">
                 <span class="hdr-status-pill"><span class="hdr-dot"></span>{{ $perangkatList->count() }} Terdaftar</span>
+                <button type="button" onclick="openAddPerangkatModal()" class="btn btn-sm btn-yellow">+ Tambah Perangkat</button>
                 <a href="{{ route('admin.users.index') }}" class="hdr-edit-btn">Kelola di Kelola Pengguna &rarr;</a>
             </div>
         </div>
@@ -336,28 +337,49 @@
             @if($perangkatList->isNotEmpty())
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     @foreach($perangkatList as $perangkat)
+                        @php
+                            $perangkatPayload = [
+                                'id'           => $perangkat->id_perangkat,
+                                'kelompok'     => $perangkat->kelompok,
+                                'urutan'       => $perangkat->urutan,
+                                'jabatan'      => $perangkat->jabatan,
+                                'nama_pegawai' => $perangkat->nama_pegawai,
+                                'nipd'         => $perangkat->nipd,
+                                'foto_url'     => $perangkat->foto_url,
+                                'aktif'        => (bool) $perangkat->aktif,
+                            ];
+                        @endphp
                         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-                            @if($perangkat->foto_url)
-                                <img src="{{ $perangkat->foto_url }}" alt="{{ $perangkat->nama_pegawai ?: $perangkat->jabatan }}" style="width:40px;height:40px;border-radius:999px;object-fit:cover;border:2px solid #bbf7d0;flex-shrink:0">
+                            @if($perangkat->display_foto_url)
+                                <img src="{{ $perangkat->display_foto_url }}" alt="{{ $perangkat->nama_pegawai ?: $perangkat->jabatan }}" style="width:44px;height:44px;border-radius:12px;object-fit:cover;object-position:top;border:2px solid #bbf7d0;flex-shrink:0">
                             @else
-                                <div style="width:40px;height:40px;border-radius:999px;background:#f0fdf4;border:1.5px solid #bbf7d0;display:flex;align-items:center;justify-content:center;color:#15803d;flex-shrink:0">
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                                <div style="width:44px;height:44px;border-radius:12px;background:#f0fdf4;border:1.5px solid #bbf7d0;display:flex;align-items:center;justify-content:center;color:#15803d;flex-shrink:0">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
                                 </div>
                             @endif
                             <div class="min-w-0 flex-1">
                                 <p class="text-xs font-bold text-slate-900 truncate">{{ $perangkat->nama_pegawai ?: $perangkat->jabatan }}</p>
                                 <p class="text-[11px] text-slate-500 truncate">{{ $perangkat->jabatan }}</p>
+                                <div class="mt-1 flex items-center gap-1.5">
+                                    @if($perangkat->aktif)
+                                        <span class="badge-green">Tampil</span>
+                                    @else
+                                        <span class="badge-gray">Nonaktif</span>
+                                    @endif
+                                    <span class="badge-gray">{{ $perangkat->foto_url ? 'Foto Asli' : 'Kartun' }}</span>
+                                </div>
                             </div>
-                            @if($perangkat->aktif)
-                                <span class="badge-green">Tampil</span>
-                            @else
-                                <span class="badge-gray">Nonaktif</span>
-                            @endif
+                            <button type="button"
+                                    onclick='openEditPerangkatModal(@json($perangkatPayload))'
+                                    class="btn btn-sm btn-secondary"
+                                    style="flex-shrink:0">
+                                Edit / Foto
+                            </button>
                         </div>
                     @endforeach
                 </div>
             @else
-                <p class="text-sm text-slate-500 text-center py-4">Belum ada data perangkat desa. Tambahkan melalui menu <strong>Kelola Pengguna</strong>.</p>
+                <p class="text-sm text-slate-500 text-center py-4">Belum ada data perangkat desa. Tambahkan perangkat melalui tombol <strong>+ Tambah Perangkat</strong> atau menu <strong>Kelola Pengguna</strong>.</p>
             @endif
         </div>
     </div>
@@ -490,5 +512,20 @@
                 closePerangkatModal();
             }
         });
+
+        const perangkatFotoInput = document.getElementById('perangkat-foto');
+        if (perangkatFotoInput) {
+            perangkatFotoInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file) return;
+                const previewWrap = document.getElementById('perangkat-foto-preview-wrap');
+                const previewImg = document.getElementById('perangkat-foto-preview');
+                if (previewImg && previewWrap) {
+                    previewImg.src = URL.createObjectURL(file);
+                    previewWrap.style.display = 'flex';
+                    document.getElementById('perangkat-hapus-foto').checked = false;
+                }
+            });
+        }
     </script>
 </x-app-layout>

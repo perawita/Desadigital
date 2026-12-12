@@ -80,3 +80,72 @@
         </div>
     </div>
 </section>
+
+<div id="struktur-foto-lightbox" class="hidden fixed inset-0 w-screen h-dvh z-[9999] !m-0 bg-slate-950/85 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="struktur-lb-nama">
+    <div class="relative max-w-md w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200">
+        <div class="px-5 py-3.5 bg-green-900 text-white flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <h4 id="struktur-lb-nama" class="font-bold text-sm truncate"></h4>
+                <p id="struktur-lb-jabatan" class="text-xs text-yellow-300 truncate"></p>
+            </div>
+            <button type="button" id="struktur-lb-close" class="p-1.5 rounded-lg text-green-100 hover:text-white hover:bg-white/10 transition cursor-pointer" aria-label="Tutup foto">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="bg-slate-100 flex items-center justify-center max-h-[68vh]">
+            <img id="struktur-lb-img" src="" alt="" class="w-full max-h-[68vh] object-contain">
+        </div>
+        <div id="struktur-lb-nipd-wrap" class="hidden px-5 py-3 bg-slate-50 border-t border-slate-100 text-xs font-medium text-slate-600">
+            NIPD: <span id="struktur-lb-nipd" class="font-semibold text-slate-800"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const modal = document.getElementById('struktur-foto-lightbox');
+        if (!modal || modal.dataset.bound === '1') return;
+        modal.dataset.bound = '1';
+
+        const img = document.getElementById('struktur-lb-img');
+        const namaEl = document.getElementById('struktur-lb-nama');
+        const jabEl = document.getElementById('struktur-lb-jabatan');
+        const nipdWrap = document.getElementById('struktur-lb-nipd-wrap');
+        const nipdEl = document.getElementById('struktur-lb-nipd');
+        const closeBtn = document.getElementById('struktur-lb-close');
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('[data-struktur-foto]').forEach((btn) => {
+            btn.addEventListener('click', function () {
+                if (!img) return;
+                img.src = btn.getAttribute('data-struktur-foto') || '';
+                img.alt = btn.getAttribute('data-struktur-nama') || '';
+                if (namaEl) namaEl.textContent = btn.getAttribute('data-struktur-nama') || '';
+                if (jabEl) jabEl.textContent = btn.getAttribute('data-struktur-jabatan') || '';
+                const nipd = (btn.getAttribute('data-struktur-nipd') || '').trim();
+                if (nipdWrap && nipdEl) {
+                    nipdEl.textContent = nipd;
+                    nipdWrap.classList.toggle('hidden', !nipd);
+                }
+                modal.classList.remove('hidden');
+                document.documentElement.style.overflow = 'hidden';
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        closeBtn?.addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    })();
+</script>

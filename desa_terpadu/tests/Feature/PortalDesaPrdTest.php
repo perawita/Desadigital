@@ -8,10 +8,13 @@ use App\Models\KontakDarurat;
 use App\Models\MadingDesa;
 use App\Models\Pariwisata;
 use App\Models\Penduduk;
+use App\Models\PerangkatDesa;
 use App\Models\Umkm;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PortalDesaPrdTest extends TestCase
@@ -204,15 +207,19 @@ class PortalDesaPrdTest extends TestCase
             ])
             ->assertRedirect(route('operator.kontak_darurat.index'));
 
-        // Publik melihat 7 informasi desa & kontak darurat
+        // Publik melihat informasi profil desa (tanpa card mading), mading desa (/mading), & kontak darurat
         $this->get(route('portal.desa'))
             ->assertOk()
             ->assertSee('Tentang Desa Karombo')
             ->assertSee('Geografis Desa Karombo')
-            ->assertSee('Kerja Bakti Minggu')
+            ->assertDontSee('Kerja Bakti Minggu')
             ->assertSee('Potensi Alam')
             ->assertSee('Desa Maju dan Sejahtera')
             ->assertSee('Ekonomi Rakyat');
+
+        $this->get(route('portal.mading.index'))
+            ->assertOk()
+            ->assertSee('Kerja Bakti Minggu');
 
         $this->get(route('portal.kontak_darurat'))
             ->assertOk()
@@ -290,5 +297,53 @@ class PortalDesaPrdTest extends TestCase
             'sender_type'     => 'operator',
             'message'         => 'Halo, ada yang bisa dibantu operator desa?',
         ]);
+    }
+
+    public function test_struktural_displays_uploaded_perangkat_foto(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createOperatorAdmin();
+
+        $perangkat = PerangkatDesa::where('kelompok', PerangkatDesa::KELOMPOK_PIMPINAN)->first()
+            ?? PerangkatDesa::create([
+                'kelompok'     => PerangkatDesa::KELOMPOK_PIMPINAN,
+                'jabatan'      => 'Kepala Desa',
+                'nama_pegawai' => 'H. Ahmad Yani',
+                'urutan'       => 1,
+                'aktif'        => true,
+            ]);
+
+        $file = UploadedFile::fake()->image('kades.jpg', 300, 300);
+
+        $this->actingAs($admin, 'admin')
+            ->patch(route('admin.portal_setting.perangkat.update', $perangkat->id_perangkat), [
+                'kelompok'     => PerangkatDesa::KELOMPOK_PIMPINAN,
+                'jabatan'      => 'Kepala Desa',
+                'nama_pegawai' => 'H. Ahmad Yani',
+                'urutan'       => 1,
+                'aktif'        => '1',
+                'foto'         => $file,
+            ])
+            ->assertRedirect(route('admin.portal_setting.edit') . '#kelola-perangkat');
+
+        $perangkat->refresh();
+        $this->assertNotNull($perangkat->foto);
+        Storage::disk('public')->assertExists($perangkat->foto);
+        $this->assertNotNull($perangkat->foto_url);
+
+        $this->get(route('portal'))
+            ->assertOk()
+            ->assertSee('data-struktur-foto="' . $perangkat->foto_url . '"', false)
+            ->assertSee('H. Ahmad Yani');
+
+        $this->get(route('portal.desa'))
+            ->assertOk()
+            ->assertSee('data-struktur-foto="' . $perangkat->foto_url . '"', false);
+
+        // Panel edit admin menampilkan tombol Edit / Foto
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.portal_setting.edit'))
+            ->assertOk()
+            ->assertSee('Edit / Foto');
     }
 }

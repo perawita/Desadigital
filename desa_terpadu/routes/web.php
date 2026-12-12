@@ -60,40 +60,20 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
         : collect();
     $strukturOrganisasi = PerangkatDesa::getStrukturOrganisasi();
 
-    $madings = \Illuminate\Support\Facades\Schema::hasTable('mading_desas')
-        ? \App\Models\MadingDesa::published()
-            ->orderByDesc('tanggal_terbit')
-            ->orderByDesc('id_mading')
-            ->take(3)
-            ->get()
-        : collect();
-
-    $umkmCount = \Illuminate\Support\Facades\Schema::hasTable('umkms')
-        ? \App\Models\Umkm::published()->count()
-        : 0;
-    $pariwisataCount = \Illuminate\Support\Facades\Schema::hasTable('pariwisatas')
-        ? \App\Models\Pariwisata::published()->count()
-        : 0;
-    $kontakDaruratCount = \Illuminate\Support\Facades\Schema::hasTable('kontak_darurats')
-        ? \App\Models\KontakDarurat::published()->count()
-        : 0;
-
     return view('welcome', compact(
         'portal',
         'layananTemplates',
-        'strukturOrganisasi',
-        'madings',
-        'umkmCount',
-        'pariwisataCount',
-        'kontakDaruratCount'
+        'strukturOrganisasi'
     ));
 })->name('portal');
 
 Route::get('/verifikasi/{kode}', [VerifikasiSuratController::class, 'show'])->name('verifikasi.surat');
 
-// ── Portal Informasi Publik (Desa, UMKM, Pariwisata, Kontak Darurat, Asisten Chat) ──
+// ── Portal Informasi Publik (Desa, UMKM, Pariwisata, Galeri, Kontak Darurat, Asisten Chat) ──
 Route::get('/profil-desa', [PublicPortalController::class, 'profilDesa'])->name('portal.desa');
+Route::get('/mading', [PublicPortalController::class, 'madingIndex'])->name('portal.mading.index');
 Route::get('/mading/{id}', [PublicPortalController::class, 'madingShow'])->whereNumber('id')->name('portal.mading.show');
+Route::get('/galeri', [PublicPortalController::class, 'galeri'])->name('portal.galeri.index');
 Route::get('/umkm', [PublicPortalController::class, 'umkmIndex'])->name('portal.umkm.index');
 Route::get('/umkm/{id}', [PublicPortalController::class, 'umkmShow'])->whereNumber('id')->name('portal.umkm.show');
 Route::get('/pariwisata', [PublicPortalController::class, 'pariwisataIndex'])->name('portal.pariwisata.index');

@@ -79,7 +79,7 @@
 <div class="mading-torn-sheet-wrap">
 <section id="mading" class="mading-torn-sheet">
     <div class="mading-grain-overlay" aria-hidden="true"></div>
-    <div class="relative z-10 max-w-7xl mx-auto px-1 sm:px-6 lg:px-8 pt-8 pb-8 space-y-5">
+    <div class="relative z-10 w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-5">
         {{-- 1. Header Banner Papan Mading --}}
         <div class="mading-cream-panel overflow-hidden">
             <span class="mading-bolt mading-bolt-tl"></span>
@@ -162,15 +162,17 @@
                 ];
             @endphp
 
-            {{-- 3. Bento Grid Kartu Mading (3 Card Paling Atas = Berita Terbaru dengan Label Baru) --}}
+            {{-- 3. Full-Width Bento Grid Kartu Mading (3 Card Paling Atas = Berita Terbaru dengan Label Baru) --}}
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
                 @foreach($items as $idx => $mading)
                     @php
                         $isNew = $idx < 3;
                         $katColor = $badgeColorMap[$mading->kategori] ?? 'bg-green-700 text-white';
                         $isFeaturedBento = $idx === 0;
-                        $isWideLast = $idx >= 5 && $loop->last && (($items->count() - 5) % 2 === 1);
-                        if ($isFeaturedBento) {
+                        $isWideLast = ($items->count() === 1) || ($idx >= 5 && $loop->last && (($items->count() - 5) % 2 === 1));
+                        if ($items->count() === 1) {
+                            $bentoSpan = 'md:col-span-12 lg:col-span-12';
+                        } elseif ($isFeaturedBento) {
                             $bentoSpan = 'md:col-span-12 lg:col-span-8';
                         } elseif ($idx === 1) {
                             $bentoSpan = 'md:col-span-6 lg:col-span-4';
@@ -193,7 +195,12 @@
                         <span class="mading-bolt mading-bolt-br"></span>
 
                         <div class="{{ $isWideLast ? 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-center' : '' }}">
-                            {{-- Foto di Atas Kartu + Badge Kategori (Kiri Atas) & Label Baru (Kanan Atas) --}}
+                            @php
+                                $madingImageExists = !empty($mading->gambar)
+                                    && \Illuminate\Support\Facades\Storage::disk('public')->exists($mading->gambar);
+                                $madingImageUrl = $madingImageExists ? asset('storage/' . $mading->gambar) : '';
+                            @endphp
+                            {{-- Foto di Atas / Kiri Kartu + Badge Kategori & Label Baru --}}
                             <div class="{{ $isWideLast ? 'lg:col-span-5 mb-0' : 'mb-3.5' }} relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
                                 @if($mading->kategori)
                                     <span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full {{ $katColor }} text-[11px] font-bold shadow">
@@ -207,12 +214,12 @@
                                     </span>
                                 @endif
 
-                                @if($mading->gambar)
+                                @if($madingImageExists)
                                     <button type="button"
-                                            data-lightbox-src="{{ asset('storage/' . $mading->gambar) }}"
+                                            data-lightbox-src="{{ $madingImageUrl }}"
                                             data-lightbox-title="{{ $mading->judul }}"
                                             class="group block w-full cursor-zoom-in">
-                                        <img src="{{ asset('storage/' . $mading->gambar) }}"
+                                        <img src="{{ $madingImageUrl }}"
                                              alt="{{ $mading->judul }}"
                                              class="w-full {{ $isFeaturedBento ? 'h-52 sm:h-60' : 'h-40 sm:h-44' }} object-cover group-hover:scale-[1.03] transition-transform duration-300">
                                     </button>
@@ -249,7 +256,7 @@
                                     data-penulis="{{ $mading->penulis ?: 'Pemerintah Desa' }}"
                                     data-ringkasan="{{ $mading->ringkasan ?? '' }}"
                                     data-konten="{{ $mading->konten }}"
-                                    data-gambar="{{ $mading->gambar ? asset('storage/' . $mading->gambar) : '' }}"
+                                    data-gambar="{{ $madingImageUrl }}"
                                     class="text-xs font-semibold text-slate-600 hover:text-green-800 cursor-pointer transition-colors">
                                 Lihat Selengkapnya &rarr;
                             </button>
@@ -261,7 +268,7 @@
                                     data-penulis="{{ $mading->penulis ?: 'Pemerintah Desa' }}"
                                     data-ringkasan="{{ $mading->ringkasan ?? '' }}"
                                     data-konten="{{ $mading->konten }}"
-                                    data-gambar="{{ $mading->gambar ? asset('storage/' . $mading->gambar) : '' }}"
+                                    data-gambar="{{ $madingImageUrl }}"
                                     class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-green-900 hover:bg-green-950 text-white text-xs font-bold cursor-pointer transition-colors shadow-sm">
                                 <span>Baca Detail</span>
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -300,7 +307,7 @@
                                             data-penulis="{{ $item->penulis ?: 'Pemerintah Desa' }}"
                                             data-ringkasan="{{ $item->ringkasan ?? '' }}"
                                             data-konten="{{ $item->konten }}"
-                                            data-gambar="{{ $item->gambar ? asset('storage/' . $item->gambar) : '' }}"
+                                            data-gambar="{{ (!empty($item->gambar) && \Illuminate\Support\Facades\Storage::disk('public')->exists($item->gambar)) ? asset('storage/' . $item->gambar) : '' }}"
                                             class="inline-flex items-center gap-2 text-left text-xs sm:text-sm font-medium text-slate-800 hover:text-green-800 min-w-0 cursor-pointer">
                                         <svg class="w-4 h-4 text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                         <span class="truncate">{{ $item->judul }}</span>

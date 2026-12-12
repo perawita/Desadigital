@@ -81,13 +81,20 @@ class PublicPortalController extends Controller
     {
         $portal = PortalSetting::getSettings();
         $strukturOrganisasi = PerangkatDesa::getStrukturOrganisasi();
+
+        return view('portal.desa.index', compact('portal', 'strukturOrganisasi'));
+    }
+
+    public function madingIndex()
+    {
+        $portal = PortalSetting::getSettings();
         $madings = MadingDesa::published()
             ->orderByDesc('tanggal_terbit')
             ->orderByDesc('id_mading')
-            ->take(9)
+            ->take(12)
             ->get();
 
-        return view('portal.desa.index', compact('portal', 'strukturOrganisasi', 'madings'));
+        return view('portal.desa.mading-index', compact('portal', 'madings'));
     }
 
     public function madingShow(int $id)
@@ -107,5 +114,19 @@ class PublicPortalController extends Controller
             ->get();
 
         return view('portal.kontak-darurat', compact('portal', 'kontaks'));
+    }
+
+    public function galeri()
+    {
+        $portal = PortalSetting::getSettings();
+        $madings = MadingDesa::published()
+            ->orderByDesc('tanggal_terbit')
+            ->orderByDesc('id_mading')
+            ->take(12)
+            ->get();
+        $umkms = Umkm::published()->orderByDesc('id_umkm')->take(6)->get();
+        $pariwisatas = Pariwisata::published()->orderByDesc('id_pariwisata')->take(6)->get();
+
+        return view('portal.galeri', compact('portal', 'madings', 'umkms', 'pariwisatas'));
     }
 }

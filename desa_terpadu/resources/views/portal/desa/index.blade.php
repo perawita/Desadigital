@@ -7,7 +7,7 @@
     <div class="max-w-7xl mx-auto px-6">
         <span class="inline-block px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300 text-xs font-semibold uppercase tracking-wider mb-3">Informasi Desa</span>
         <h1 class="text-3xl sm:text-4xl font-bold">{{ $portal->nama_desa }}</h1>
-        <p class="text-green-100 mt-2 max-w-2xl">Profil lengkap desa meliputi tentang desa, struktural pengurus, geografis, mading desa, potensi, visi misi, dan perekonomian desa.</p>
+        <p class="text-green-100 mt-2 max-w-2xl">Profil lengkap desa meliputi tentang desa, struktural pengurus, geografis, potensi, visi misi, dan perekonomian desa.</p>
     </div>
 </div>
 
@@ -51,7 +51,9 @@
     @if($portal->struktur_aktif)
     <section id="struktural" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
         <h2 class="text-2xl font-bold text-green-900 mb-2">2. Struktural Pengurus Desa</h2>
-        <p class="text-gray-600 text-sm mb-6">{{ $portal->struktur_subjudul }}</p>
+        @if($portal->struktur_subjudul)
+            <p class="text-gray-600 text-sm mb-6">{{ $portal->struktur_subjudul }}</p>
+        @endif
         @include('partials.struktur-organisasi', ['strukturOrganisasi' => $strukturOrganisasi])
     </section>
     @endif
@@ -87,21 +89,18 @@
     </section>
     @endif
 
-    {{-- 4. Mading Desa (Digital Village Story Wall) --}}
-    @include('portal.desa._mading-story-wall')
-
-    {{-- 5. Potensi Desa --}}
+    {{-- 4. Potensi Desa --}}
     @if($portal->potensi_aktif)
     <section id="potensi" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <h2 class="text-2xl font-bold text-green-900 mb-3">5. {{ $portal->potensi_judul ?: 'Potensi Desa' }}</h2>
+        <h2 class="text-2xl font-bold text-green-900 mb-3">4. {{ $portal->potensi_judul ?: 'Potensi Desa' }}</h2>
         <div class="text-gray-700 leading-relaxed whitespace-pre-line">{{ $portal->potensi_konten }}</div>
     </section>
     @endif
 
-    {{-- 6. Visi & Misi Desa --}}
+    {{-- 5. Visi & Misi Desa --}}
     @if($portal->visi_misi_aktif)
     <section id="visi-misi" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <h2 class="text-2xl font-bold text-green-900 mb-4">6. Visi &amp; Misi Desa</h2>
+        <h2 class="text-2xl font-bold text-green-900 mb-4">5. Visi &amp; Misi Desa</h2>
         <div class="grid md:grid-cols-2 gap-6">
             <div class="p-5 rounded-xl bg-green-50 border border-green-100">
                 <h3 class="font-bold text-green-900 mb-2">Visi</h3>
@@ -115,17 +114,17 @@
     </section>
     @endif
 
-    {{-- 7. Perekonomian Desa --}}
+    {{-- 6. Perekonomian Desa --}}
     @if($portal->perekonomian_aktif)
     <section id="perekonomian" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <h2 class="text-2xl font-bold text-green-900 mb-3">7. {{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h2>
+        <h2 class="text-2xl font-bold text-green-900 mb-3">6. {{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h2>
         <div class="text-gray-700 leading-relaxed whitespace-pre-line">{{ $portal->perekonomian_konten }}</div>
     </section>
     @endif
 
-    {{-- 8. Sejarah Desa --}}
+    {{-- 7. Sejarah Desa --}}
     <section id="sejarah" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <h2 class="text-2xl font-bold text-green-900 mb-4">8. Sejarah {{ $portal->nama_desa }}</h2>
+        <h2 class="text-2xl font-bold text-green-900 mb-4">7. Sejarah {{ $portal->nama_desa }}</h2>
         <div class="grid md:grid-cols-2 gap-6 text-gray-700 leading-relaxed">
             <div class="space-y-3">
                 <p>{{ $portal->nama_desa }} bermula dari permukiman agraris masyarakat yang tumbuh di kawasan subur lereng perbukitan dan persawahan. Nilai gotong royong, musyawarah, serta kearifan lokal menjadi fondasi utama kehidupan sosial warga sejak awal berdirinya desa.</p>

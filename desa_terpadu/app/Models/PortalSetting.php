@@ -107,7 +107,7 @@ class PortalSetting extends Model
             'struktur_aktif'       => true,
             'struktur_label'       => 'Tata Kelola Pemerintahan',
             'struktur_judul'       => 'Struktur Organisasi Pemerintah Desa',
-            'struktur_subjudul'    => 'Susunan organisasi Pemerintah Desa yang terdiri dari Kepala Desa, Sekretaris Desa, dan Staf Desa.',
+            'struktur_subjudul'    => null,
             'pengumuman_aktif'     => true,
             'pengumuman_label'     => 'Pengumuman',
             'pengumuman_judul'     => 'Jam Operasional Pelayanan Kantor Desa Karombo:',

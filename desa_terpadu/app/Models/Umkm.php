@@ -78,4 +78,62 @@ class Umkm extends Model
         return $this->pemilik_nik === $penduduk->no_nik
             && mb_strtolower(trim((string) $this->pemilik_nama)) === mb_strtolower(trim((string) $penduduk->nama));
     }
+
+    /**
+     * Kembalikan daftar URL foto galeri yang valid, atau foto kurasi fallback bila belum ada unggahan.
+     */
+    public function resolveGaleriItems(): array
+    {
+        $items = [];
+        foreach (($this->galeri ?? []) as $idx => $path) {
+            if (!empty($path) && \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+                $items[] = [
+                    'src'   => asset('storage/' . $path),
+                    'title' => $this->nama_usaha . ' — Foto ' . ($idx + 1),
+                    'tag'   => $this->kategori ?: 'UMKM Desa',
+                ];
+            }
+        }
+        if (!empty($items)) {
+            return $items;
+        }
+
+        $haystack = mb_strtolower(($this->nama_usaha ?? '') . ' ' . ($this->kategori ?? ''));
+        $primary = 'images/galeri/umkm-desa.jpg';
+        if (str_contains($haystack, 'kopi')) {
+            $primary = 'images/potensi/kopi-robusta.jpg';
+        } elseif (str_contains($haystack, 'tenun') || str_contains($haystack, 'bambu') || str_contains($haystack, 'kerajinan')) {
+            $primary = 'images/potensi/tenun-bambu.jpg';
+        }
+
+        $candidates = [
+            ['path' => $primary, 'title' => $this->nama_usaha, 'tag' => $this->kategori ?: 'UMKM Unggulan'],
+            ['path' => 'images/galeri/umkm-desa.jpg', 'title' => 'Ragam Produk ' . $this->nama_usaha, 'tag' => 'Produk Lokal'],
+            ['path' => 'images/potensi/tenun-bambu.jpg', 'title' => 'Karya & Kemasan UMKM Desa', 'tag' => 'Kerajinan'],
+            ['path' => 'images/potensi/kopi-robusta.jpg', 'title' => 'Olahan Hasil Bumi Desa', 'tag' => 'Kuliner'],
+        ];
+
+        $seen = [];
+        foreach ($candidates as $c) {
+            if (isset($seen[$c['path']]) || !file_exists(public_path($c['path']))) {
+                continue;
+            }
+            $seen[$c['path']] = true;
+            $items[] = [
+                'src'   => asset($c['path']),
+                'title' => $c['title'],
+                'tag'   => $c['tag'],
+            ];
+            if (count($items) >= 3) {
+                break;
+            }
+        }
+
+        return $items;
+    }
+
+    public function resolveCoverUrl(): ?string
+    {
+        return $this->resolveGaleriItems()[0]['src'] ?? null;
+    }
 }

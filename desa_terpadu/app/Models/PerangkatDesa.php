@@ -71,11 +71,50 @@ class PerangkatDesa extends Model
             return null;
         }
 
-        if (Str::startsWith($this->foto, ['http://', 'https://', '/'])) {
+        if (Str::startsWith($this->foto, ['http://', 'https://'])) {
             return $this->foto;
         }
 
-        return asset('storage/' . ltrim($this->foto, '/'));
+        if (Str::startsWith($this->foto, '/')) {
+            return file_exists(public_path(ltrim($this->foto, '/'))) ? $this->foto : null;
+        }
+
+        $relative = ltrim($this->foto, '/');
+        if (!\Illuminate\Support\Facades\Storage::disk('public')->exists($relative)) {
+            return null;
+        }
+
+        return asset('storage/' . $relative);
+    }
+
+    /**
+     * Kembalikan URL foto asli perangkat atau foto dummy kartun bawaan sesuai jabatan.
+     */
+    public function getDisplayFotoUrlAttribute(): ?string
+    {
+        if ($this->foto_url) {
+            return $this->foto_url;
+        }
+
+        $jabatanLower = Str::lower(trim((string) $this->jabatan));
+        if ($this->kelompok === self::KELOMPOK_PIMPINAN || str_contains($jabatanLower, 'kepala desa')) {
+            $rel = 'images/perangkat/kades.jpg';
+        } elseif ($this->kelompok === self::KELOMPOK_SEKRETARIAT || str_contains($jabatanLower, 'sekretaris')) {
+            $rel = 'images/perangkat/sekdes.jpg';
+        } else {
+            $stafAvatars = [
+                'images/perangkat/staf-1.jpg',
+                'images/perangkat/staf-2.jpg',
+                'images/perangkat/staf-3.jpg',
+            ];
+            $seedIdx = max(0, ((int) ($this->urutan ?? 1)) - 1);
+            if ($seedIdx === 0 && preg_match('/(\d+)/', $jabatanLower, $m)) {
+                $seedIdx = max(0, ((int) $m[1]) - 1);
+            }
+            $rel = $stafAvatars[$seedIdx % count($stafAvatars)];
+        }
+
+        return file_exists(public_path($rel)) ? asset($rel) : null;
     }
 
     public function getKelompokLabelAttribute(): string
