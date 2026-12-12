@@ -24,14 +24,20 @@
     .portal-nav-dropdown-panel {
         display: none;
     }
-    .portal-nav-dropdown:hover .portal-nav-dropdown-panel,
-    .portal-nav-dropdown.is-open .portal-nav-dropdown-panel {
+    .portal-nav-dropdown.is-open .portal-nav-dropdown-panel,
+    .portal-nav-dropdown:not(.suppress-hover):hover .portal-nav-dropdown-panel {
         display: block;
         animation: portalDropdownIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .portal-nav-dropdown:hover .portal-nav-chevron,
-    .portal-nav-dropdown.is-open .portal-nav-chevron {
+    .portal-nav-dropdown.is-open .portal-nav-chevron,
+    .portal-nav-dropdown:not(.suppress-hover):hover .portal-nav-chevron {
         transform: rotate(180deg);
+    }
+    [data-portal-nav]:has(.portal-nav-dropdown:hover) .portal-nav-dropdown:not(:hover) .portal-nav-dropdown-panel {
+        display: none !important;
+    }
+    [data-portal-nav]:has(.portal-nav-dropdown:hover) .portal-nav-dropdown:not(:hover) .portal-nav-chevron {
+        transform: rotate(0deg) !important;
     }
 </style>
 
@@ -92,8 +98,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
-                        <div class="portal-nav-dropdown-panel absolute left-0 top-full pt-2 w-52 z-50" data-dropdown-menu>
-                            <div class="bg-green-900/95 backdrop-blur-md border border-green-700/80 rounded-xl shadow-xl py-1.5 ring-1 ring-black/10">
+                        <div class="portal-nav-dropdown-panel absolute left-0 top-full pt-2 w-48 z-50" data-dropdown-menu>
+                            <div class="bg-green-900 border border-green-700/90 rounded-xl shadow-2xl py-1.5 ring-1 ring-black/15">
                                 <a href="{{ route('portal.umkm.index') }}"
                                    class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm transition duration-150 {{ request()->routeIs('portal.umkm.*') ? 'text-yellow-300 bg-white/10 font-semibold' : 'text-white/90 font-medium hover:text-yellow-300 hover:bg-white/10' }}">
                                     <span>UMKM</span>
@@ -121,8 +127,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
-                        <div class="portal-nav-dropdown-panel absolute left-0 top-full pt-2 w-52 z-50" data-dropdown-menu>
-                            <div class="bg-green-900/95 backdrop-blur-md border border-green-700/80 rounded-xl shadow-xl py-1.5 ring-1 ring-black/10">
+                        <div class="portal-nav-dropdown-panel absolute left-0 top-full pt-2 w-48 z-50" data-dropdown-menu>
+                            <div class="bg-green-900 border border-green-700/90 rounded-xl shadow-2xl py-1.5 ring-1 ring-black/15">
                                 <a href="{{ route('portal.mading.index') }}"
                                    class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm transition duration-150 {{ request()->routeIs('portal.mading.*') ? 'text-yellow-300 bg-white/10 font-semibold' : 'text-white/90 font-medium hover:text-yellow-300 hover:bg-white/10' }}">
                                     <span>Mading Desa</span>
@@ -289,7 +295,7 @@
         function closeAllDesktopDropdowns(except = null) {
             desktopDropdowns.forEach((dd) => {
                 if (dd === except) return;
-                dd.classList.remove('is-open');
+                dd.classList.remove('is-open', 'suppress-hover');
                 const btn = dd.querySelector('[data-dropdown-toggle]');
                 if (btn) btn.setAttribute('aria-expanded', 'false');
             });
@@ -299,17 +305,33 @@
             const btn = dd.querySelector('[data-dropdown-toggle]');
             if (!btn) return;
 
+            dd.addEventListener('mouseenter', function () {
+                closeAllDesktopDropdowns(dd);
+            });
+
+            dd.addEventListener('mouseleave', function () {
+                dd.classList.remove('suppress-hover');
+            });
+
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
-                const willOpen = !dd.classList.contains('is-open');
+                const isAlreadyOpen = dd.classList.contains('is-open');
                 closeAllDesktopDropdowns(dd);
-                dd.classList.toggle('is-open', willOpen);
-                btn.setAttribute('aria-expanded', String(willOpen));
+                if (isAlreadyOpen) {
+                    dd.classList.remove('is-open');
+                    dd.classList.add('suppress-hover');
+                    btn.setAttribute('aria-expanded', 'false');
+                } else {
+                    dd.classList.remove('suppress-hover');
+                    dd.classList.add('is-open');
+                    btn.setAttribute('aria-expanded', 'true');
+                }
             });
 
             dd.querySelectorAll('a').forEach((link) => {
                 link.addEventListener('click', function () {
                     closeAllDesktopDropdowns();
+                    dd.classList.add('suppress-hover');
                 });
             });
         });

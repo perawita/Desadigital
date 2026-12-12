@@ -74,6 +74,17 @@
         .org-h-left { left: 50%; right: 0; }
         .org-h-full { left: 0; right: 0; }
         .org-h-right { left: 0; right: 50%; }
+        @keyframes heroKenBurns {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+        .hero-slide-bg {
+            transform: scale(1);
+            will-change: transform;
+        }
+        .hero-slide.is-active .hero-slide-bg {
+            animation: heroKenBurns 6.5s ease-out forwards;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen antialiased">
@@ -123,13 +134,104 @@
         @endif
     </header>
 
+    <!-- Hero Section -->
+    @php
+        $heroSlides = [
+            [
+                'src' => asset('images/hero/kantor-desa-eksterior.jpg'),
+                'alt' => 'Eksterior Bangunan Kantor ' . $portal->nama_desa,
+            ],
+            [
+                'src' => asset('images/hero/pelayanan-kantor.jpg'),
+                'alt' => 'Suasana Pelayanan Administrasi Kantor ' . $portal->nama_desa,
+            ],
+            [
+                'src' => asset('images/galeri/gotong-royong.jpg'),
+                'alt' => 'Aktivitas Masyarakat ' . $portal->nama_desa,
+            ],
+        ];
+    @endphp
+    <div id="hero-section" class="relative overflow-hidden bg-green-900 text-white py-16 sm:py-20 lg:py-24">
+        {{-- Automatic Horizontal Background Slider --}}
+        <div id="hero-slider-viewport" class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+            <div id="hero-slider-track" class="flex h-full w-full will-change-transform" style="transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);">
+                @foreach($heroSlides as $idx => $slide)
+                    <div class="hero-slide {{ $idx === 0 ? 'is-active' : '' }} w-full h-full flex-shrink-0 relative overflow-hidden" data-hero-slide="{{ $idx }}">
+                        <div class="hero-slide-bg w-full h-full bg-cover bg-center bg-no-repeat"
+                             style="background-image: url('{{ $slide['src'] }}');"
+                             role="img"
+                             aria-label="{{ $slide['alt'] }}"></div>
+                    </div>
+                @endforeach
+                {{-- Clone slide pertama untuk loop kanan-ke-kiri yang mulus --}}
+                <div class="hero-slide w-full h-full flex-shrink-0 relative overflow-hidden" data-hero-slide-clone="0">
+                    <div class="hero-slide-bg w-full h-full bg-cover bg-center bg-no-repeat"
+                         style="background-image: url('{{ $heroSlides[0]['src'] }}');"></div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Overlay Gradient Hijau Tua Transparan --}}
+        <div class="absolute inset-0 pointer-events-none z-[1]"
+             style="background: linear-gradient(135deg, rgba(5, 46, 22, 0.86) 0%, rgba(20, 83, 45, 0.72) 52%, rgba(22, 101, 52, 0.56) 100%);"
+             aria-hidden="true"></div>
+
+        {{-- Konten Hero Statis --}}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left relative z-10">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-5 leading-tight tracking-tight max-w-3xl">{{ $portal->hero_judul }}</h1>
+            @if($portal->hero_deskripsi)
+                <p class="text-green-100/95 text-base sm:text-lg leading-relaxed max-w-2xl mb-8 sm:mb-10">
+                    {{ $portal->hero_deskripsi }}
+                </p>
+            @endif
+            @if(!auth('web')->check() && !auth('admin')->check())
+                <div class="flex flex-col sm:flex-row gap-4 justify-start">
+                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 bg-yellow-400 text-green-950 px-8 py-3.5 rounded-xl font-bold text-base sm:text-lg hover:bg-yellow-300 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300 transition shadow-lg">
+                        <span>Masuk ke Layanan</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </a>
+                </div>
+            @endif
+        </div>
+
+        {{-- Navigasi Panah Minimalis Kiri & Kanan --}}
+        <button type="button"
+                id="hero-prev-btn"
+                aria-label="Foto latar sebelumnya"
+                class="hidden sm:inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/20 hover:bg-black/45 border border-white/20 text-white/75 hover:text-yellow-300 backdrop-blur-sm transition opacity-70 hover:opacity-100 absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+        <button type="button"
+                id="hero-next-btn"
+                aria-label="Foto latar berikutnya"
+                class="hidden sm:inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/20 hover:bg-black/45 border border-white/20 text-white/75 hover:text-yellow-300 backdrop-blur-sm transition opacity-70 hover:opacity-100 absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+
+        {{-- Indikator 3 Titik di Bawah Hero --}}
+        <div id="hero-slider-dots" class="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2" role="group" aria-label="Pilih foto latar hero">
+            @foreach($heroSlides as $idx => $slide)
+                <button type="button"
+                        data-hero-dot="{{ $idx }}"
+                        aria-label="Tampilkan slide {{ $idx + 1 }}"
+                        aria-current="{{ $idx === 0 ? 'true' : 'false' }}"
+                        class="h-2.5 rounded-full transition-all duration-300 cursor-pointer {{ $idx === 0 ? 'w-7 bg-yellow-400 shadow-sm' : 'w-2.5 bg-white/45 hover:bg-white/80' }}">
+                </button>
+            @endforeach
+        </div>
+    </div>
+
     <!-- 1. Profil Desa -->
     <section id="profil-desa" class="bg-gray-50 py-14 sm:py-16 border-b border-green-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-green-200/70 pb-5">
                 <div>
                     <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">Informasi Desa</span>
-                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Profil {{ $portal->nama_desa }}</h1>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Profil {{ $portal->nama_desa }}</h2>
                     <p class="text-slate-600 text-sm mt-1">Mengenal lebih dekat tentang desa, wilayah geografis, visi misi, potensi, perekonomian, dan sejarah desa.</p>
                 </div>
                 <a href="{{ route('portal.desa') }}" class="text-sm font-semibold text-green-700 hover:text-green-900 whitespace-nowrap">Lihat Halaman Profil Desa &rarr;</a>
@@ -208,17 +310,17 @@
             @endif
 
             @if($portal->visi_misi_aktif)
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
+                <div class="pt-4 border-t border-slate-200/80">
                     <div class="mb-6">
                         <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">Arah Pembangunan</span>
                         <h3 class="text-2xl font-bold text-gray-800">Visi &amp; Misi Desa</h3>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="p-6 rounded-xl bg-green-50 border border-green-200 border-t-4 border-t-green-700">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+                        <div class="border-l-4 border-green-700 pl-5 py-1">
                             <h4 class="font-bold text-green-900 text-lg mb-2">Visi</h4>
                             <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ $portal->visi ?: '-' }}</p>
                         </div>
-                        <div class="p-6 rounded-xl bg-yellow-50 border border-yellow-200 border-t-4 border-t-yellow-500">
+                        <div class="border-l-4 border-yellow-400 pl-5 py-1">
                             <h4 class="font-bold text-yellow-900 text-lg mb-2">Misi</h4>
                             <div class="text-gray-700 leading-relaxed whitespace-pre-line">{{ $portal->misi ?: '-' }}</div>
                         </div>
@@ -246,37 +348,31 @@
                 </div>
             @endif
 
-            <div id="sejarah-desa" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
+            <div id="sejarah-desa" class="pt-6 border-t border-slate-200/80">
                 <div class="mb-6">
                     <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">Jejak Langkah</span>
                     <h3 class="text-2xl font-bold text-slate-900">Sejarah {{ $portal->nama_desa }}</h3>
                 </div>
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-6 sm:p-8 border border-slate-200/80 border-t-4 border-t-green-700 space-y-4 text-slate-700 leading-relaxed">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                    <div class="lg:col-span-7 space-y-4 text-slate-700 leading-relaxed text-base">
                         <p>{{ $portal->nama_desa }} tumbuh dari permukiman agraris masyarakat yang menjunjung tinggi nilai gotong royong, musyawarah mufakat, serta pelestarian alam dan budaya lokal.</p>
                         <p>Dari generasi ke generasi, warga mengembangkan potensi pertanian, perkebunan, kerajinan rakyat, serta wisata alam desa hingga bertransformasi menuju tata kelola pemerintahan dan pelayanan publik berbasis digital.</p>
                     </div>
-                    <div class="lg:col-span-5 bg-green-50/70 rounded-2xl p-6 sm:p-8 border border-green-100 flex flex-col justify-center space-y-4">
-                        <div class="flex items-start gap-3">
-                            <span class="w-2.5 h-2.5 rounded-full bg-green-700 mt-1.5 flex-shrink-0"></span>
-                            <div>
-                                <h4 class="font-bold text-green-900 text-sm">Masa Perintisan</h4>
-                                <p class="text-xs sm:text-sm text-slate-600">Pembentukan dusun-dusun awal dan penguatan lembaga musyawarah desa.</p>
-                            </div>
+                    <div class="lg:col-span-5 border-l-2 border-green-200 pl-6 space-y-5">
+                        <div class="relative">
+                            <span class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-green-700 ring-4 ring-gray-50"></span>
+                            <h4 class="font-bold text-green-900 text-sm">Masa Perintisan</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pembentukan dusun-dusun awal dan penguatan lembaga musyawarah desa.</p>
                         </div>
-                        <div class="flex items-start gap-3">
-                            <span class="w-2.5 h-2.5 rounded-full bg-green-700 mt-1.5 flex-shrink-0"></span>
-                            <div>
-                                <h4 class="font-bold text-green-900 text-sm">Pengembangan Wilayah</h4>
-                                <p class="text-xs sm:text-sm text-slate-600">Pembangunan akses jalan, irigasi pertanian, dan sarana pelayanan warga.</p>
-                            </div>
+                        <div class="relative">
+                            <span class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-green-700 ring-4 ring-gray-50"></span>
+                            <h4 class="font-bold text-green-900 text-sm">Pengembangan Wilayah</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pembangunan akses jalan, irigasi pertanian, dan sarana pelayanan warga.</p>
                         </div>
-                        <div class="flex items-start gap-3">
-                            <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></span>
-                            <div>
-                                <h4 class="font-bold text-green-900 text-sm">Era Desa Digital</h4>
-                                <p class="text-xs sm:text-sm text-slate-600">Layanan surat online, katalog UMKM, pariwisata, dan informasi desa terpadu.</p>
-                            </div>
+                        <div class="relative">
+                            <span class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-yellow-400 ring-4 ring-gray-50"></span>
+                            <h4 class="font-bold text-green-900 text-sm">Era Desa Digital</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Layanan surat online, katalog UMKM, pariwisata, dan informasi desa terpadu.</p>
                         </div>
                     </div>
                 </div>
@@ -553,5 +649,173 @@
             })();
         </script>
     @endif
+
+    <script>
+        (function () {
+            const hero = document.getElementById('hero-section');
+            const track = document.getElementById('hero-slider-track');
+            const dots = Array.from(document.querySelectorAll('[data-hero-dot]'));
+            const slides = Array.from(document.querySelectorAll('[data-hero-slide]'));
+            const cloneSlide = document.querySelector('[data-hero-slide-clone]');
+            const prevBtn = document.getElementById('hero-prev-btn');
+            const nextBtn = document.getElementById('hero-next-btn');
+
+            if (!hero || !track || !slides.length) return;
+
+            const total = slides.length;
+            const INTERVAL_MS = 5000;
+            const TRANSITION_MS = 800;
+            const TRANSITION_STYLE = `transform ${TRANSITION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+            let current = 0;
+            let timer = null;
+            let snapTimer = null;
+
+            function updateDots(activeIdx) {
+                dots.forEach((dot, i) => {
+                    const active = i === activeIdx;
+                    dot.setAttribute('aria-current', String(active));
+                    dot.classList.toggle('w-7', active);
+                    dot.classList.toggle('bg-yellow-400', active);
+                    dot.classList.toggle('shadow-sm', active);
+                    dot.classList.toggle('w-2.5', !active);
+                    dot.classList.toggle('bg-white/45', !active);
+                    dot.classList.toggle('hover:bg-white/80', !active);
+                });
+            }
+
+            function restartKenBurns(targetIdx) {
+                slides.forEach((s, i) => {
+                    s.classList.remove('is-active');
+                    if (i === targetIdx) {
+                        void s.offsetWidth;
+                        s.classList.add('is-active');
+                    }
+                });
+                if (cloneSlide) {
+                    cloneSlide.classList.toggle('is-active', targetIdx === total);
+                }
+            }
+
+            function snapToZero() {
+                if (current < total) return;
+                track.style.transition = 'none';
+                track.style.transform = 'translateX(0%)';
+                current = 0;
+                void track.offsetWidth;
+                restartKenBurns(0);
+            }
+
+            function goTo(index, withTransition = true) {
+                if (snapTimer) {
+                    clearTimeout(snapTimer);
+                    snapTimer = null;
+                }
+                track.style.transition = withTransition ? TRANSITION_STYLE : 'none';
+                track.style.transform = `translateX(-${index * 100}%)`;
+                const normalized = ((index % total) + total) % total;
+                current = index;
+                updateDots(normalized);
+                restartKenBurns(index === total ? total : normalized);
+
+                if (index >= total) {
+                    snapTimer = setTimeout(snapToZero, TRANSITION_MS + 30);
+                }
+            }
+
+            function nextSlide() {
+                if (current >= total) {
+                    snapToZero();
+                }
+                goTo(current + 1, true);
+            }
+
+            function prevSlide() {
+                if (current <= 0) {
+                    track.style.transition = 'none';
+                    track.style.transform = `translateX(-${total * 100}%)`;
+                    void track.offsetWidth;
+                    current = total;
+                    goTo(total - 1, true);
+                } else {
+                    goTo(current - 1, true);
+                }
+            }
+
+            track.addEventListener('transitionend', function (e) {
+                if (e.target !== track || e.propertyName !== 'transform') return;
+                if (current >= total) {
+                    if (snapTimer) {
+                        clearTimeout(snapTimer);
+                        snapTimer = null;
+                    }
+                    snapToZero();
+                }
+            });
+
+            function startAuto() {
+                stopAuto();
+                timer = setInterval(nextSlide, INTERVAL_MS);
+            }
+
+            function stopAuto() {
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+            }
+
+            prevBtn?.addEventListener('click', function () {
+                prevSlide();
+                startAuto();
+            });
+
+            nextBtn?.addEventListener('click', function () {
+                nextSlide();
+                startAuto();
+            });
+
+            dots.forEach((dot) => {
+                dot.addEventListener('click', function () {
+                    const idx = Number(dot.getAttribute('data-hero-dot'));
+                    if (Number.isNaN(idx) || idx === (current % total)) return;
+                    if (current >= total) {
+                        snapToZero();
+                    }
+                    goTo(idx, true);
+                    startAuto();
+                });
+            });
+
+            [prevBtn, nextBtn, document.getElementById('hero-slider-dots')].forEach((ctrl) => {
+                if (!ctrl) return;
+                ctrl.addEventListener('mouseenter', stopAuto);
+                ctrl.addEventListener('mouseleave', startAuto);
+            });
+
+            let touchStartX = 0;
+            let touchStartY = 0;
+            hero.addEventListener('touchstart', function (e) {
+                if (!e.touches || !e.touches.length) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            hero.addEventListener('touchend', function (e) {
+                if (!e.changedTouches || !e.changedTouches.length) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                    if (dx < 0) {
+                        nextSlide();
+                    } else {
+                        prevSlide();
+                    }
+                    startAuto();
+                }
+            }, { passive: true });
+
+            startAuto();
+        })();
+    </script>
 </body>
 </html>

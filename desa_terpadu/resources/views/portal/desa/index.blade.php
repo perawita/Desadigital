@@ -99,15 +99,15 @@
 
     {{-- 5. Visi & Misi Desa --}}
     @if($portal->visi_misi_aktif)
-    <section id="visi-misi" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <h2 class="text-2xl font-bold text-green-900 mb-4">5. Visi &amp; Misi Desa</h2>
-        <div class="grid md:grid-cols-2 gap-6">
-            <div class="p-5 rounded-xl bg-green-50 border border-green-100">
-                <h3 class="font-bold text-green-900 mb-2">Visi</h3>
+    <section id="visi-misi" class="pt-4 border-t border-gray-200/80">
+        <h2 class="text-2xl font-bold text-green-900 mb-6">5. Visi &amp; Misi Desa</h2>
+        <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
+            <div class="border-l-4 border-green-700 pl-5 py-1">
+                <h3 class="font-bold text-green-900 text-lg mb-2">Visi</h3>
                 <p class="text-gray-700 leading-relaxed">{{ $portal->visi }}</p>
             </div>
-            <div class="p-5 rounded-xl bg-yellow-50 border border-yellow-100">
-                <h3 class="font-bold text-yellow-900 mb-2">Misi</h3>
+            <div class="border-l-4 border-yellow-400 pl-5 py-1">
+                <h3 class="font-bold text-yellow-900 text-lg mb-2">Misi</h3>
                 <div class="text-gray-700 leading-relaxed whitespace-pre-line">{{ $portal->misi }}</div>
             </div>
         </div>
@@ -123,16 +123,16 @@
     @endif
 
     {{-- 7. Sejarah Desa --}}
-    <section id="sejarah" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <h2 class="text-2xl font-bold text-green-900 mb-4">7. Sejarah {{ $portal->nama_desa }}</h2>
-        <div class="grid md:grid-cols-2 gap-6 text-gray-700 leading-relaxed">
-            <div class="space-y-3">
+    <section id="sejarah" class="pt-4 border-t border-gray-200/80">
+        <h2 class="text-2xl font-bold text-green-900 mb-6">7. Sejarah {{ $portal->nama_desa }}</h2>
+        <div class="grid md:grid-cols-12 gap-8 text-gray-700 leading-relaxed items-start">
+            <div class="md:col-span-7 space-y-3">
                 <p>{{ $portal->nama_desa }} bermula dari permukiman agraris masyarakat yang tumbuh di kawasan subur lereng perbukitan dan persawahan. Nilai gotong royong, musyawarah, serta kearifan lokal menjadi fondasi utama kehidupan sosial warga sejak awal berdirinya desa.</p>
                 <p>Seiring perkembangan wilayah, masyarakat mulai mengembangkan sektor pertanian terpadu, perkebunan kopi dan palawija, serta kerajinan tradisional yang menjadi penggerak ekonomi keluarga.</p>
             </div>
-            <div class="space-y-3 bg-green-50/70 rounded-xl p-5 border border-green-100">
-                <h3 class="font-bold text-green-900 text-sm uppercase tracking-wider">Tonggak Perkembangan</h3>
-                <ul class="space-y-2 text-sm text-gray-700">
+            <div class="md:col-span-5 border-l-2 border-green-200 pl-5 space-y-4">
+                <h3 class="font-bold text-green-900 text-xs uppercase tracking-wider">Tonggak Perkembangan</h3>
+                <ul class="space-y-2.5 text-sm text-gray-700">
                     <li><strong class="text-green-800">Fase Awal:</strong> Pembentukan dusun-dusun perintis dan penguatan lembaga adat serta musyawarah desa.</li>
                     <li><strong class="text-green-800">Fase Pembangunan:</strong> Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</li>
                     <li><strong class="text-green-800">Era Digital:</strong> Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</li>
