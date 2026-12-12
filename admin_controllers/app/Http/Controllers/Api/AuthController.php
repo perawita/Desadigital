@@ -269,12 +269,20 @@ class AuthController extends Controller
                 $cleanCustom = preg_replace('#^https?://#i', '', trim($customDomain));
                 $cleanCustom = rtrim($cleanCustom, '/');
                 $targetDomain = $cleanCustom;
-                $targetUrl = 'https://' . $cleanCustom;
+                $targetUrl = (app()->environment('local') && !str_contains($cleanCustom, 'localhost'))
+                    ? rtrim((string) env('TENANT_APP_URL', 'http://localhost:8001'), '/')
+                    : 'https://' . $cleanCustom;
             } elseif (!empty($subdomain)) {
                 $domainType = 'subdomain';
                 $cleanSub = strtolower(trim($subdomain));
-                $targetDomain = $cleanSub . '.desadigital.id';
-                $targetUrl = 'https://' . $targetDomain;
+                if (app()->environment('local')) {
+                    $localBase = rtrim((string) env('TENANT_APP_URL', 'http://localhost:8001'), '/');
+                    $targetDomain = parse_url($localBase, PHP_URL_HOST) . (parse_url($localBase, PHP_URL_PORT) ? ':' . parse_url($localBase, PHP_URL_PORT) : '');
+                    $targetUrl = $localBase;
+                } else {
+                    $targetDomain = $cleanSub . '.desadigital.id';
+                    $targetUrl = 'https://' . $targetDomain;
+                }
             }
         }
 

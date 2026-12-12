@@ -95,6 +95,10 @@ class AuthenticatedSessionController extends Controller
             $request->session()->regenerate();
 
             $sync = app(ControlSyncService::class);
+            if ($admin->tenant_id) {
+                $request->session()->put('active_tenant_id', $admin->tenant_id);
+                $sync->syncFromControl($admin->tenant_id);
+            }
             $sync->syncSessionHeartbeat($request, true);
             $sync->logActivity('DESA_LOGIN_SUCCESS', "Admin desa {$admin->name} ({$admin->email}) login langsung di aplikasi desa");
 

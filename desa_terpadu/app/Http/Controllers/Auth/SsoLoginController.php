@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
+use App\Models\ControlTenant;
+use App\Models\ControlUser;
 use App\Models\User;
 use App\Services\ControlSyncService;
 use Illuminate\Http\RedirectResponse;
@@ -79,8 +81,16 @@ class SsoLoginController extends Controller
             $request->session()->forget('url.intended');
 
             $sync = app(ControlSyncService::class);
+            $resolvedTenant = $this->resolveControlTenantForSso($tenant, $email);
+            if ($resolvedTenant) {
+                $request->session()->put([
+                    'active_tenant_id'        => $resolvedTenant->id,
+                    'active_tenant_subdomain' => $resolvedTenant->subdomain,
+                ]);
+                $sync->syncFromControl($resolvedTenant->id);
+            }
             $sync->syncSessionHeartbeat($request, true);
-            $sync->logActivity('DESA_SSO_LOGIN', "Pengguna {$staffUser->name} ({$staffUser->role}) masuk via SSO");
+            $sync->logActivity('DESA_SSO_LOGIN', "Pengguna {$staffUser->name} ({$staffUser->role}) masuk via SSO", $resolvedTenant?->id);
 
             return $staffUser->role === 'kepala_desa'
                 ? redirect(route('kades.dashboard', absolute: false))
@@ -110,9 +120,50 @@ class SsoLoginController extends Controller
         $request->session()->forget('url.intended');
 
         $sync = app(ControlSyncService::class);
+        $resolvedTenant = $this->resolveControlTenantForSso($tenant, $email);
+        if ($resolvedTenant) {
+            if ($admin->tenant_id !== $resolvedTenant->id) {
+                $admin->update(['tenant_id' => $resolvedTenant->id]);
+            }
+            $request->session()->put([
+                'active_tenant_id'        => $resolvedTenant->id,
+                'active_tenant_subdomain' => $resolvedTenant->subdomain,
+            ]);
+            $sync->syncFromControl($resolvedTenant->id);
+        }
         $sync->syncSessionHeartbeat($request, true);
-        $sync->logActivity('DESA_SSO_LOGIN', "Admin desa {$admin->name} ({$admin->email}) masuk via SSO");
+        $sync->logActivity('DESA_SSO_LOGIN', "Admin desa {$admin->name} ({$admin->email}) masuk via SSO", $resolvedTenant?->id);
 
         return redirect(route('admin.dashboard', absolute: false));
+    }
+
+    private function resolveControlTenantForSso(string $tenantParam, string $email): ?ControlTenant
+    {
+        try {
+            $sync = app(ControlSyncService::class);
+            if (!$sync->isControlAvailable()) {
+                return null;
+            }
+
+            if ($tenantParam !== '') {
+                $clean = strtolower(trim($tenantParam));
+                $found = ControlTenant::where('subdomain', $clean)
+                    ->orWhere('code', $clean)
+                    ->when(ctype_digit($clean), fn ($q) => $q->orWhere('id', (int) $clean))
+                    ->first();
+                if ($found) {
+                    return $found;
+                }
+            }
+
+            $controlUserTenantId = ControlUser::where('email', $email)->value('tenant_id');
+            if ($controlUserTenantId) {
+                return ControlTenant::find($controlUserTenantId);
+            }
+
+            return null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

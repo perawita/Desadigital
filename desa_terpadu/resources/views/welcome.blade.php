@@ -6,19 +6,45 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $portal->hero_judul }} — {{ $portal->nama_desa }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        :root {
+            --portal-forest: #07352D;
+            --portal-forest-mid: #0C4D41;
+            --portal-lime: #A5CE58;
+            --portal-mint: #F6FBF7;
+            --portal-border: rgba(7, 53, 45, 0.10);
+        }
         html {
             overflow-x: clip;
             scroll-behavior: smooth;
             scroll-padding-top: 7.25rem;
         }
-        body { font-family: 'Poppins', sans-serif; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: #F6FBF7;
+            color: #0F2420;
+        }
+        .portal-bento-card {
+            background: #ffffff;
+            border: 1px solid var(--portal-border);
+            border-radius: 1.25rem;
+            box-shadow: 0 2px 12px -4px rgba(7, 53, 45, 0.06);
+        }
+        .hero-title-fluid {
+            font-size: clamp(2rem, 4.2vw, 3.35rem);
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+        }
         .sticky-portal-navbar {
             position: sticky;
             top: 0;
             z-index: 50;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .animate-marquee, .hero-slide.is-active .hero-slide-bg { animation: none !important; }
         }
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -87,9 +113,9 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen antialiased">
+<body class="bg-[#F6FBF7] text-[#0F2420] flex flex-col min-h-screen antialiased">
     <!-- Sticky Navbar + Pengumuman -->
-    <header class="sticky-portal-navbar sticky top-0 z-50 w-full shadow-md bg-green-800">
+    <header class="sticky-portal-navbar sticky top-0 z-50 w-full shadow-sm bg-[#07352D]/95 backdrop-blur-md">
         @include('partials.portal-navbar', ['isHome' => true])
 
         <!-- Running Text Pengumuman (bagian bawah navbar sticky) -->
@@ -171,27 +197,43 @@
             </div>
         </div>
 
-        {{-- Overlay Gradient Hijau Tua Transparan --}}
+        {{-- Overlay Gradient Deep Forest Editorial --}}
         <div class="absolute inset-0 pointer-events-none z-[1]"
-             style="background: linear-gradient(135deg, rgba(5, 46, 22, 0.86) 0%, rgba(20, 83, 45, 0.72) 52%, rgba(22, 101, 52, 0.56) 100%);"
+             style="background: linear-gradient(125deg, rgba(7, 53, 45, 0.92) 0%, rgba(12, 77, 65, 0.78) 54%, rgba(7, 53, 45, 0.54) 100%);"
              aria-hidden="true"></div>
 
         {{-- Konten Hero Statis --}}
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left relative z-10">
-            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-5 leading-tight tracking-tight max-w-3xl">{{ $portal->hero_judul }}</h1>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#A5CE58] text-xs font-bold uppercase tracking-wider mb-5 backdrop-blur-xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#A5CE58]"></span>
+                Portal Resmi {{ $portal->nama_desa }}
+            </span>
+            <h1 class="hero-title-fluid font-extrabold mb-5 max-w-3xl text-white">{{ $portal->hero_judul }}</h1>
             @if($portal->hero_deskripsi)
-                <p class="text-green-100/95 text-base sm:text-lg leading-relaxed max-w-2xl mb-8 sm:mb-10">
+                <p class="text-emerald-50/90 text-base sm:text-lg leading-relaxed max-w-2xl mb-8 sm:mb-9">
                     {{ $portal->hero_deskripsi }}
                 </p>
             @endif
-            @if(!auth('web')->check() && !auth('admin')->check())
-                <div class="flex flex-col sm:flex-row gap-4 justify-start">
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 bg-yellow-400 text-green-950 px-8 py-3.5 rounded-xl font-bold text-base sm:text-lg hover:bg-yellow-300 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300 transition shadow-lg">
+            <div class="flex flex-wrap items-center gap-3 justify-start">
+                @if(!auth('web')->check() && !auth('admin')->check())
+                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 bg-[#A5CE58] text-[#07352D] px-7 py-3.5 rounded-xl font-extrabold text-sm sm:text-base hover:bg-[#b8dc70] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#A5CE58] transition shadow-lg">
                         <span>Masuk ke Layanan</span>
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                     </a>
-                </div>
-            @endif
+                @endif
+                <a href="#profil-desa" class="inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/25 px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base hover:bg-white/20 transition backdrop-blur-xs">
+                    <span>Jelajahi Profil Desa</span>
+                </a>
+            </div>
+            <!-- Quick Access Links -->
+            <div class="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-emerald-50/85">
+                <a href="{{ route('portal.desa') }}" class="hover:text-[#A5CE58] transition">Profil Lengkap &rarr;</a>
+                @if($portal->layanan_aktif)
+                    <a href="#layanan-surat" class="hover:text-[#A5CE58] transition">Layanan Surat &rarr;</a>
+                @endif
+                <a href="{{ route('portal.umkm.index') }}" class="hover:text-[#A5CE58] transition">UMKM Desa &rarr;</a>
+                <a href="{{ route('portal.pariwisata.index') }}" class="hover:text-[#A5CE58] transition">Pariwisata &rarr;</a>
+            </div>
         </div>
 
         {{-- Navigasi Panah Minimalis Kiri & Kanan --}}
@@ -225,155 +267,187 @@
         </div>
     </div>
 
-    <!-- 1. Profil Desa -->
-    <section id="profil-desa" class="bg-gray-50 py-14 sm:py-16 border-b border-green-100">
+    <!-- 1. Profil Desa (Clean Editorial Layout) -->
+    <section id="profil-desa" class="bg-white py-16 sm:py-20 border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-green-200/70 pb-5">
+            <!-- Header + Underline Navigation (no pill clutter) -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-5">
                 <div>
-                    <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">Informasi Desa</span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Profil {{ $portal->nama_desa }}</h2>
-                    <p class="text-slate-600 text-sm mt-1">Mengenal lebih dekat tentang desa, wilayah geografis, visi misi, potensi, perekonomian, dan sejarah desa.</p>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41] mb-1.5">Informasi Desa</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#07352D] tracking-tight">Profil {{ $portal->nama_desa }}</h2>
                 </div>
-                <a href="{{ route('portal.desa') }}" class="text-sm font-semibold text-green-700 hover:text-green-900 whitespace-nowrap">Lihat Halaman Profil Desa &rarr;</a>
+                <nav class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold text-slate-600" aria-label="Bagian Profil Desa">
+                    @if($portal->tentang_aktif)
+                        <a href="#tentang-desa" class="hover:text-[#07352D] transition">Tentang</a>
+                    @endif
+                    @if($portal->geografis_aktif)
+                        <a href="#geografis-desa" class="hover:text-[#07352D] transition">Wilayah</a>
+                    @endif
+                    @if($portal->visi_misi_aktif)
+                        <a href="#visi-misi-desa" class="hover:text-[#07352D] transition">Visi &amp; Misi</a>
+                    @endif
+                    <a href="#sejarah-desa" class="hover:text-[#07352D] transition">Sejarah</a>
+                    <a href="{{ route('portal.desa') }}" class="text-[#07352D] font-bold hover:underline whitespace-nowrap">Selengkapnya &rarr;</a>
+                </nav>
             </div>
 
-            @if($portal->tentang_aktif)
-                <div id="tentang-desa" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
-                    <div class="flex flex-col lg:flex-row items-center gap-6 lg:gap-8">
-                        <div class="flex-shrink-0 w-full lg:w-72 flex justify-center">
+            <!-- Row 1: Editorial Tentang Desa + Balanced Sidebar (no empty dark rectangle) -->
+            @if($portal->tentang_aktif || $portal->visi_misi_aktif)
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                    @if($portal->tentang_aktif)
+                        <div id="tentang-desa" class="{{ $portal->visi_misi_aktif ? 'lg:col-span-7' : 'lg:col-span-12' }} space-y-5">
                             @if(!empty($portal->tentang_gambar))
-                                <img src="{{ $portal->tentang_gambar_url }}" alt="{{ $portal->tentang_judul ?: 'Tentang Desa' }}" class="w-full h-56 lg:h-64 object-cover rounded-xl shadow-sm">
-                            @else
-                                <img src="{{ $portal->tentang_gambar_url }}" alt="Ikon {{ $portal->nama_desa }}" class="w-48 h-56 object-contain">
+                                <div class="aspect-[16/9] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                                    <img src="{{ $portal->tentang_gambar_url }}" alt="{{ $portal->tentang_judul ?: 'Tentang Desa' }}" class="w-full h-full object-cover">
+                                </div>
                             @endif
-                        </div>
-                        <div class="flex-1">
-                            @if($portal->tentang_label)
-                                <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">
-                                    {{ $portal->tentang_label }}
-                                </span>
-                            @endif
-                            <h2 class="text-2xl font-bold text-green-900 mb-4">{{ $portal->tentang_judul ?: 'Tentang Desa' }}</h2>
-                            <div class="grid md:grid-cols-2 gap-6 text-gray-700 leading-relaxed">
-                                <div class="space-y-3">
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-[#07352D] tracking-tight mb-4">{{ $portal->tentang_judul ?: 'Tentang Desa' }}</h3>
+                                <div class="space-y-4 text-slate-600 text-[15px] leading-[1.75] max-w-prose">
                                     @foreach($portal->getTentangParagraphs('left') as $p)
                                         <p>{{ $p }}</p>
                                     @endforeach
-                                </div>
-                                <div class="space-y-3">
                                     @foreach($portal->getTentangParagraphs('right') as $p)
                                         <p>{{ $p }}</p>
                                     @endforeach
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            @endif
-
-            @if($portal->geografis_aktif)
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-                        <div>
-                            <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">Wilayah Desa</span>
-                            <h3 class="text-2xl font-bold text-gray-800">{{ $portal->geografis_judul ?: 'Geografis Desa' }}</h3>
-                        </div>
-                        <a href="{{ route('portal.desa') }}#geografis" class="text-sm font-semibold text-green-700 hover:text-green-900">Lihat Geografis Lengkap &rarr;</a>
-                    </div>
-                    @if($portal->geografis_konten)
-                        <p class="text-gray-600 leading-relaxed mb-6 whitespace-pre-line">{{ $portal->geografis_konten }}</p>
                     @endif
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                        <div class="p-4 rounded-xl bg-green-50 border border-green-200">
-                            <div class="text-xs font-bold text-green-700 uppercase tracking-wider">Luas Wilayah</div>
-                            <div class="font-bold text-gray-900 mt-1">{{ $portal->geografis_luas ?: '-' }}</div>
+
+                    <!-- Compact Editorial Sidebar (no stretched void) -->
+                    <aside id="visi-misi-desa" class="{{ $portal->tentang_aktif ? 'lg:col-span-5' : 'lg:col-span-12' }} lg:sticky lg:top-28 space-y-8">
+                        @if($portal->visi_misi_aktif && $portal->visi)
+                            <div class="border-l-[3px] border-[#07352D] pl-5 py-0.5">
+                                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41] mb-2">Visi Pembangunan</p>
+                                <blockquote class="text-lg sm:text-[21px] font-bold leading-snug text-[#07352D] tracking-tight">
+                                    “{{ $portal->visi }}”
+                                </blockquote>
+                            </div>
+                        @endif
+
+                        <!-- Clean Hairline Key Facts -->
+                        <div class="border-t border-slate-200 pt-5 space-y-0 divide-y divide-slate-200/80 text-sm">
+                            <div class="flex items-center justify-between py-3">
+                                <span class="text-slate-500">Luas Wilayah</span>
+                                <span class="font-bold text-[#07352D] tabular-nums">{{ $portal->geografis_luas ?: '-' }}</span>
+                            </div>
+                            <div class="flex items-center justify-between py-3">
+                                <span class="text-slate-500">Layanan Surat Aktif</span>
+                                <span class="font-bold text-[#07352D] tabular-nums">{{ $layananTemplates->count() }} Jenis</span>
+                            </div>
+                            @if($portal->geografis_aktif && $portal->geografis_batas_utara)
+                                <div class="flex items-center justify-between py-3 gap-4">
+                                    <span class="text-slate-500 shrink-0">Batas Utara</span>
+                                    <span class="font-semibold text-slate-800 text-right truncate">{{ $portal->geografis_batas_utara }}</span>
+                                </div>
+                            @endif
+                            <div class="pt-4">
+                                <a href="{{ route('portal.kontak_darurat') }}" class="inline-flex items-center justify-between w-full px-4 py-3 rounded-lg bg-[#07352D] text-white text-xs sm:text-sm font-bold hover:bg-[#0C4D41] transition">
+                                    <span>Kontak Darurat &amp; Bantuan</span>
+                                    <span class="text-[#A5CE58]" aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
                         </div>
-                        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                            <div class="text-xs font-bold text-gray-500 uppercase tracking-wider">Batas Utara</div>
-                            <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_utara ?: '-' }}</div>
-                        </div>
-                        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                            <div class="text-xs font-bold text-gray-500 uppercase tracking-wider">Batas Selatan</div>
-                            <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_selatan ?: '-' }}</div>
-                        </div>
-                        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                            <div class="text-xs font-bold text-gray-500 uppercase tracking-wider">Batas Timur</div>
-                            <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_timur ?: '-' }}</div>
-                        </div>
-                        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                            <div class="text-xs font-bold text-gray-500 uppercase tracking-wider">Batas Barat</div>
-                            <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_barat ?: '-' }}</div>
-                        </div>
-                    </div>
-                    @include('partials.geografis-maps', ['mapSuffix' => 'home'])
+                    </aside>
                 </div>
             @endif
 
-            @if($portal->visi_misi_aktif)
-                <div class="pt-4 border-t border-slate-200/80">
-                    <div class="mb-6">
-                        <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">Arah Pembangunan</span>
-                        <h3 class="text-2xl font-bold text-gray-800">Visi &amp; Misi Desa</h3>
+            <!-- Row 2: Geografis Full-Width (gives Leaflet maps room so badges never overlap zoom controls) -->
+            @if($portal->geografis_aktif)
+                <div id="geografis-desa" class="border-t border-slate-200 pt-10 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div class="max-w-2xl">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41] mb-1.5">Wilayah Administratif</p>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-[#07352D] tracking-tight">{{ $portal->geografis_judul ?: 'Geografis Desa' }}</h3>
+                            @if($portal->geografis_konten)
+                                <div class="mt-2">
+                                    @include('partials.rich-text', ['text' => $portal->geografis_konten, 'textClass' => 'text-slate-600 text-sm sm:text-[15px] leading-relaxed'])
+                                </div>
+                            @endif
+                        </div>
+                        <a href="{{ route('portal.desa') }}#geografis" class="text-xs sm:text-sm font-bold text-[#07352D] hover:underline whitespace-nowrap">Detail Wilayah &rarr;</a>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-                        <div class="border-l-4 border-green-700 pl-5 py-1">
-                            <h4 class="font-bold text-green-900 text-lg mb-2">Visi</h4>
-                            <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ $portal->visi ?: '-' }}</p>
+
+                    <!-- Clean Hairline Boundary Strip (no 4 mini boxes) -->
+                    <dl class="grid grid-cols-2 lg:grid-cols-4 border-y border-slate-200 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                        <div class="py-3.5 pr-4 lg:pr-6">
+                            <dt class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Utara</dt>
+                            <dd class="font-bold text-[#07352D] text-sm mt-0.5">{{ $portal->geografis_batas_utara ?: '-' }}</dd>
                         </div>
-                        <div class="border-l-4 border-yellow-400 pl-5 py-1">
-                            <h4 class="font-bold text-yellow-900 text-lg mb-2">Misi</h4>
-                            <div class="text-gray-700 leading-relaxed whitespace-pre-line">{{ $portal->misi ?: '-' }}</div>
+                        <div class="py-3.5 pl-4 lg:px-6">
+                            <dt class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Selatan</dt>
+                            <dd class="font-bold text-[#07352D] text-sm mt-0.5">{{ $portal->geografis_batas_selatan ?: '-' }}</dd>
                         </div>
+                        <div class="py-3.5 pr-4 lg:px-6">
+                            <dt class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Timur</dt>
+                            <dd class="font-bold text-[#07352D] text-sm mt-0.5">{{ $portal->geografis_batas_timur ?: '-' }}</dd>
+                        </div>
+                        <div class="py-3.5 pl-4 lg:pl-6">
+                            <dt class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Barat</dt>
+                            <dd class="font-bold text-[#07352D] text-sm mt-0.5">{{ $portal->geografis_batas_barat ?: '-' }}</dd>
+                        </div>
+                    </dl>
+
+                    <div>
+                        @include('partials.geografis-maps', ['mapSuffix' => 'home'])
                     </div>
                 </div>
             @endif
 
-            @if($portal->potensi_aktif || $portal->perekonomian_aktif)
-                <div class="grid grid-cols-1 {{ ($portal->potensi_aktif && $portal->perekonomian_aktif) ? 'md:grid-cols-2' : '' }} gap-6">
+            <!-- Row 3: 3-Column Open Editorial Strip (Misi, Potensi, Perekonomian — zero card soup) -->
+            @if(($portal->visi_misi_aktif && $portal->misi) || $portal->potensi_aktif || $portal->perekonomian_aktif)
+                <div class="border-t border-slate-200 pt-10 grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+                    @if($portal->visi_misi_aktif && $portal->misi)
+                        <div class="space-y-2.5">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41]">Misi Strategis</p>
+                            <h3 class="text-lg font-extrabold text-[#07352D] tracking-tight">Program Prioritas</h3>
+                            @include('partials.rich-text', ['text' => $portal->misi])
+                        </div>
+                    @endif
+
                     @if($portal->potensi_aktif)
-                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 border-t-4 border-t-green-700 p-6 sm:p-8">
-                            <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-3">Unggulan Daerah</span>
-                            <h3 class="text-xl font-bold text-gray-800 mb-3">{{ $portal->potensi_judul ?: 'Potensi Desa' }}</h3>
-                            <p class="text-gray-600 leading-relaxed whitespace-pre-line">{{ $portal->potensi_konten ?: '-' }}</p>
+                        <div class="space-y-2.5">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41]">Unggulan Daerah</p>
+                            <h3 class="text-lg font-extrabold text-[#07352D] tracking-tight">{{ $portal->potensi_judul ?: 'Potensi Desa' }}</h3>
+                            @include('partials.rich-text', ['text' => $portal->potensi_konten])
                         </div>
                     @endif
 
                     @if($portal->perekonomian_aktif)
-                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 border-t-4 border-t-yellow-500 p-6 sm:p-8">
-                            <span class="inline-block bg-yellow-100 text-yellow-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-yellow-200 mb-3">Ekonomi Masyarakat</span>
-                            <h3 class="text-xl font-bold text-gray-800 mb-3">{{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h3>
-                            <p class="text-gray-600 leading-relaxed whitespace-pre-line">{{ $portal->perekonomian_konten ?: '-' }}</p>
+                        <div class="space-y-2.5">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41]">Ekonomi Masyarakat</p>
+                            <h3 class="text-lg font-extrabold text-[#07352D] tracking-tight">{{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h3>
+                            @include('partials.rich-text', ['text' => $portal->perekonomian_konten])
                         </div>
                     @endif
                 </div>
             @endif
 
-            <div id="sejarah-desa" class="pt-6 border-t border-slate-200/80">
-                <div class="mb-6">
-                    <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">Jejak Langkah</span>
-                    <h3 class="text-2xl font-bold text-slate-900">Sejarah {{ $portal->nama_desa }}</h3>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                    <div class="lg:col-span-7 space-y-4 text-slate-700 leading-relaxed text-base">
-                        <p>{{ $portal->nama_desa }} tumbuh dari permukiman agraris masyarakat yang menjunjung tinggi nilai gotong royong, musyawarah mufakat, serta pelestarian alam dan budaya lokal.</p>
-                        <p>Dari generasi ke generasi, warga mengembangkan potensi pertanian, perkebunan, kerajinan rakyat, serta wisata alam desa hingga bertransformasi menuju tata kelola pemerintahan dan pelayanan publik berbasis digital.</p>
+            <!-- Row 4: Open Editorial Timeline (Sejarah) -->
+            <div id="sejarah-desa" class="border-t border-slate-200 pt-10 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41] mb-1.5">Jejak Langkah</p>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-[#07352D] tracking-tight">Sejarah {{ $portal->nama_desa }}</h3>
                     </div>
-                    <div class="lg:col-span-5 border-l-2 border-green-200 pl-6 space-y-5">
-                        <div class="relative">
-                            <span class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-green-700 ring-4 ring-gray-50"></span>
-                            <h4 class="font-bold text-green-900 text-sm">Masa Perintisan</h4>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pembentukan dusun-dusun awal dan penguatan lembaga musyawarah desa.</p>
-                        </div>
-                        <div class="relative">
-                            <span class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-green-700 ring-4 ring-gray-50"></span>
-                            <h4 class="font-bold text-green-900 text-sm">Pengembangan Wilayah</h4>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pembangunan akses jalan, irigasi pertanian, dan sarana pelayanan warga.</p>
-                        </div>
-                        <div class="relative">
-                            <span class="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-yellow-400 ring-4 ring-gray-50"></span>
-                            <h4 class="font-bold text-green-900 text-sm">Era Desa Digital</h4>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Layanan surat online, katalog UMKM, pariwisata, dan informasi desa terpadu.</p>
-                        </div>
+                    <p class="text-xs sm:text-sm text-slate-500 max-w-md">Dari permukiman agraris berbasis gotong royong menuju pelayanan publik desa berbasis digital.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
+                    <div class="border-t-2 border-[#07352D] pt-4">
+                        <span class="text-xs font-extrabold font-mono text-[#0C4D41]">01</span>
+                        <h4 class="font-bold text-[#07352D] text-sm mt-1">Masa Perintisan</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Pembentukan dusun-dusun awal dan penguatan lembaga musyawarah desa.</p>
+                    </div>
+                    <div class="border-t-2 border-[#07352D]/60 pt-4">
+                        <span class="text-xs font-extrabold font-mono text-[#0C4D41]">02</span>
+                        <h4 class="font-bold text-[#07352D] text-sm mt-1">Pengembangan Wilayah</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Pembangunan akses jalan, irigasi pertanian, dan sarana pelayanan warga.</p>
+                    </div>
+                    <div class="border-t-2 border-[#A5CE58] pt-4">
+                        <span class="text-xs font-extrabold font-mono text-[#0C4D41]">03</span>
+                        <h4 class="font-bold text-[#07352D] text-sm mt-1">Era Desa Digital</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">Layanan surat online, katalog UMKM, pariwisata, dan informasi desa terpadu.</p>
                     </div>
                 </div>
             </div>
@@ -387,19 +461,22 @@
 
     <!-- 3. Layanan: Layanan Surat & Cara Pengajuan -->
     @if($portal->layanan_aktif)
-        <div id="layanan-surat" class="bg-white py-16">
+        <div id="layanan-surat" class="bg-white py-16 border-t border-emerald-950/10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h3 class="text-2xl font-bold text-center text-gray-800 mb-3">{{ $portal->layanan_judul }}</h3>
-                @if($portal->layanan_subjudul)
-                    <p class="text-gray-500 text-center mb-10">{{ $portal->layanan_subjudul }}</p>
-                @endif
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <span class="inline-block bg-[#07352D]/5 text-[#07352D] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border border-[#07352D]/10 mb-2">Layanan Digital</span>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-[#07352D] tracking-tight">{{ $portal->layanan_judul }}</h3>
+                    @if($portal->layanan_subjudul)
+                        <p class="text-slate-600 text-sm mt-2">{{ $portal->layanan_subjudul }}</p>
+                    @endif
+                </div>
 
                 @if($layananTemplates->isEmpty())
-                    <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-10 text-center text-gray-500 text-sm">
+                    <div class="bg-[#F6FBF7] border border-dashed border-emerald-950/20 rounded-2xl p-10 text-center text-slate-500 text-sm">
                         Belum ada layanan surat yang tersedia saat ini.
                     </div>
                 @else
-                    <div id="layanan-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div id="layanan-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         @foreach($layananTemplates as $template)
                             @php
                                 $kode = $template->jenisSurat?->kode_surat ?? 'SURAT';
@@ -408,12 +485,12 @@
                                     ? \Illuminate\Support\Str::limit(strip_tags($template->keterangan), 140)
                                     : 'Layanan pembuatan ' . $nama . ' dari ' . $portal->nama_desa . '.';
                             @endphp
-                            <div data-layanan-card class="{{ $loop->index >= 3 ? 'hidden ' : '' }}bg-gray-50 rounded-xl p-6 border border-gray-100 hover:shadow-md hover:border-green-200 transition flex flex-col h-full">
+                            <div data-layanan-card class="{{ $loop->index >= 3 ? 'hidden ' : '' }}bg-[#F6FBF7] rounded-2xl p-6 border border-emerald-950/10 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition flex flex-col h-full">
                                 <div>
-                                    <span class="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full uppercase">{{ $kode }}</span>
+                                    <span class="text-[11px] font-extrabold text-[#07352D] bg-[#A5CE58]/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider">{{ $kode }}</span>
                                 </div>
-                                <h4 class="font-semibold text-gray-800 mt-3 mb-2 leading-snug">{{ $nama }}</h4>
-                                <p class="text-gray-500 text-sm flex-grow leading-relaxed">{{ $desc }}</p>
+                                <h4 class="font-bold text-[#07352D] mt-3.5 mb-2 leading-snug text-base">{{ $nama }}</h4>
+                                <p class="text-slate-600 text-sm flex-grow leading-relaxed">{{ $desc }}</p>
                             </div>
                         @endforeach
                     </div>
@@ -443,14 +520,17 @@
     @endif
 
     @if($portal->cara_aktif)
-        <div id="cara-pengajuan" class="bg-green-50/70 py-14 sm:py-16 border-t border-green-100">
+        <div id="cara-pengajuan" class="bg-[#F6FBF7] py-14 sm:py-16 border-t border-emerald-950/10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h3 class="text-2xl sm:text-3xl font-bold text-center text-slate-900 mb-10">{{ $portal->cara_judul ?: 'Cara Pengajuan Surat' }}</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                <div class="text-center max-w-xl mx-auto mb-10">
+                    <span class="inline-block bg-[#07352D]/5 text-[#07352D] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border border-[#07352D]/10 mb-2">Alur Mudah</span>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-[#07352D] tracking-tight">{{ $portal->cara_judul ?: 'Cara Pengajuan Surat' }}</h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     @foreach($portal->getCaraLangkahList() as $c)
-                        <div class="bg-white rounded-2xl p-6 border border-green-100 shadow-sm hover:shadow-md transition">
-                            <div class="inline-flex items-center justify-center w-12 h-12 bg-green-700 text-white font-bold text-lg rounded-full mb-4 shadow-sm">{{ $c['step'] }}</div>
-                            <h4 class="font-semibold text-slate-900 mb-2">{{ $c['title'] }}</h4>
+                        <div class="portal-bento-card p-6 hover:-translate-y-0.5 hover:shadow-md transition flex flex-col items-start text-left">
+                            <div class="inline-flex items-center justify-center w-10 h-10 bg-[#07352D] text-[#A5CE58] font-extrabold text-sm rounded-xl mb-4 tabular-nums">{{ $c['step'] }}</div>
+                            <h4 class="font-bold text-[#07352D] mb-1.5">{{ $c['title'] }}</h4>
                             <p class="text-slate-600 text-sm leading-relaxed">{{ $c['desc'] }}</p>
                         </div>
                     @endforeach

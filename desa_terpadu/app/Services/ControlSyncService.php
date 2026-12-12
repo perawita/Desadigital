@@ -33,7 +33,29 @@ class ControlSyncService
             return null;
         }
 
+        $sessionTenantId = null;
+        try {
+            if (request()->hasSession()) {
+                $sessionTenantId = request()->session()->get('active_tenant_id');
+            }
+        } catch (Throwable) {
+            $sessionTenantId = null;
+        }
+
+        $authTenantId = null;
+        try {
+            $adminUser = Auth::guard('admin')->user();
+            if ($adminUser) {
+                $authTenantId = $adminUser->tenant_id
+                    ?: (!empty($adminUser->email) ? ControlUser::where('email', $adminUser->email)->value('tenant_id') : null);
+            }
+        } catch (Throwable) {
+            $authTenantId = null;
+        }
+
         $targetId = $tenantId
+            ?? $sessionTenantId
+            ?? $authTenantId
             ?? PortalSetting::query()->value('tenant_id')
             ?? AdminUser::query()->whereNotNull('tenant_id')->value('tenant_id');
 
@@ -324,7 +346,9 @@ class ControlSyncService
                 return null;
             }
 
-            $tenantId = PortalSetting::query()->value('tenant_id');
+            $tenantId = (request()->hasSession() ? request()->session()->get('active_tenant_id') : null)
+                ?? (Auth::guard('admin')->user()?->tenant_id)
+                ?? PortalSetting::query()->value('tenant_id');
             if (!$tenantId) {
                 return null;
             }
