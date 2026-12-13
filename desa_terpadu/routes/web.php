@@ -19,6 +19,7 @@ use App\Http\Controllers\DataWarga\ExportController as WargaExportController;
 use App\Http\Controllers\DataWarga\ResidentController as WargaResidentController;
 use App\Http\Controllers\DataWarga\UploadController as WargaUploadController;
 use App\Http\Controllers\KepalaDesa\DashboardController as KadesDashboardController;
+use App\Http\Controllers\KepalaDesa\KadesMvpController;
 use App\Http\Controllers\KepalaDesa\LaporanController as KadesLaporanController;
 use App\Http\Controllers\KepalaDesa\PendudukController as KadesPendudukController;
 use App\Http\Controllers\KepalaDesa\PersetujuanController as KadesPersetujuanController;
@@ -218,6 +219,13 @@ Route::middleware(['auth:web,admin', 'role:kepala_desa'])->prefix('kepala-desa')
     // Template Surat (Read-Only + Preview Dokumen seperti Admin)
     Route::get('/template-surat', [KadesTemplateSuratController::class, 'index'])->name('template_surat.index');
     Route::get('/template-surat/{id}', [KadesTemplateSuratController::class, 'show'])->name('template_surat.show');
+
+    // MVP Modul Tugas Kepala Desa
+    Route::get('/keuangan', [KadesMvpController::class, 'keuangan'])->name('keuangan.index');
+    Route::get('/pembangunan', [KadesMvpController::class, 'pembangunan'])->name('pembangunan.index');
+    Route::get('/bansos-gis', [KadesMvpController::class, 'bansos'])->name('bansos.index');
+    Route::get('/komunikasi', [KadesMvpController::class, 'komunikasi'])->name('komunikasi.index');
+    Route::get('/perangkat', [KadesMvpController::class, 'perangkat'])->name('perangkat.index');
 });
 
 // ── Panel Verifikasi & Laporan Surat (Sekdes / Staf Berizin) ──

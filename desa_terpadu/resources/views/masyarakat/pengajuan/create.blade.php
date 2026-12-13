@@ -178,7 +178,7 @@
             {{-- Submit --}}
             <div id="panel-submit" style="opacity:.4;pointer-events:none;transition:all .3s">
 
-                <div id="validation-banner" style="display:none;margin-bottom:12px;border-radius:12px;overflow:hidden;font-family:'Inter',sans-serif;font-size:.78rem"></div>
+                <div id="validation-banner" style="display:none;margin-bottom:12px;border-radius:12px;overflow:hidden;font-family:'Poppins',sans-serif;font-size:.78rem"></div>
 
                 <form action="{{ route('pengajuan.store') }}" method="POST" id="form-pengajuan" enctype="multipart/form-data">
                     @csrf
@@ -273,8 +273,8 @@
 
                     <div id="preview-placeholder" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px">
                         <svg width="60" height="60" fill="none" stroke="#e5e7eb" stroke-width="1" viewBox="0 0 24 24" style="margin-bottom:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <p style="font-weight:700;color:#9ca3af;font-size:.95rem;font-family:'Inter',sans-serif">Preview akan muncul di sini</p>
-                        <p style="font-size:.78rem;color:#c0cad7;margin-top:6px;font-family:'Inter',sans-serif">Pilih jenis surat untuk memulai</p>
+                        <p style="font-weight:700;color:#9ca3af;font-size:.95rem;font-family:'Poppins',sans-serif">Preview akan muncul di sini</p>
+                        <p style="font-size:.78rem;color:#c0cad7;margin-top:6px;font-family:'Poppins',sans-serif">Pilih jenis surat untuk memulai</p>
                     </div>
 
                     <div id="preview-content" style="display:none">
@@ -342,7 +342,7 @@
                 </div>
 
                 {{-- Not found notice --}}
-                <div id="preview-notfound" style="display:none;background:#fef9c3;border:1.5px solid #fde68a;border-radius:10px;padding:11px 16px;margin-top:12px;font-size:.78rem;color:#92400e;font-family:'Inter',sans-serif;align-items:center;gap:8px">
+                <div id="preview-notfound" style="display:none;background:#fef9c3;border:1.5px solid #fde68a;border-radius:10px;padding:11px 16px;margin-top:12px;font-size:.78rem;color:#92400e;font-family:'Poppins',sans-serif;align-items:center;gap:8px">
                     <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20" style="flex-shrink:0"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
                     Template belum tersedia untuk jenis surat ini. Pengajuan tetap bisa dikirim.
                 </div>

@@ -8,7 +8,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -22,7 +22,7 @@
         }
         html, body {
             height: 100%;
-            font-family: 'Inter', system-ui, sans-serif;
+            font-family: 'Poppins', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
             background: #f1f5f9;
         }
@@ -153,7 +153,7 @@
             border: 1.5px solid #e2e8f0;
             border-radius: 9px;
             font-size: .875rem;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Poppins', sans-serif;
             color: #0f172a;
             background: #fff;
             outline: none;
@@ -170,7 +170,7 @@
             padding: 12px;
             background: #1e40af;
             color: #fff;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Poppins', sans-serif;
             font-weight: 700;
             font-size: .875rem;
             border: none;

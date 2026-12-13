@@ -184,7 +184,7 @@
             </div>
 
             <div id="panel-submit" style="opacity:1;pointer-events:all;transition:all .3s">
-                <div id="validation-banner" style="display:none;margin-bottom:12px;border-radius:12px;overflow:hidden;font-family:'Inter',sans-serif;font-size:.78rem"></div>
+                <div id="validation-banner" style="display:none;margin-bottom:12px;border-radius:12px;overflow:hidden;font-family:'Poppins',sans-serif;font-size:.78rem"></div>
 
                 <form action="{{ route('pengajuan.update', $pengajuan->id_pengajuan_surat) }}" method="POST" id="form-pengajuan" enctype="multipart/form-data">
                     @csrf
@@ -287,7 +287,7 @@
                 <div id="preview-paper" style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:48px 56px;box-shadow:0 4px 24px rgba(0,0,0,.12);font-family:'Times New Roman',serif;min-height:600px;position:relative">
 
                     <div id="preview-placeholder" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px">
-                        <p style="font-weight:700;color:#9ca3af;font-size:.95rem;font-family:'Inter',sans-serif">Memuat preview...</p>
+                        <p style="font-weight:700;color:#9ca3af;font-size:.95rem;font-family:'Poppins',sans-serif">Memuat preview...</p>
                     </div>
 
                     <div id="preview-content" style="display:none">
@@ -345,7 +345,7 @@
                     </div>
                 </div>
 
-                <div id="preview-notfound" style="display:none;background:#fef9c3;border:1.5px solid #fde68a;border-radius:10px;padding:11px 16px;margin-top:12px;font-size:.78rem;color:#92400e;font-family:'Inter',sans-serif;align-items:center;gap:8px">
+                <div id="preview-notfound" style="display:none;background:#fef9c3;border:1.5px solid #fde68a;border-radius:10px;padding:11px 16px;margin-top:12px;font-size:.78rem;color:#92400e;font-family:'Poppins',sans-serif;align-items:center;gap:8px">
                     Template belum tersedia untuk jenis surat ini. Pengajuan tetap bisa dikirim.
                 </div>
             </div>
