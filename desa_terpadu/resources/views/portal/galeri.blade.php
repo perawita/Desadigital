@@ -101,48 +101,62 @@
         $galeriTags = $visibleGaleri->pluck('tag')->unique()->values();
     @endphp
 
-    <section id="galeri-desa" class="bg-gradient-to-b from-slate-50 via-white to-green-50/40 py-14 sm:py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-                <div>
-                    <div class="inline-flex items-center gap-2 bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-3">
-                        <span class="w-1.5 h-1.5 rounded-full bg-green-600"></span>
-                        <span>Informasi &bull; Dokumentasi Visual</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight">Galeri {{ $portal->nama_desa }}</h1>
-                    <p class="text-slate-600 text-sm sm:text-base mt-1.5 max-w-2xl">Potret kebersamaan warga, suasana pelayanan balai desa, karya UMKM unggulan, dan pesona alam daerah.</p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">
-                        <svg class="w-4 h-4 text-green-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        <span><span id="galeri-count-visible">{{ $visibleGaleri->count() }}</span> Dokumentasi</span>
-                    </span>
-                    <a href="{{ route('portal.pariwisata.index') }}" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-green-800 hover:bg-green-900 text-white text-xs sm:text-sm font-semibold transition shadow-sm whitespace-nowrap">
-                        <span>Jelajahi Wisata &amp; UMKM</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
+    <x-portal-page-hero
+        eyebrow="Informasi &bull; Dokumentasi Visual"
+        :title="'Galeri ' . $portal->nama_desa"
+        description="Potret kebersamaan warga, suasana pelayanan balai desa, karya UMKM unggulan, dan pesona alam daerah."
+        :breadcrumbs="[
+            ['label' => 'Beranda', 'url' => route('portal')],
+            ['label' => 'Informasi'],
+            ['label' => 'Galeri Desa'],
+        ]"
+    >
+        <x-slot:aside>
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/[0.08] text-xs font-semibold text-white/90">
+                    <span id="galeri-count-visible" class="font-mono font-bold text-[#A5CE58] tabular-nums">{{ $visibleGaleri->count() }}</span>
+                    <span>Dokumentasi</span>
+                </span>
+                <x-portal-action-card
+                    :href="route('portal.pariwisata.index')"
+                    variant="pariwisata"
+                    title="Wisata & UMKM"
+                    subtitle="Jelajahi potensi desa"
+                    :compact="true"
+                    class="w-full sm:w-auto"
+                />
             </div>
+        </x-slot:aside>
+    </x-portal-page-hero>
+
+    <section id="galeri-desa" class="bg-[#F6FBF7]/50 py-10 sm:py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             @if($galeriTags->count() > 1)
-                <div class="flex flex-wrap items-center gap-2 mb-7" role="group" aria-label="Filter kategori galeri">
-                    <button type="button"
-                            data-galeri-filter="all"
-                            aria-pressed="true"
-                            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-green-800 text-white shadow-sm transition cursor-pointer">
-                        Semua ({{ $visibleGaleri->count() }})
-                    </button>
-                    @foreach($galeriTags as $tag)
+                <div class="border-b border-slate-200/90 pb-3 mb-7">
+                    <nav class="flex items-center gap-5 sm:gap-7 overflow-x-auto pb-1 -mb-1 no-scrollbar" role="tablist" aria-label="Filter kategori galeri">
                         <button type="button"
-                                data-galeri-filter="{{ $tag }}"
-                                aria-pressed="false"
-                                class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-green-400 hover:text-green-800 transition cursor-pointer">
-                            {{ $tag }}
+                                role="tab"
+                                data-galeri-filter="all"
+                                aria-selected="true"
+                                class="group relative pb-3 inline-flex items-center gap-2 text-sm font-bold text-[#07352D] whitespace-nowrap transition cursor-pointer">
+                            <span>Semua</span>
+                            <span data-tab-badge class="text-xs font-mono font-bold text-[#0C4D41] tabular-nums">{{ $visibleGaleri->count() }}</span>
+                            <span data-tab-line class="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#07352D] transition-all duration-200"></span>
                         </button>
-                    @endforeach
+                        @foreach($galeriTags as $tag)
+                            @php $tagCount = $visibleGaleri->where('tag', $tag)->count(); @endphp
+                            <button type="button"
+                                    role="tab"
+                                    data-galeri-filter="{{ $tag }}"
+                                    aria-selected="false"
+                                    class="group relative pb-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#07352D] whitespace-nowrap transition cursor-pointer">
+                                <span>{{ $tag }}</span>
+                                <span data-tab-badge class="text-xs font-mono font-semibold text-slate-400 group-hover:text-[#0C4D41] tabular-nums">{{ $tagCount }}</span>
+                                <span data-tab-line class="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#07352D] opacity-0 scale-x-75 transition-all duration-200"></span>
+                            </button>
+                        @endforeach
+                    </nav>
                 </div>
             @endif
 
@@ -173,18 +187,18 @@
                             data-galeri-title="{{ $g['title'] }}"
                             data-galeri-desc="{{ $g['desc'] }}"
                             data-bento-class="{{ $bentoTileClass }}"
-                            class="group relative w-full h-full {{ $bentoTileClass }} rounded-2xl overflow-hidden bg-green-950 text-left shadow-sm hover:shadow-xl ring-1 ring-black/5 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                            class="group relative w-full h-full {{ $bentoTileClass }} rounded-lg overflow-hidden bg-[#07352D] text-left ring-1 ring-inset ring-[#07352D]/10 transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#A5CE58]">
                         <img src="{{ $g['src'] }}"
                              alt="{{ $g['title'] }}"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                             class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
 
-                        <div class="absolute inset-0 bg-gradient-to-t from-green-950/90 via-green-950/30 to-black/15 group-hover:from-green-950/95 transition-colors duration-300"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#07352D]/85 via-[#07352D]/20 to-transparent"></div>
 
                         <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-sm {{ $isHeroTile ? 'bg-yellow-400 text-green-950' : 'bg-white/90 backdrop-blur-sm text-green-900' }}">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold {{ $isHeroTile ? 'bg-[#A5CE58] text-[#07352D]' : 'bg-white text-[#07352D]' }}">
                                 {{ $g['tag'] }}
                             </span>
-                            <span class="w-8 h-8 rounded-full bg-black/35 backdrop-blur-sm text-white/90 flex items-center justify-center group-hover:bg-yellow-400 group-hover:text-green-950 transition-colors duration-200" aria-hidden="true">
+                            <span class="w-8 h-8 rounded-md bg-[#07352D]/80 text-white flex items-center justify-center group-hover:bg-[#A5CE58] group-hover:text-[#07352D] transition-colors duration-150" aria-hidden="true">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6"/>
                                 </svg>
@@ -192,13 +206,13 @@
                         </div>
 
                         <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                            <h2 class="font-bold text-white leading-snug {{ $isHeroTile ? 'text-lg sm:text-2xl' : 'text-sm sm:text-base' }} drop-shadow-sm line-clamp-2">
+                            <h2 class="pd-display font-bold text-white leading-snug {{ $isHeroTile ? 'text-xl sm:text-2xl' : 'text-sm sm:text-base' }} line-clamp-2">
                                 {{ $g['title'] }}
                             </h2>
                             @if($isHeroTile || $isWideTile)
-                                <p class="text-xs sm:text-sm text-green-100/90 mt-1.5 line-clamp-2">{{ $g['desc'] }}</p>
+                                <p class="text-xs sm:text-sm text-white/80 mt-1.5 line-clamp-2">{{ $g['desc'] }}</p>
                             @else
-                                <p class="text-xs text-green-100/85 mt-1 line-clamp-1 opacity-90 group-hover:opacity-100 transition-opacity">{{ $g['desc'] }}</p>
+                                <p class="text-xs text-white/75 mt-1 line-clamp-1">{{ $g['desc'] }}</p>
                             @endif
                         </div>
                     </button>
@@ -207,33 +221,79 @@
         </div>
     </section>
 
-    <div id="galeri-lightbox" class="hidden fixed inset-0 w-screen h-dvh z-[9999] !m-0 bg-slate-950/90 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="galeri-lightbox-title">
-        <div class="relative max-w-5xl w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-white/10 flex flex-col">
-            <div class="px-4 sm:px-6 py-3.5 bg-slate-900/95 border-b border-white/10 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span id="galeri-lightbox-tag" class="inline-flex px-2.5 py-0.5 rounded-full bg-yellow-400 text-green-950 text-[11px] font-bold uppercase tracking-wider flex-shrink-0"></span>
-                    <span id="galeri-lightbox-counter" class="text-xs font-semibold text-slate-400 tabular-nums flex-shrink-0"></span>
+    <div id="galeri-lightbox"
+         class="hidden fixed inset-0 z-[9999] !m-0 flex justify-end bg-[#03120F]/55 backdrop-blur-[3px]"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="galeri-lightbox-title">
+        <div id="galeri-drawer-backdrop" class="flex-1 cursor-pointer" aria-hidden="true"></div>
+
+        <aside id="galeri-drawer-panel"
+               style="width: 520px; max-width: 92vw; min-width: min(340px, 100vw);"
+               class="relative h-full bg-white shadow-[0_25px_70px_-15px_rgba(3,18,15,0.45)] flex flex-col transform transition-transform duration-200 translate-x-full">
+            {{-- Left-edge Drag Handle for Resizing --}}
+            <div id="galeri-drawer-resize-handle"
+                 role="separator"
+                 aria-orientation="vertical"
+                 aria-label="Seret untuk memperbesar atau memperkecil panel galeri"
+                 title="Seret ke kiri/kanan untuk mengubah lebar"
+                 style="touch-action: none;"
+                 class="hidden sm:flex group absolute inset-y-0 -left-5 w-7 cursor-ew-resize items-center justify-end z-30 select-none">
+                <div class="w-1 h-full bg-transparent group-hover:bg-[#A5CE58] transition-colors"></div>
+                <div class="absolute right-1.5 flex items-center justify-center w-6 h-16 rounded-l-xl bg-[#07352D] shadow-lg group-hover:bg-[#0B4A3E] group-active:scale-95 transition">
+                    <div class="flex gap-1" aria-hidden="true">
+                        <span class="w-0.5 h-6 rounded-full bg-[#A5CE58]"></span>
+                        <span class="w-0.5 h-6 rounded-full bg-[#A5CE58]/75"></span>
+                    </div>
                 </div>
-                <button type="button" id="galeri-lightbox-close" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer" aria-label="Tutup galeri">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </div>
+
+            {{-- Drawer Header --}}
+            <div class="px-5 py-4 bg-gradient-to-r from-[#04231D] to-[#07352D] text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="galeri-lightbox-tag" class="inline-flex px-2.5 py-0.5 rounded-full bg-[#A5CE58] text-[#07352D] text-[11px] font-bold uppercase tracking-wider flex-shrink-0"></span>
+                    <span id="galeri-lightbox-counter" class="text-xs font-mono font-semibold text-emerald-100/80 tabular-nums flex-shrink-0"></span>
+                </div>
+                <button type="button" id="galeri-lightbox-close" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#A5CE58] text-white hover:text-[#07352D] flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Tutup galeri">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <div class="relative bg-black flex items-center justify-center h-[58vh] sm:h-[68vh] select-none">
-                <img id="galeri-lightbox-img" src="" alt="" class="max-h-full max-w-full object-contain">
-                <button type="button" id="galeri-lightbox-prev" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-yellow-400 text-white hover:text-green-950 border border-white/15 flex items-center justify-center transition cursor-pointer" aria-label="Foto sebelumnya">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <button type="button" id="galeri-lightbox-next" class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-yellow-400 text-white hover:text-green-950 border border-white/15 flex items-center justify-center transition cursor-pointer" aria-label="Foto berikutnya">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </button>
+            {{-- Drawer Body --}}
+            <div class="flex-1 overflow-y-auto p-5 space-y-5 bg-[#F6FBF7]">
+                <div class="relative rounded-2xl overflow-hidden bg-[#03120F] shadow-[0_12px_32px_-8px_rgba(3,18,15,0.28)] flex items-center justify-center min-h-[260px] select-none">
+                    <img id="galeri-lightbox-img" src="" alt="" class="w-full max-h-[52vh] object-contain">
+                    <button type="button" id="galeri-lightbox-prev" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-[#A5CE58] text-white hover:text-[#07352D] backdrop-blur-sm flex items-center justify-center transition cursor-pointer" aria-label="Foto sebelumnya">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <button type="button" id="galeri-lightbox-next" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-[#A5CE58] text-white hover:text-[#07352D] backdrop-blur-sm flex items-center justify-center transition cursor-pointer" aria-label="Foto berikutnya">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+
+                <div class="rounded-2xl bg-white p-5 shadow-[0_4px_20px_-4px_rgba(7,53,45,0.08)] space-y-2">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0C4D41]">Dokumentasi Desa</p>
+                    <h4 id="galeri-lightbox-title" class="text-lg font-extrabold text-[#07352D] leading-snug"></h4>
+                    <p id="galeri-lightbox-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+                </div>
             </div>
 
-            <div class="px-4 sm:px-6 py-4 bg-slate-900 border-t border-white/10">
-                <h4 id="galeri-lightbox-title" class="text-base sm:text-lg font-bold text-white"></h4>
-                <p id="galeri-lightbox-desc" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+            {{-- Drawer Footer --}}
+            <div class="px-5 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+                <button type="button" id="galeri-drawer-prev-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6FBF7] hover:bg-[#E8F3EC] text-[#07352D] text-xs font-bold transition cursor-pointer">
+                    <span aria-hidden="true">&larr;</span>
+                    <span>Sebelumnya</span>
+                </button>
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+                    <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">&larr;</kbd>
+                    <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">&rarr;</kbd>
+                </span>
+                <button type="button" id="galeri-drawer-next-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#07352D] hover:bg-[#0B4A3E] text-[#A5CE58] text-xs font-bold transition cursor-pointer">
+                    <span>Berikutnya</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
             </div>
-        </div>
+        </aside>
     </div>
 
     <script>
@@ -242,6 +302,10 @@
             const cards = Array.from(document.querySelectorAll('[data-galeri-card]'));
             const countEl = document.getElementById('galeri-count-visible');
             const lightbox = document.getElementById('galeri-lightbox');
+            const drawerPanel = document.getElementById('galeri-drawer-panel');
+            const drawerBackdrop = document.getElementById('galeri-drawer-backdrop');
+            const resizeHandle = document.getElementById('galeri-drawer-resize-handle');
+            const chatWidget = document.getElementById('portal-chat-widget');
             const lbImg = document.getElementById('galeri-lightbox-img');
             const lbTitle = document.getElementById('galeri-lightbox-title');
             const lbTag = document.getElementById('galeri-lightbox-tag');
@@ -249,7 +313,23 @@
             const lbCounter = document.getElementById('galeri-lightbox-counter');
             const lbPrev = document.getElementById('galeri-lightbox-prev');
             const lbNext = document.getElementById('galeri-lightbox-next');
+            const lbPrevFooter = document.getElementById('galeri-drawer-prev-btn');
+            const lbNextFooter = document.getElementById('galeri-drawer-next-btn');
             const lbClose = document.getElementById('galeri-lightbox-close');
+
+            function syncChatWidget(isOpen, disableTransition = false) {
+                if (!chatWidget) return;
+                chatWidget.style.transition = disableTransition ? 'none' : '';
+                if (!isOpen) {
+                    chatWidget.style.transform = '';
+                    chatWidget.style.zIndex = '';
+                    return;
+                }
+                const panelWidth = drawerPanel ? drawerPanel.getBoundingClientRect().width : 520;
+                const shiftLeft = Math.min(panelWidth, Math.max(0, window.innerWidth - 190));
+                chatWidget.style.transform = `translateX(-${shiftLeft}px)`;
+                chatWidget.style.zIndex = '10000';
+            }
 
             if (!cards.length) return;
 
@@ -260,14 +340,26 @@
                 const isAll = tag === 'all';
                 filterBtns.forEach((btn) => {
                     const selected = btn.getAttribute('data-galeri-filter') === tag;
-                    btn.setAttribute('aria-pressed', String(selected));
-                    btn.classList.toggle('bg-green-800', selected);
-                    btn.classList.toggle('text-white', selected);
-                    btn.classList.toggle('shadow-sm', selected);
-                    btn.classList.toggle('bg-white', !selected);
-                    btn.classList.toggle('text-slate-700', !selected);
-                    btn.classList.toggle('border', !selected);
-                    btn.classList.toggle('border-slate-200', !selected);
+                    const badge = btn.querySelector('[data-tab-badge]');
+                    const line = btn.querySelector('[data-tab-line]');
+
+                    btn.setAttribute('aria-selected', String(selected));
+                    btn.classList.toggle('font-bold', selected);
+                    btn.classList.toggle('text-[#07352D]', selected);
+                    btn.classList.toggle('font-semibold', !selected);
+                    btn.classList.toggle('text-slate-500', !selected);
+
+                    if (badge) {
+                        badge.classList.toggle('font-bold', selected);
+                        badge.classList.toggle('text-[#0C4D41]', selected);
+                        badge.classList.toggle('font-semibold', !selected);
+                        badge.classList.toggle('text-slate-400', !selected);
+                    }
+
+                    if (line) {
+                        line.classList.toggle('opacity-0', !selected);
+                        line.classList.toggle('scale-x-75', !selected);
+                    }
                 });
 
                 activeList = [];
@@ -310,13 +402,30 @@
                 const single = activeList.length <= 1;
                 if (lbPrev) lbPrev.classList.toggle('hidden', single);
                 if (lbNext) lbNext.classList.toggle('hidden', single);
+                if (lbPrevFooter) lbPrevFooter.classList.toggle('hidden', single);
+                if (lbNextFooter) lbNextFooter.classList.toggle('hidden', single);
+            }
+
+            function openLightbox() {
+                if (!lightbox) return;
+                lightbox.classList.remove('hidden');
+                document.documentElement.style.overflow = 'hidden';
+                document.body.style.overflow = 'hidden';
+                requestAnimationFrame(() => {
+                    drawerPanel?.classList.remove('translate-x-full');
+                    syncChatWidget(true);
+                });
             }
 
             function closeLightbox() {
                 if (!lightbox || lightbox.classList.contains('hidden')) return;
-                lightbox.classList.add('hidden');
-                document.documentElement.style.overflow = '';
-                document.body.style.overflow = '';
+                drawerPanel?.classList.add('translate-x-full');
+                syncChatWidget(false);
+                setTimeout(() => {
+                    lightbox.classList.add('hidden');
+                    document.documentElement.style.overflow = '';
+                    document.body.style.overflow = '';
+                }, 180);
             }
 
             cards.forEach((card) => {
@@ -324,28 +433,72 @@
                     const idx = activeList.indexOf(card);
                     currentPos = idx >= 0 ? idx : 0;
                     renderLightbox();
-                    lightbox?.classList.remove('hidden');
-                    document.documentElement.style.overflow = 'hidden';
-                    document.body.style.overflow = 'hidden';
+                    openLightbox();
                 });
             });
 
-            lbPrev?.addEventListener('click', function (e) {
-                e.stopPropagation();
+            function goPrev(e) {
+                e?.stopPropagation();
                 if (!activeList.length) return;
                 currentPos = (currentPos - 1 + activeList.length) % activeList.length;
                 renderLightbox();
-            });
-            lbNext?.addEventListener('click', function (e) {
-                e.stopPropagation();
+            }
+
+            function goNext(e) {
+                e?.stopPropagation();
                 if (!activeList.length) return;
                 currentPos = (currentPos + 1) % activeList.length;
                 renderLightbox();
-            });
+            }
+
+            lbPrev?.addEventListener('click', goPrev);
+            lbPrevFooter?.addEventListener('click', goPrev);
+            lbNext?.addEventListener('click', goNext);
+            lbNextFooter?.addEventListener('click', goNext);
             lbClose?.addEventListener('click', closeLightbox);
+            drawerBackdrop?.addEventListener('click', closeLightbox);
             lightbox?.addEventListener('click', function (e) {
                 if (e.target === lightbox) closeLightbox();
             });
+
+            if (resizeHandle && drawerPanel) {
+                let isResizing = false;
+                let startX = 0;
+                let startWidth = 520;
+                const clampWidth = (w) => {
+                    const minW = Math.min(340, window.innerWidth);
+                    const maxW = Math.min(860, Math.floor(window.innerWidth * 0.92));
+                    return Math.max(minW, Math.min(maxW, w));
+                };
+                resizeHandle.addEventListener('pointerdown', (e) => {
+                    isResizing = true;
+                    startX = e.clientX;
+                    startWidth = drawerPanel.getBoundingClientRect().width;
+                    drawerPanel.classList.remove('transition-transform', 'duration-200');
+                    document.body.style.cursor = 'ew-resize';
+                    document.body.style.userSelect = 'none';
+                    resizeHandle.setPointerCapture?.(e.pointerId);
+                });
+                window.addEventListener('pointermove', (e) => {
+                    if (!isResizing) return;
+                    drawerPanel.style.width = clampWidth(startWidth + (startX - e.clientX)) + 'px';
+                    syncChatWidget(true, true);
+                });
+                window.addEventListener('pointerup', () => {
+                    if (!isResizing) return;
+                    isResizing = false;
+                    drawerPanel.classList.add('transition-transform', 'duration-200');
+                    syncChatWidget(true, false);
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                });
+                window.addEventListener('resize', () => {
+                    if (lightbox && !lightbox.classList.contains('hidden')) {
+                        drawerPanel.style.width = clampWidth(drawerPanel.getBoundingClientRect().width) + 'px';
+                        syncChatWidget(true, true);
+                    }
+                });
+            }
             document.addEventListener('keydown', function (e) {
                 if (!lightbox || lightbox.classList.contains('hidden')) return;
                 if (e.key === 'Escape') closeLightbox();

@@ -81,8 +81,37 @@ class PublicPortalController extends Controller
     {
         $portal = PortalSetting::getSettings();
         $strukturOrganisasi = PerangkatDesa::getStrukturOrganisasi();
+        $indeksDesa = PortalSetting::getIndeksDesaStats();
 
-        return view('portal.desa.index', compact('portal', 'strukturOrganisasi'));
+        return view('portal.desa.index', compact('portal', 'strukturOrganisasi', 'indeksDesa'));
+    }
+
+    public function transparansi()
+    {
+        $portal = PortalSetting::getSettings();
+        $indeksDesa = PortalSetting::getIndeksDesaStats();
+
+        $sebaranDusun = \Illuminate\Support\Facades\Schema::hasTable('penduduks')
+            ? \App\Models\Penduduk::selectRaw("COALESCE(NULLIF(TRIM(dusun), ''), 'Belum Terdata') as nama_dusun, COUNT(*) as total")
+                ->groupBy('nama_dusun')
+                ->orderByDesc('total')
+                ->get()
+            : collect();
+
+        $sebaranPendidikan = \Illuminate\Support\Facades\Schema::hasTable('penduduks')
+            ? \App\Models\Penduduk::selectRaw("COALESCE(NULLIF(TRIM(pendidikan), ''), 'Lainnya') as tingkat, COUNT(*) as total")
+                ->groupBy('tingkat')
+                ->orderByDesc('total')
+                ->take(6)
+                ->get()
+            : collect();
+
+        return view('portal.transparansi', compact(
+            'portal',
+            'indeksDesa',
+            'sebaranDusun',
+            'sebaranPendidikan'
+        ));
     }
 
     public function madingIndex()

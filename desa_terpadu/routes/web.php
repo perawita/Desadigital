@@ -38,12 +38,16 @@ use App\Http\Controllers\Portal\PublicPortalController;
 use App\Http\Controllers\Sekdes\DashboardController as SekdesDashboardController;
 use App\Http\Controllers\StorageFileController;
 use App\Http\Controllers\VerifikasiSuratController;
+use App\Models\MadingDesa;
+use App\Models\Pariwisata;
 use App\Models\PengajuanSurat;
 use App\Models\PerangkatDesa;
 use App\Models\PortalSetting;
 use App\Models\TemplateSurat;
+use App\Models\Umkm;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 // ── Public Portal & Verifikasi QR ──
 Route::get('/', function (\Illuminate\Http\Request $request) {
@@ -52,18 +56,42 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
     }
 
     $portal = PortalSetting::getSettings();
-    $layananTemplates = \Illuminate\Support\Facades\Schema::hasTable('template_surats')
+    $layananTemplates = Schema::hasTable('template_surats')
         ? TemplateSurat::with('jenisSurat')
             ->where('status', 'Aktif')
             ->orderBy('id_template_surat')
             ->get()
         : collect();
     $strukturOrganisasi = PerangkatDesa::getStrukturOrganisasi();
+    $pariwisataCount = Schema::hasTable('pariwisatas') ? Pariwisata::published()->count() : 0;
+    $pariwisataPreview = Schema::hasTable('pariwisatas')
+        ? Pariwisata::published()->orderByDesc('id_pariwisata')->take(3)->get()
+        : collect();
+    $umkmCount = Schema::hasTable('umkms') ? Umkm::published()->count() : 0;
+    $umkmPreview = Schema::hasTable('umkms')
+        ? Umkm::published()->orderByDesc('id_umkm')->take(3)->get()
+        : collect();
+    $madingCount = Schema::hasTable('mading_desas') ? MadingDesa::published()->count() : 0;
+    $madingPreview = Schema::hasTable('mading_desas')
+        ? MadingDesa::published()
+            ->orderByDesc('tanggal_terbit')
+            ->orderByDesc('id_mading')
+            ->take(4)
+            ->get()
+        : collect();
+    $indeksDesa = PortalSetting::getIndeksDesaStats();
 
     return view('welcome', compact(
         'portal',
         'layananTemplates',
-        'strukturOrganisasi'
+        'strukturOrganisasi',
+        'pariwisataCount',
+        'pariwisataPreview',
+        'umkmCount',
+        'umkmPreview',
+        'madingCount',
+        'madingPreview',
+        'indeksDesa'
     ));
 })->name('portal');
 
@@ -71,6 +99,7 @@ Route::get('/verifikasi/{kode}', [VerifikasiSuratController::class, 'show'])->na
 
 // ── Portal Informasi Publik (Desa, UMKM, Pariwisata, Galeri, Kontak Darurat, Asisten Chat) ──
 Route::get('/profil-desa', [PublicPortalController::class, 'profilDesa'])->name('portal.desa');
+Route::get('/transparansi', [PublicPortalController::class, 'transparansi'])->name('portal.transparansi');
 Route::get('/mading', [PublicPortalController::class, 'madingIndex'])->name('portal.mading.index');
 Route::get('/mading/{id}', [PublicPortalController::class, 'madingShow'])->whereNumber('id')->name('portal.mading.show');
 Route::get('/galeri', [PublicPortalController::class, 'galeri'])->name('portal.galeri.index');

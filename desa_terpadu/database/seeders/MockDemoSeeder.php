@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
 use App\Models\PengajuanSurat;
+use App\Models\PerangkatDesa;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -213,6 +214,86 @@ class MockDemoSeeder extends Seeder
             }
         }
 
+        $this->seedMockPerangkatDesa();
+
         $this->command?->info('MockDemoSeeder (desa_terpadu) selesai dijalankan.');
+    }
+
+    private function seedMockPerangkatDesa(): void
+    {
+        $kades = PerangkatDesa::firstOrCreate(
+            ['kelompok' => PerangkatDesa::KELOMPOK_PIMPINAN, 'jabatan' => 'Kepala Desa'],
+            ['nama_pegawai' => 'Wayan Sudarmawan', 'nipd' => '19780412 201901 1 001', 'urutan' => 1, 'aktif' => true]
+        );
+        if (empty($kades->nama_pegawai) || empty($kades->nipd)) {
+            $kades->update([
+                'nama_pegawai' => $kades->nama_pegawai ?: 'Wayan Sudarmawan',
+                'nipd' => $kades->nipd ?: '19780412 201901 1 001',
+                'aktif' => true,
+            ]);
+        }
+
+        $sekdes = PerangkatDesa::firstOrCreate(
+            ['kelompok' => PerangkatDesa::KELOMPOK_SEKRETARIAT, 'jabatan' => 'Sekretaris Desa'],
+            ['nama_pegawai' => 'Andi Pratama, S.Sos', 'nipd' => '19860315 201502 1 001', 'parent_id' => $kades->id_perangkat, 'urutan' => 1, 'aktif' => true]
+        );
+        $sekdes->update([
+            'nama_pegawai' => $sekdes->nama_pegawai ?: 'Andi Pratama, S.Sos',
+            'nipd' => $sekdes->nipd ?: '19860315 201502 1 001',
+            'parent_id' => $kades->id_perangkat,
+            'urutan' => 1,
+            'aktif' => true,
+        ]);
+
+        $mockEntries = [
+            // Sekretariat / Kepala Urusan & Staf Sekretariat
+            ['kelompok' => PerangkatDesa::KELOMPOK_SEKRETARIAT, 'jabatan' => 'Kaur Tata Usaha & Umum', 'nama_pegawai' => 'Siti Aminah, S.AP', 'nipd' => '19900722 201803 2 002', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 2],
+            ['kelompok' => PerangkatDesa::KELOMPOK_SEKRETARIAT, 'jabatan' => 'Kaur Keuangan', 'nama_pegawai' => 'Budi Santoso, S.E.', 'nipd' => '19891104 201701 1 003', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 3],
+            ['kelompok' => PerangkatDesa::KELOMPOK_SEKRETARIAT, 'jabatan' => 'Kaur Perencanaan', 'nama_pegawai' => 'Rina Kusumawati, S.T.', 'nipd' => '19920518 201904 2 004', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 4],
+            ['kelompok' => PerangkatDesa::KELOMPOK_SEKRETARIAT, 'jabatan' => 'Bendahara Desa', 'nama_pegawai' => 'Dian Permatasari, A.Md', 'nipd' => '19910812 201902 2 016', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 5],
+            ['kelompok' => PerangkatDesa::KELOMPOK_SEKRETARIAT, 'jabatan' => 'Staf Sekretariat & Persuratan', 'nama_pegawai' => 'Fajar Nugroho', 'nipd' => '19950219 202006 1 017', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 6],
+            ['kelompok' => PerangkatDesa::KELOMPOK_SEKRETARIAT, 'jabatan' => 'Staf Perencanaan & Musrenbang', 'nama_pegawai' => 'Nadia Safitri, S.PWK', 'nipd' => '19960708 202104 2 018', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 7],
+            ['kelompok' => PerangkatDesa::KELOMPOK_SEKRETARIAT, 'jabatan' => 'Staf Umum & Perlengkapan', 'nama_pegawai' => 'Bagus Prasetyo', 'nipd' => '19931127 201909 1 019', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 8],
+
+            // Pelaksana Teknis (Kasi), Kewilayahan (Kepala Dusun), & Staf Desa
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Staf Desa', 'nama_pegawai' => 'Dewi Lestari, A.Md', 'nipd' => '19940810 202001 2 005', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 1],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kasi Pemerintahan', 'nama_pegawai' => 'Hendra Wijaya, S.IP', 'nipd' => '19870914 201602 1 006', 'wilayah' => null, 'parent_id' => $kades->id_perangkat, 'urutan' => 2],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kasi Kesejahteraan', 'nama_pegawai' => 'Nurul Hidayah, S.Pd', 'nipd' => '19910228 201805 2 007', 'wilayah' => null, 'parent_id' => $kades->id_perangkat, 'urutan' => 3],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kasi Pelayanan', 'nama_pegawai' => 'Agus Setiawan, S.Kom', 'nipd' => '19930611 201908 1 008', 'wilayah' => null, 'parent_id' => $kades->id_perangkat, 'urutan' => 4],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kepala Dusun I', 'nama_pegawai' => 'Slamet Riyadi', 'nipd' => '19820403 201201 1 009', 'wilayah' => 'Dusun Krajan', 'parent_id' => $kades->id_perangkat, 'urutan' => 5],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kepala Dusun II', 'nama_pegawai' => 'Supriyanto', 'nipd' => '19841219 201403 1 010', 'wilayah' => 'Dusun Ponggok', 'parent_id' => $kades->id_perangkat, 'urutan' => 6],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kepala Dusun III', 'nama_pegawai' => 'Eko Prasetyo', 'nipd' => '19880825 201607 1 011', 'wilayah' => 'Dusun Jeblog', 'parent_id' => $kades->id_perangkat, 'urutan' => 7],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kepala Dusun IV', 'nama_pegawai' => 'Hartono', 'nipd' => '19850117 201501 1 012', 'wilayah' => 'Dusun Umbul', 'parent_id' => $kades->id_perangkat, 'urutan' => 8],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kepala Dusun V', 'nama_pegawai' => 'Mulyono', 'nipd' => '19830614 201305 1 020', 'wilayah' => 'Dusun Kradenan', 'parent_id' => $kades->id_perangkat, 'urutan' => 9],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Kepala Dusun VI', 'nama_pegawai' => 'Sutrisno', 'nipd' => '19861029 201508 1 021', 'wilayah' => 'Dusun Sidorejo', 'parent_id' => $kades->id_perangkat, 'urutan' => 10],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Staf Administrasi & Arsip', 'nama_pegawai' => 'Putri Wulandari', 'nipd' => '19960421 202102 2 013', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 11],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Staf Operator SID & Layanan', 'nama_pegawai' => 'Rizky Ramadhan, S.Kom', 'nipd' => '19971009 202201 1 014', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 12],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Staf Keuangan & Aset', 'nama_pegawai' => 'Fitri Handayani, A.Md', 'nipd' => '19950312 202106 2 015', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 13],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Staf Pelayanan Kependudukan', 'nama_pegawai' => 'Wahyu Kurniawan', 'nipd' => '19940507 202003 1 022', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 14],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Staf Pemberdayaan & UMKM', 'nama_pegawai' => 'Lilis Suryani, S.E.', 'nipd' => '19930916 202101 2 023', 'wilayah' => null, 'parent_id' => $sekdes->id_perangkat, 'urutan' => 15],
+            ['kelompok' => PerangkatDesa::KELOMPOK_STAF, 'jabatan' => 'Staf Keamanan & Linmas', 'nama_pegawai' => 'Ahmad Fauzi', 'nipd' => '19890425 201807 1 024', 'wilayah' => null, 'parent_id' => $kades->id_perangkat, 'urutan' => 16],
+        ];
+
+        foreach ($mockEntries as $entry) {
+            $record = PerangkatDesa::firstOrCreate(
+                ['kelompok' => $entry['kelompok'], 'jabatan' => $entry['jabatan']],
+                [
+                    'nama_pegawai' => $entry['nama_pegawai'],
+                    'nipd' => $entry['nipd'],
+                    'wilayah' => $entry['wilayah'],
+                    'parent_id' => $entry['parent_id'],
+                    'urutan' => $entry['urutan'],
+                    'aktif' => true,
+                ]
+            );
+            $record->update([
+                'nama_pegawai' => $record->nama_pegawai ?: $entry['nama_pegawai'],
+                'nipd' => $record->nipd ?: $entry['nipd'],
+                'wilayah' => $record->wilayah ?: $entry['wilayah'],
+                'parent_id' => $entry['parent_id'],
+                'urutan' => $entry['urutan'],
+                'aktif' => true,
+            ]);
+        }
     }
 }

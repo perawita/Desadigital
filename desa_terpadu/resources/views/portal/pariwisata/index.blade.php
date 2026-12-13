@@ -3,21 +3,48 @@
 @section('title', 'Pariwisata Desa — ' . $portal->nama_desa)
 
 @section('content')
-<div class="bg-gradient-to-br from-green-800 to-green-900 text-white py-12">
-    <div class="max-w-7xl mx-auto px-6">
-        <h1 class="text-3xl sm:text-4xl font-bold">Pariwisata {{ $portal->nama_desa }}</h1>
-        <p class="text-green-100 mt-2">Jelajahi destinasi wisata, informasi pengelola, lokasi, serta galeri wisata desa.</p>
-        <form method="GET" action="{{ route('portal.pariwisata.index') }}" class="mt-6 flex flex-wrap gap-3">
-            <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama wisata, pengelola, atau lokasi..."
-                   class="px-4 py-2.5 rounded-xl text-gray-900 bg-white w-full sm:w-80 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-yellow-400 text-green-950 font-bold text-sm hover:bg-yellow-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300 transition shadow-sm cursor-pointer">Cari</button>
-        </form>
-    </div>
-</div>
+<x-portal-page-hero
+    eyebrow="Unggulan Daerah"
+    :title="'Pariwisata ' . $portal->nama_desa"
+    description="Jelajahi destinasi wisata, informasi pengelola, lokasi, serta galeri wisata desa."
+    :breadcrumbs="[
+        ['label' => 'Beranda', 'url' => route('portal')],
+        ['label' => 'Potensi Desa'],
+        ['label' => 'Pariwisata'],
+    ]"
+    :flush-bottom="true"
+>
+    <x-slot:aside>
+        <x-portal-action-card
+            :href="route('portal.umkm.index')"
+            variant="umkm"
+            title="Lihat UMKM Desa"
+            subtitle="Produk & pelaku usaha warga"
+            :compact="true"
+            class="w-full sm:w-auto"
+        />
+    </x-slot:aside>
 
-<div class="max-w-7xl mx-auto px-6 py-10">
+    <x-slot:bottom>
+        <form method="GET" action="{{ route('portal.pariwisata.index') }}" class="py-5 border-t border-white/10 flex flex-wrap items-center gap-3">
+            <div class="w-full sm:w-80">
+                <x-portal-search-field
+                    id="pariwisata-search"
+                    name="q"
+                    :value="$search"
+                    placeholder="Cari nama wisata, pengelola, atau lokasi..."
+                    aria-label="Cari destinasi pariwisata"
+                    surface="dark"
+                />
+            </div>
+            <button type="submit" class="h-11 px-6 rounded-lg bg-[#A5CE58] text-[#07352D] font-bold text-sm hover:bg-[#b8de70] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer">Cari</button>
+        </form>
+    </x-slot:bottom>
+</x-portal-page-hero>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     @if($pariwisatas->isEmpty())
-        <div class="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-500">
+        <div class="bg-white rounded-lg ring-1 ring-inset ring-[#07352D]/12 p-12 text-center text-sm text-slate-600">
             Belum ada destinasi pariwisata yang dipublikasikan.
         </div>
     @else

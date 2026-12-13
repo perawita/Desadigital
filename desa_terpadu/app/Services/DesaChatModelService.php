@@ -182,7 +182,7 @@ class DesaChatModelService
             return 'Saat ini belum ada data UMKM yang dipublikasikan.';
         }
 
-        $lines = ['🛍️ **Informasi UMKM Desa (Publik):**'];
+        $lines = ['**Informasi UMKM Desa (Publik):**'];
         foreach ($items as $umkm) {
             $produkList = collect($umkm->produk ?? [])
                 ->map(fn ($p) => is_array($p) ? ($p['nama'] ?? '') : (string) $p)
@@ -207,7 +207,7 @@ class DesaChatModelService
             return 'Saat ini belum ada data pariwisata yang dipublikasikan.';
         }
 
-        $lines = ['🏞️ **Informasi Pariwisata Desa (Publik):**'];
+        $lines = ['**Informasi Pariwisata Desa (Publik):**'];
         foreach ($items as $wisata) {
             $tiket = $wisata->harga_tiket ? " | Tiket: {$wisata->harga_tiket}" : '';
             $jam = $wisata->jam_buka ? " | Jam: {$wisata->jam_buka}" : '';
@@ -233,7 +233,7 @@ class DesaChatModelService
             return 'Belum ada informasi mading desa yang dipublikasikan.';
         }
 
-        $lines = ['📰 **Mading Desa Terbaru:**'];
+        $lines = ['**Mading Desa Terbaru:**'];
         foreach ($items as $mading) {
             $tgl = $mading->tanggal_terbit ? $mading->tanggal_terbit->format('d/m/Y') : '-';
             $ringkasan = $mading->ringkasan ?: Str::limit(strip_tags((string) $mading->konten), 120);
@@ -309,7 +309,7 @@ class DesaChatModelService
             return 'Informasi potensi desa saat ini tidak dipublikasikan.';
         }
 
-        return "🌱 **{$portal->potensi_judul}:**\n{$portal->potensi_konten}";
+        return "**{$portal->potensi_judul}:**\n{$portal->potensi_konten}";
     }
 
     private function answerPerekonomian(PortalSetting $portal): string
@@ -323,7 +323,7 @@ class DesaChatModelService
 
     private function answerProfilDanLayanan(PortalSetting $portal): string
     {
-        $lines = ["🏡 **{$portal->nama_desa}**"];
+        $lines = ["**{$portal->nama_desa}**"];
 
         if ($portal->tentang_aktif && $portal->tentang_konten_kiri) {
             $lines[] = Str::limit($portal->tentang_konten_kiri, 300);
@@ -349,7 +349,7 @@ class DesaChatModelService
 
     private function defaultHelpMessage(PortalSetting $portal): string
     {
-        return "Halo! Saya Asisten Model **{$portal->nama_desa}**. Saya hanya dapat memberikan informasi publik desa dari database, antara lain:\n"
+        return "Halo! Saya Asisten Model **{$portal->nama_desa}**. Saya hanya dapat memberikan informasi publik desa, antara lain:\n"
             . "- **Profil Desa** (Tentang, Struktural, Geografis, Visi Misi, Potensi, Perekonomian, Mading)\n"
             . "- **UMKM Desa** (produk, lokasi, kontak penjual)\n"
             . "- **Pariwisata Desa** (lokasi, pengelola, jam buka, tiket)\n"

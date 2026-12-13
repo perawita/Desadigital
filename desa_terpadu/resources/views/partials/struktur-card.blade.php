@@ -8,71 +8,176 @@
     $isPimpinan = $variant === 'pimpinan';
     $isSekretaris = $variant === 'sekretaris';
     $fotoUrl = $item->display_foto_url;
+    $displayName = trim((string) ($item->nama_pegawai ?? ''));
+    $initials = collect(preg_split('/\s+/', $displayName ?: $item->jabatan))
+        ->filter()
+        ->take(2)
+        ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
+        ->implode('');
 
-    $cardClass = match ($variant) {
-        'pimpinan' => 'bg-gradient-to-b from-green-800 to-green-700 text-white border-2 border-yellow-400 shadow-lg px-6 py-6 w-full max-w-xs',
-        'sekretaris' => 'bg-white text-gray-800 border-2 border-green-700 border-t-4 border-t-yellow-400 shadow-md px-5 py-5 w-full max-w-xs',
-        default => 'bg-white text-gray-800 border border-green-200 border-t-4 border-t-green-700 hover:border-green-400 hover:shadow-md shadow-sm px-4 py-5 w-full h-full',
-    };
+    $eyebrow = collect([$badgeLabel, $item->wilayah ?? null])
+        ->filter()
+        ->implode(' · ');
 
-    $avatarSizeClass = ($isPimpinan || $isSekretaris) ? 'w-24 h-24' : 'w-20 h-20';
-
-    $avatarClass = match ($variant) {
-        'pimpinan' => 'bg-green-900/60 ring-[3px] ring-yellow-400 text-yellow-300 shadow-md',
-        'sekretaris' => 'bg-green-50 ring-[3px] ring-yellow-400 text-green-700 shadow-sm',
-        default => 'bg-green-50 ring-2 ring-green-200 text-green-700 shadow-sm',
-    };
-
-    $badgeClass = match ($variant) {
-        'pimpinan' => 'bg-yellow-400 text-green-900',
-        'sekretaris' => 'bg-green-100 text-green-800 border border-green-200',
-        default => 'bg-green-50 text-green-700 border border-green-200',
-    };
+    $kelompokLabel = $badgeLabel ?? ($isPimpinan ? 'Pimpinan Desa' : ($isSekretaris ? 'Sekretariat Desa' : 'Perangkat Desa'));
 @endphp
 
-<div class="group rounded-2xl transition duration-200 flex flex-col items-center text-center {{ $cardClass }}">
-    @if($fotoUrl)
-        <button type="button"
-                data-struktur-foto="{{ $fotoUrl }}"
-                data-struktur-nama="{{ $item->nama_pegawai ?: $item->jabatan }}"
-                data-struktur-jabatan="{{ $item->jabatan }}"
-                data-struktur-nipd="{{ $item->nipd ?? '' }}"
-                class="relative {{ $avatarSizeClass }} rounded-2xl overflow-hidden flex items-center justify-center mb-3.5 flex-shrink-0 cursor-zoom-in {{ $avatarClass }}"
-                aria-label="Perbesar foto {{ $item->nama_pegawai ?: $item->jabatan }}">
-            <img src="{{ $fotoUrl }}"
-                 alt="{{ $item->nama_pegawai ?: $item->jabatan }}"
-                 class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
-        </button>
-    @else
-        <div class="{{ $avatarSizeClass }} rounded-2xl overflow-hidden flex items-center justify-center mb-3.5 flex-shrink-0 {{ $avatarClass }}">
-            <svg class="{{ ($isPimpinan || $isSekretaris) ? 'w-10 h-10' : 'w-8 h-8' }}" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-            </svg>
-        </div>
-    @endif
-
-    @if($badgeLabel)
-        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 {{ $badgeClass }}">
-            {{ $badgeLabel }}
-        </span>
-    @endif
-
-    <h4 class="font-bold leading-snug {{ $isPimpinan ? 'text-base text-white' : ($isSekretaris ? 'text-sm text-green-900' : 'text-sm text-gray-800') }}">
-        {{ $item->jabatan }}
-    </h4>
-
-    @if(!empty($item->nama_pegawai))
-        <p class="text-xs font-semibold mt-1.5 {{ $isPimpinan ? 'text-yellow-300' : 'text-green-800' }}">
-            {{ $item->nama_pegawai }}
-        </p>
-        @if(!empty($item->nipd))
-            <p class="text-[11px] mt-0.5 {{ $isPimpinan ? 'text-green-100/90' : 'text-gray-500' }}">
-                NIPD. {{ $item->nipd }}
-            </p>
+@if($isPimpinan)
+    <div @if($fotoUrl)
+             role="button"
+             tabindex="0"
+             data-struktur-foto="{{ $fotoUrl }}"
+             data-struktur-nama="{{ $displayName ?: $item->jabatan }}"
+             data-struktur-jabatan="{{ $item->jabatan }}"
+             data-struktur-nipd="{{ $item->nipd ?? '' }}"
+             data-struktur-wilayah="{{ $item->wilayah ?? '' }}"
+             data-struktur-kelompok="{{ $kelompokLabel }}"
+             aria-label="Lihat detail {{ $displayName ?: $item->jabatan }}"
+         @endif
+         class="group rounded-2xl transition duration-200 flex items-stretch gap-3.5 text-left w-full max-w-sm p-4 bg-[#07352D] text-white shadow-[0_16px_32px_-10px_rgba(7,53,45,0.34)] {{ $fotoUrl ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_20px_38px_-10px_rgba(7,53,45,0.44)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CE58]' : '' }}">
+        @if($fotoUrl)
+            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-[#0B4A3E] ring-1 ring-white/25 group-hover:ring-[#A5CE58]/70 transition">
+                <img src="{{ $fotoUrl }}"
+                     alt="{{ $displayName ?: $item->jabatan }}"
+                     class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
+            </div>
+        @else
+            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#0B4A3E] text-[#A5CE58] ring-1 ring-white/20">
+                {{ $initials ?: 'KD' }}
+            </div>
         @endif
-    @else
-        <p class="text-xs italic mt-1.5 {{ $isPimpinan ? 'text-green-100/80' : 'text-gray-400' }}">
-            Nama belum diisi
-        </p>
-    @endif
-</div>
+
+        <div class="min-w-0 flex-1 flex flex-col justify-between">
+            <div>
+                @if($eyebrow !== '')
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#A5CE58]">
+                        {{ $eyebrow }}
+                    </p>
+                @endif
+                <h4 class="font-bold text-sm leading-snug mt-0.5 text-white">
+                    {{ $item->jabatan }}
+                </h4>
+                @if($displayName !== '')
+                    <p class="text-sm font-bold mt-0.5 truncate text-[#D9F1A8]">
+                        {{ $displayName }}
+                    </p>
+                @else
+                    <p class="text-xs italic mt-0.5 text-white/65">
+                        Nama belum diisi
+                    </p>
+                @endif
+            </div>
+
+            @if(!empty($item->nipd))
+                <div class="pt-1.5 mt-1.5 border-t border-white/15 text-[11px] font-mono tabular-nums truncate text-white/75">
+                    NIPD. {{ $item->nipd }}
+                </div>
+            @endif
+        </div>
+    </div>
+@elseif($isSekretaris)
+    <div @if($fotoUrl)
+             role="button"
+             tabindex="0"
+             data-struktur-foto="{{ $fotoUrl }}"
+             data-struktur-nama="{{ $displayName ?: $item->jabatan }}"
+             data-struktur-jabatan="{{ $item->jabatan }}"
+             data-struktur-nipd="{{ $item->nipd ?? '' }}"
+             data-struktur-wilayah="{{ $item->wilayah ?? '' }}"
+             data-struktur-kelompok="{{ $kelompokLabel }}"
+             aria-label="Lihat detail {{ $displayName ?: $item->jabatan }}"
+         @endif
+         class="group rounded-2xl transition duration-200 flex items-stretch gap-3.5 text-left w-full max-w-sm p-4 bg-white text-slate-900 shadow-[0_6px_22px_-6px_rgba(7,53,45,0.12)] {{ $fotoUrl ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-10px_rgba(7,53,45,0.20)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#07352D]' : '' }}">
+        @if($fotoUrl)
+            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200 group-hover:ring-[#07352D]/40 transition">
+                <img src="{{ $fotoUrl }}"
+                     alt="{{ $displayName ?: $item->jabatan }}"
+                     class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
+            </div>
+        @else
+            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#F6FBF7] text-[#07352D] ring-1 ring-slate-200">
+                {{ $initials ?: 'SD' }}
+            </div>
+        @endif
+
+        <div class="min-w-0 flex-1 flex flex-col justify-between">
+            <div>
+                @if($eyebrow !== '')
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                        {{ $eyebrow }}
+                    </p>
+                @endif
+                <h4 class="font-bold text-sm leading-snug mt-0.5 text-[#07352D]">
+                    {{ $item->jabatan }}
+                </h4>
+                @if($displayName !== '')
+                    <p class="text-sm font-bold mt-0.5 truncate text-slate-900">
+                        {{ $displayName }}
+                    </p>
+                @else
+                    <p class="text-xs italic mt-0.5 text-slate-400">
+                        Nama belum diisi
+                    </p>
+                @endif
+            </div>
+
+            @if(!empty($item->nipd))
+                <div class="pt-1.5 mt-1.5 border-t border-slate-100 text-[11px] font-mono tabular-nums truncate text-slate-500">
+                    NIPD. {{ $item->nipd }}
+                </div>
+            @endif
+        </div>
+    </div>
+@else
+    <div @if($fotoUrl)
+             role="button"
+             tabindex="0"
+             data-struktur-foto="{{ $fotoUrl }}"
+             data-struktur-nama="{{ $displayName ?: $item->jabatan }}"
+             data-struktur-jabatan="{{ $item->jabatan }}"
+             data-struktur-nipd="{{ $item->nipd ?? '' }}"
+             data-struktur-wilayah="{{ $item->wilayah ?? '' }}"
+             data-struktur-kelompok="{{ $kelompokLabel }}"
+             aria-label="Lihat detail {{ $displayName ?: $item->jabatan }}"
+         @endif
+         class="group rounded-2xl transition duration-200 flex items-start gap-3.5 text-left p-4 bg-white shadow-[0_4px_20px_-4px_rgba(7,53,45,0.08)] h-full {{ $fotoUrl ? 'cursor-pointer hover:shadow-[0_16px_32px_-10px_rgba(7,53,45,0.16)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#07352D]' : '' }}">
+        @if($fotoUrl)
+            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200/80 group-hover:ring-[#07352D]/40 transition">
+                <img src="{{ $fotoUrl }}"
+                     alt="{{ $displayName ?: $item->jabatan }}"
+                     class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
+            </div>
+        @else
+            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#F6FBF7] text-[#07352D] border border-slate-200">
+                {{ $initials ?: 'PD' }}
+            </div>
+        @endif
+
+        <div class="min-w-0 flex-1">
+            @if($eyebrow !== '')
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                    {{ $eyebrow }}
+                </p>
+            @endif
+
+            <h4 class="font-bold text-sm text-[#07352D] leading-snug mt-0.5 line-clamp-2">
+                {{ $item->jabatan }}
+            </h4>
+
+            @if($displayName !== '')
+                <p class="text-[13px] font-semibold text-slate-900 mt-0.5 truncate">
+                    {{ $displayName }}
+                </p>
+                @if(!empty($item->nipd))
+                    <p class="text-[11px] font-mono text-slate-500 mt-1.5 tabular-nums truncate">
+                        NIPD. {{ $item->nipd }}
+                    </p>
+                @endif
+            @else
+                <p class="text-xs italic text-slate-400 mt-0.5">
+                    Nama belum diisi
+                </p>
+            @endif
+        </div>
+    </div>
+@endif

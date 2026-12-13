@@ -3,152 +3,277 @@
 @section('title', 'Profil Desa — ' . $portal->nama_desa)
 
 @section('content')
-<div class="bg-[#07352D] text-white py-12 border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[#A5CE58] text-[11px] font-extrabold uppercase tracking-wider mb-3">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#A5CE58]"></span>
-            Informasi Desa
-        </span>
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">{{ $portal->nama_desa }}</h1>
-        <p class="text-emerald-100/85 mt-2 max-w-2xl text-sm sm:text-base leading-relaxed">Profil lengkap desa meliputi tentang desa, struktural pengurus, geografis, potensi, visi misi, dan perekonomian desa.</p>
-    </div>
-</div>
+<style>
+    .pd-display { font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
+</style>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-    {{-- 1. Tentang Desa --}}
-    @if($portal->tentang_aktif)
-    <section id="tentang" class="portal-bento-card p-6 sm:p-8">
-        <div class="flex flex-col lg:flex-row items-center gap-6 lg:gap-8">
-            <div class="flex-shrink-0 w-full lg:w-72 flex justify-center">
-                @if(!empty($portal->tentang_gambar))
-                    <img src="{{ $portal->tentang_gambar_url }}" alt="{{ $portal->tentang_judul ?: 'Tentang Desa' }}" class="w-full h-56 lg:h-64 object-cover rounded-xl shadow-sm">
-                @else
-                    <img src="{{ $portal->tentang_gambar_url }}" alt="Ikon {{ $portal->nama_desa }}" class="w-48 h-56 object-contain">
+<x-portal-page-hero
+    eyebrow="Informasi Desa"
+    :title="$portal->nama_desa"
+    description="Profil lengkap desa meliputi sambutan pimpinan, tentang desa, sejarah, visi misi, struktural pengurus, geografis, serta potensi dan perekonomian."
+    :breadcrumbs="[
+        ['label' => 'Beranda', 'url' => route('portal')],
+        ['label' => 'Profil Desa'],
+    ]"
+    :flush-bottom="true"
+>
+    <x-slot:bottom>
+        <nav data-profil-nav aria-label="Navigasi bagian profil desa"
+             class="py-3.5 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            @foreach([
+                ['href' => '#sambutan-indeks', 'label' => 'Sambutan'],
+                ['href' => '#tentang',         'label' => 'Tentang'],
+                ['href' => '#sejarah',         'label' => 'Sejarah'],
+                ['href' => '#visi-misi',       'label' => 'Visi & Misi'],
+                ['href' => '#struktural',      'label' => 'Struktural'],
+                ['href' => '#geografis',       'label' => 'Geografis'],
+                ['href' => '#potensi',         'label' => 'Potensi & Ekonomi'],
+            ] as $navItem)
+                <a href="{{ $navItem['href'] }}"
+                   class="px-3.5 py-2 rounded-md bg-white/[0.08] text-[13px] font-semibold text-white/85 hover:bg-white/[0.16] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CE58] whitespace-nowrap transition-colors duration-150">
+                    {{ $navItem['label'] }}
+                </a>
+            @endforeach
+        </nav>
+    </x-slot:bottom>
+</x-portal-page-hero>
+
+{{-- Sambutan Kepala Desa --}}
+@include('partials.sambutan-indeks', ['showIndeks' => false])
+
+{{-- Tentang Desa: kalimat pembuka besar, sisanya mengalir dua kolom --}}
+@if($portal->tentang_aktif)
+@php
+    $tentangKiri  = collect($portal->getTentangParagraphs('left'));
+    $tentangKanan = collect($portal->getTentangParagraphs('right'));
+    $lead         = $tentangKiri->first();
+    $kiriSisa     = $tentangKiri->slice(1);
+@endphp
+<section id="tentang" class="scroll-mt-20 bg-white py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+            <div class="lg:col-span-4">
+                <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02]">
+                    {{ $portal->tentang_judul ?: 'Tentang Desa' }}
+                </h2>
+                @if($portal->tentang_label)
+                    <p class="mt-3 text-sm text-slate-500">{{ $portal->tentang_label }}</p>
                 @endif
             </div>
-            <div class="flex-1">
-                @if($portal->tentang_label)
-                    <span class="inline-block bg-green-100 text-green-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-green-200 mb-2">
-                        {{ $portal->tentang_label }}
-                    </span>
+
+            <div class="lg:col-span-8">
+                @if($lead)
+                    <p class="pd-display text-xl sm:text-[26px] font-semibold text-[#07352D] leading-snug max-w-3xl">{{ $lead }}</p>
                 @endif
-                <h2 class="text-2xl font-bold text-green-900 mb-4">1. {{ $portal->tentang_judul ?: 'Tentang Desa' }}</h2>
-                <div class="grid md:grid-cols-2 gap-6 text-gray-700 leading-relaxed">
-                    <div class="space-y-3">
-                        @foreach($portal->getTentangParagraphs('left') as $p)
-                            <p>{{ $p }}</p>
-                        @endforeach
+                <div class="mt-8 pt-8 border-t border-slate-200 grid md:grid-cols-2 gap-x-10 gap-y-4 text-slate-600 text-[15px] leading-[1.8]">
+                    <div class="space-y-4">
+                        @foreach($kiriSisa as $p)<p>{{ $p }}</p>@endforeach
                     </div>
-                    <div class="space-y-3">
-                        @foreach($portal->getTentangParagraphs('right') as $p)
-                            <p>{{ $p }}</p>
-                        @endforeach
+                    <div class="space-y-4">
+                        @foreach($tentangKanan as $p)<p>{{ $p }}</p>@endforeach
                     </div>
                 </div>
             </div>
         </div>
-    </section>
-    @endif
-
-    {{-- 2. Struktural Pengurus Desa --}}
-    @if($portal->struktur_aktif)
-    <section id="struktural" class="portal-bento-card p-6 sm:p-8">
-        <h2 class="text-2xl font-extrabold text-[#07352D] tracking-tight mb-2">2. Struktural Pengurus Desa</h2>
-        @if($portal->struktur_subjudul)
-            <p class="text-gray-600 text-sm mb-6">{{ $portal->struktur_subjudul }}</p>
-        @endif
-        @include('partials.struktur-organisasi', ['strukturOrganisasi' => $strukturOrganisasi])
-    </section>
-    @endif
-
-    {{-- 3. Geografis Desa --}}
-    @if($portal->geografis_aktif)
-    <section id="geografis" class="portal-bento-card p-6 sm:p-8">
-        <h2 class="text-2xl font-extrabold text-[#07352D] tracking-tight mb-4">3. {{ $portal->geografis_judul ?: 'Geografis Desa' }}</h2>
-        <p class="text-gray-700 leading-relaxed mb-6">{{ $portal->geografis_konten }}</p>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="p-4 rounded-xl bg-green-50 border border-green-100">
-                <div class="text-xs font-semibold text-green-700 uppercase">Luas Wilayah</div>
-                <div class="font-bold text-gray-900 mt-1">{{ $portal->geografis_luas ?: '-' }}</div>
-            </div>
-            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                <div class="text-xs font-semibold text-gray-500 uppercase">Batas Utara</div>
-                <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_utara ?: '-' }}</div>
-            </div>
-            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                <div class="text-xs font-semibold text-gray-500 uppercase">Batas Selatan</div>
-                <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_selatan ?: '-' }}</div>
-            </div>
-            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                <div class="text-xs font-semibold text-gray-500 uppercase">Batas Timur</div>
-                <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_timur ?: '-' }}</div>
-            </div>
-            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                <div class="text-xs font-semibold text-gray-500 uppercase">Batas Barat</div>
-                <div class="font-semibold text-gray-900 mt-1">{{ $portal->geografis_batas_barat ?: '-' }}</div>
-            </div>
-        </div>
-        @include('partials.geografis-maps', ['mapSuffix' => 'profil'])
-    </section>
-    @endif
-
-    {{-- 4. Potensi & 6. Perekonomian Desa --}}
-    @if($portal->potensi_aktif || $portal->perekonomian_aktif)
-    <div class="grid grid-cols-1 {{ ($portal->potensi_aktif && $portal->perekonomian_aktif) ? 'md:grid-cols-2' : '' }} gap-5">
-        @if($portal->potensi_aktif)
-        <section id="potensi" class="portal-bento-card p-6 sm:p-8 flex flex-col gap-3">
-            <span class="inline-block bg-[#A5CE58]/25 text-[#07352D] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full self-start">Unggulan Daerah</span>
-            <h2 class="text-xl font-extrabold text-[#07352D] tracking-tight">4. {{ $portal->potensi_judul ?: 'Potensi Desa' }}</h2>
-            @include('partials.rich-text', ['text' => $portal->potensi_konten, 'textClass' => 'text-slate-600 text-sm sm:text-[15px] leading-relaxed'])
-        </section>
-        @endif
-
-        @if($portal->perekonomian_aktif)
-        <section id="perekonomian" class="portal-bento-card p-6 sm:p-8 flex flex-col gap-3">
-            <span class="inline-block bg-[#07352D] text-[#A5CE58] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full self-start">Ekonomi Masyarakat</span>
-            <h2 class="text-xl font-extrabold text-[#07352D] tracking-tight">6. {{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h2>
-            @include('partials.rich-text', ['text' => $portal->perekonomian_konten, 'textClass' => 'text-slate-600 text-sm sm:text-[15px] leading-relaxed'])
-        </section>
-        @endif
     </div>
-    @endif
+</section>
+@endif
 
-    {{-- 5. Visi & Misi Desa --}}
-    @if($portal->visi_misi_aktif)
-    <section id="visi-misi" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div class="lg:col-span-5 rounded-[1.25rem] bg-[#07352D] text-white p-6 sm:p-8 flex flex-col justify-between shadow-sm">
-            <div>
-                <span class="inline-block bg-[#A5CE58]/20 text-[#A5CE58] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Visi Desa</span>
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-3">5. Visi</h2>
-                <p class="text-emerald-50/95 text-sm sm:text-base leading-relaxed whitespace-pre-line">{{ $portal->visi }}</p>
+{{-- Sejarah: tiga fase disusun seperti terasering sawah, naik dari bawah ke atas --}}
+<section id="sejarah" class="scroll-mt-20 bg-[#F6FBF7] pt-16 sm:pt-24 border-t border-[#07352D]/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pb-12 sm:pb-16">
+            <h2 class="lg:col-span-5 pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02]">
+                Sejarah {{ $portal->nama_desa }}
+            </h2>
+            <div class="lg:col-span-7 space-y-4 text-[15px] text-slate-600 leading-[1.8] max-w-2xl">
+                <p>{{ $portal->nama_desa }} bermula dari permukiman agraris masyarakat yang tumbuh di kawasan subur lereng perbukitan dan persawahan. Nilai gotong royong, musyawarah, serta kearifan lokal menjadi fondasi utama kehidupan sosial warga sejak awal berdirinya desa.</p>
+                <p>Seiring perkembangan wilayah, masyarakat mulai mengembangkan sektor pertanian terpadu, perkebunan, perikanan, serta kerajinan dan wisata desa yang menjadi penggerak ekonomi keluarga.</p>
             </div>
         </div>
-        <div class="lg:col-span-7 portal-bento-card p-6 sm:p-8 flex flex-col justify-center">
-            <span class="inline-block bg-[#A5CE58]/25 text-[#07352D] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3 self-start">Misi Desa</span>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-[#07352D] tracking-tight mb-3">Langkah Strategis</h3>
-            @include('partials.rich-text', ['text' => $portal->misi, 'textClass' => 'text-slate-700 text-sm sm:text-[15px] leading-relaxed'])
-        </div>
-    </section>
-    @endif
+    </div>
 
-    {{-- 7. Sejarah Desa --}}
-    <section id="sejarah" class="portal-bento-card p-6 sm:p-8">
-        <div class="grid md:grid-cols-12 gap-8 text-slate-700 leading-relaxed items-start">
-            <div class="md:col-span-7 space-y-3">
-                <span class="inline-block bg-[#07352D]/5 text-[#07352D] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border border-[#07352D]/10">Jejak Langkah</span>
-                <h2 class="text-2xl font-extrabold text-[#07352D] tracking-tight">7. Sejarah {{ $portal->nama_desa }}</h2>
-                <p class="text-sm sm:text-[15px]">{{ $portal->nama_desa }} bermula dari permukiman agraris masyarakat yang tumbuh di kawasan subur lereng perbukitan dan persawahan. Nilai gotong royong, musyawarah, serta kearifan lokal menjadi fondasi utama kehidupan sosial warga sejak awal berdirinya desa.</p>
-                <p class="text-sm sm:text-[15px]">Seiring perkembangan wilayah, masyarakat mulai mengembangkan sektor pertanian terpadu, perkebunan kopi dan palawija, serta kerajinan tradisional yang menjadi penggerak ekonomi keluarga.</p>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ol class="grid grid-cols-1 md:grid-cols-3 md:items-end">
+            <li class="bg-[#E3EFE6] border-t-4 border-[#0C4D41]/40 p-6 sm:p-8 md:min-h-[200px]">
+                <h3 class="pd-display text-xl font-bold text-[#07352D]">Fase Awal</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">Pembentukan dusun-dusun perintis dan penguatan lembaga adat serta musyawarah desa.</p>
+            </li>
+            <li class="bg-[#0C4D41] border-t-4 border-[#A5CE58]/60 p-6 sm:p-8 md:min-h-[280px]">
+                <h3 class="pd-display text-xl font-bold text-white">Fase Pembangunan</h3>
+                <p class="mt-2 text-sm text-white/75 leading-relaxed">Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</p>
+            </li>
+            <li class="bg-[#07352D] border-t-4 border-[#A5CE58] p-6 sm:p-8 md:min-h-[360px]">
+                <h3 class="pd-display text-xl font-bold text-[#A5CE58]">Era Digital</h3>
+                <p class="mt-2 text-sm text-white/75 leading-relaxed">Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+{{-- Visi & Misi: visi sebagai pernyataan besar, misi sebagai daftar di sebelahnya --}}
+@if($portal->visi_misi_aktif)
+<section id="visi-misi" class="scroll-mt-20 bg-[#07352D] py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+            <div class="lg:col-span-7">
+                <h2 class="pd-display text-lg font-bold text-[#A5CE58]">Visi</h2>
+                <blockquote class="pd-display mt-4 text-2xl sm:text-4xl font-bold text-white leading-[1.2] whitespace-pre-line">{{ $portal->visi }}</blockquote>
             </div>
-            <div class="md:col-span-5 rounded-2xl bg-[#F6FBF7] border border-emerald-950/10 p-5 space-y-4">
-                <h3 class="font-extrabold text-[#07352D] text-[11px] uppercase tracking-wider">Tonggak Perkembangan</h3>
-                <ul class="space-y-3 text-xs sm:text-sm text-slate-700">
-                    <li><strong class="text-[#07352D]">Fase Awal:</strong> Pembentukan dusun-dusun perintis dan penguatan lembaga adat serta musyawarah desa.</li>
-                    <li><strong class="text-[#07352D]">Fase Pembangunan:</strong> Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</li>
-                    <li><strong class="text-[#07352D]">Era Digital:</strong> Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</li>
-                </ul>
+            <div class="lg:col-span-5 lg:border-l lg:border-white/15 lg:pl-12">
+                <h2 class="pd-display text-lg font-bold text-[#A5CE58]">Misi</h2>
+                <div class="mt-4">
+                    @include('partials.rich-text', ['text' => $portal->misi, 'textClass' => 'text-white/80 text-[15px] leading-[1.8]'])
+                </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
+@endif
+
+{{-- Struktural Pengurus Desa (Full-Bleed Direct Include) --}}
+@if($portal->struktur_aktif)
+<div id="struktural" class="scroll-mt-20">
+    @include('partials.struktur-organisasi', ['strukturOrganisasi' => $strukturOrganisasi])
 </div>
+@endif
+
+{{-- Geografis --}}
+@if($portal->geografis_aktif)
+<section id="geografis" class="scroll-mt-20 border-b border-[#07352D]/10 bg-white py-16 sm:py-20 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-end gap-5 lg:gap-12 mb-8 sm:mb-10">
+            <div class="lg:col-span-5">
+                <p class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#0C4D41]">
+                    <span class="h-px w-7 bg-[#A5CE58]" aria-hidden="true"></span>
+                    Profil Wilayah
+                </p>
+                <h2 class="pd-display mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#07352D] leading-[1.05]">
+                    {{ $portal->geografis_judul ?: 'Geografis Desa' }}
+                </h2>
+            </div>
+            @if($portal->geografis_konten)
+                <div class="lg:col-span-7 lg:pb-1">
+                    @include('partials.rich-text', [
+                        'text' => $portal->geografis_konten,
+                        'textClass' => 'text-slate-600 text-sm sm:text-[15px] leading-[1.8]',
+                        'class' => 'max-w-3xl',
+                    ])
+                </div>
+            @endif
+        </div>
+
+        <div class="overflow-hidden rounded-2xl bg-white shadow-[0_12px_36px_-24px_rgba(7,53,45,0.35)] ring-1 ring-[#07352D]/10">
+            @include('partials.geografis-maps', ['mapSuffix' => 'profil', 'bleed' => false])
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- Potensi & Perekonomian --}}
+@if($portal->potensi_aktif || $portal->perekonomian_aktif)
+<section id="potensi" class="scroll-mt-20 bg-[#F6FBF7] py-16 sm:py-24 border-t border-[#07352D]/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02] max-w-xl">
+                Potensi &amp; Perekonomian Desa
+            </h2>
+            <div class="grid sm:grid-cols-2 gap-3 w-full lg:w-auto lg:min-w-[480px]">
+                <x-portal-action-card
+                    :href="route('portal.pariwisata.index')"
+                    variant="pariwisata"
+                    tone="dark"
+                    title="Jelajahi Pariwisata"
+                    subtitle="Destinasi & wisata unggulan desa"
+                    :compact="true"
+                />
+                <x-portal-action-card
+                    :href="route('portal.umkm.index')"
+                    variant="umkm"
+                    title="Lihat UMKM Desa"
+                    subtitle="Produk & pelaku usaha lokal"
+                    :compact="true"
+                />
+            </div>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 {{ ($portal->potensi_aktif && $portal->perekonomian_aktif) ? 'md:grid-cols-2 md:divide-x divide-[#07352D]/15' : '' }} gap-12 md:gap-0 border-t-2 border-[#07352D]">
+            @if($portal->potensi_aktif)
+            <div class="{{ $portal->perekonomian_aktif ? 'md:pr-12' : '' }} pt-8 space-y-4">
+                <h3 class="pd-display text-2xl font-bold text-[#07352D]">{{ $portal->potensi_judul ?: 'Potensi Desa' }}</h3>
+                @include('partials.rich-text', ['text' => $portal->potensi_konten, 'textClass' => 'text-slate-600 text-[15px] leading-[1.8]'])
+            </div>
+            @endif
+
+            @if($portal->perekonomian_aktif)
+            <div id="perekonomian" class="scroll-mt-24 {{ $portal->potensi_aktif ? 'md:pl-12' : '' }} pt-8 space-y-4">
+                <h3 class="pd-display text-2xl font-bold text-[#07352D]">{{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h3>
+                @include('partials.rich-text', ['text' => $portal->perekonomian_konten, 'textClass' => 'text-slate-600 text-[15px] leading-[1.8]'])
+            </div>
+            @endif
+        </div>
+    </div>
+</section>
+@endif
+
+<script>
+    (function () {
+        const nav = document.querySelector('[data-profil-nav]');
+        if (!nav || nav.dataset.bound === '1') return;
+        nav.dataset.bound = '1';
+
+        const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
+        const header = document.querySelector('header');
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function getOffset() {
+            const h = header ? header.getBoundingClientRect().height : 80;
+            return h + 16;
+        }
+
+        function setActive(hash) {
+            links.forEach((link) => {
+                const isActive = link.getAttribute('href') === hash;
+                link.classList.toggle('bg-[#A5CE58]', isActive);
+                link.classList.toggle('text-[#07352D]', isActive);
+                link.classList.toggle('bg-white/[0.08]', !isActive);
+                link.classList.toggle('text-white/85', !isActive);
+            });
+        }
+
+        function scrollToTarget(hash, updateUrl = true) {
+            const target = document.querySelector(hash);
+            if (!target) return;
+            const top = target.getBoundingClientRect().top + window.scrollY - getOffset();
+            window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? 'auto' : 'smooth' });
+            setActive(hash);
+            if (updateUrl && history.replaceState) history.replaceState(null, '', hash);
+        }
+
+        links.forEach((link) => {
+            link.addEventListener('click', (e) => {
+                const hash = link.getAttribute('href');
+                if (!hash || !hash.startsWith('#')) return;
+                e.preventDefault();
+                scrollToTarget(hash, true);
+            });
+        });
+
+        if (window.location.hash) {
+            requestAnimationFrame(() => scrollToTarget(window.location.hash, false));
+        }
+
+        const sections = links.map((l) => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.scrollY + getOffset() + 24;
+            let activeHash = '';
+            sections.forEach((sec) => {
+                const top = sec.getBoundingClientRect().top + window.scrollY;
+                if (scrollPos >= top) activeHash = '#' + sec.id;
+            });
+            setActive(activeHash);
+        }, { passive: true });
+    })();
+</script>
 @endsection

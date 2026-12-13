@@ -189,4 +189,53 @@ class PortalSetting extends Model
 
         return self::firstOrCreate([], self::defaults());
     }
+
+    /**
+     * Build village transparency & index stats (Penduduk synced live from DB + APBDes, Stunting, Bansos, IDM, SDGs).
+     */
+    public static function getIndeksDesaStats(): array
+    {
+        $hasPenduduk = Schema::hasTable('penduduks');
+
+        return [
+            'penduduk' => [
+                'total' => $hasPenduduk ? Penduduk::count() : 0,
+                'kk' => $hasPenduduk ? Penduduk::distinct('no_kk')->count('no_kk') : 0,
+                'laki' => $hasPenduduk ? Penduduk::where('jenis_kelamin', 'Laki-laki')->count() : 0,
+                'perempuan' => $hasPenduduk ? Penduduk::where('jenis_kelamin', 'Perempuan')->count() : 0,
+            ],
+            'apbdes' => [
+                'tahun' => date('Y'),
+                'pendapatan' => 'Rp 2,45 M',
+                'belanja' => 'Rp 2,11 M',
+                'realisasi' => 86,
+            ],
+            'stunting' => [
+                'balita' => 142,
+                'kasus' => 4,
+                'prevalensi' => '2,8%',
+                'cakupan_gizi' => 98,
+            ],
+            'bansos' => [
+                'total_kpm' => 128,
+                'blt_dd' => 42,
+                'pkh_bpnt' => 86,
+                'tersalur' => 94,
+            ],
+            'idm' => [
+                'skor' => '0,8420',
+                'status' => 'Desa Mandiri',
+                'iks' => '0,89',
+                'ike' => '0,82',
+                'ikl' => '0,81',
+                'persen' => 84,
+            ],
+            'sdgs' => [
+                'skor' => '78,4',
+                'target_tercapai' => '15 / 18 Tujuan',
+                'prioritas' => 'Desa Layak Air & Ekonomi Merata',
+                'persen' => 78,
+            ],
+        ];
+    }
 }

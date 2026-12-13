@@ -40,54 +40,31 @@
     $kategoriKeys = $kontaks->pluck('kategori')->unique()->values();
 @endphp
 
-{{-- Hero Banner Darurat --}}
-<section class="relative overflow-hidden bg-gradient-to-br from-red-950 via-red-900 to-rose-900 text-white py-12 sm:py-14 border-b border-red-800/60">
-    <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-rose-500/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-yellow-400/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
-
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold uppercase tracking-wider text-yellow-300 mb-3">
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-300 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-yellow-400"></span>
-                    </span>
-                    <span>Layanan Tanggap Darurat &bull; Siaga 24 Jam</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                    Kontak Darurat {{ $portal->nama_desa }}
-                </h1>
-                <p class="text-red-100/90 mt-2 max-w-2xl text-sm sm:text-base leading-relaxed">
-                    Akses cepat nomor telepon resmi petugas keamanan, layanan medis ambulans, dan pemadam kebakaran wilayah {{ $portal->nama_desa }}.
-                </p>
-            </div>
-
-            {{-- Shortcut Darurat Nasional --}}
-            <div class="bg-black/25 backdrop-blur-sm border border-white/15 rounded-2xl p-4 flex-shrink-0">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-red-200 mb-2">Panggilan Darurat Nasional</p>
-                <div class="flex flex-wrap gap-2">
-                    <a href="tel:112" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-yellow-400 text-white hover:text-green-950 text-xs font-bold transition">
-                        <span>112</span><span class="font-normal opacity-85">Terpadu</span>
-                    </a>
-                    <a href="tel:110" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-yellow-400 text-white hover:text-green-950 text-xs font-bold transition">
-                        <span>110</span><span class="font-normal opacity-85">Polisi</span>
-                    </a>
-                    <a href="tel:113" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-yellow-400 text-white hover:text-green-950 text-xs font-bold transition">
-                        <span>113</span><span class="font-normal opacity-85">Damkar</span>
-                    </a>
-                    <a href="tel:119" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-yellow-400 text-white hover:text-green-950 text-xs font-bold transition">
-                        <span>119</span><span class="font-normal opacity-85">Medis</span>
-                    </a>
-                </div>
+<x-portal-page-hero
+    eyebrow='<span class="inline-flex items-center gap-2"><span class="relative flex h-2 w-2" aria-hidden="true"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span></span><span>Layanan Tanggap Darurat &bull; Siaga 24 Jam</span></span>'
+    :title="'Kontak Darurat ' . $portal->nama_desa"
+    :description="'Akses cepat nomor telepon resmi petugas keamanan, layanan medis ambulans, dan pemadam kebakaran wilayah ' . $portal->nama_desa . '.'"
+    :breadcrumbs="[
+        ['label' => 'Beranda', 'url' => route('portal')],
+        ['label' => 'Kontak Darurat'],
+    ]"
+>
+    <x-slot:aside>
+        <div class="bg-white/[0.08] backdrop-blur-md rounded-2xl p-4 shadow-[0_10px_28px_-8px_rgba(0,0,0,0.28)]">
+            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A5CE58] mb-2.5">Panggilan Darurat Nasional</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="tel:112" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#A5CE58] text-white hover:text-[#07352D] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">112</span><span class="font-normal opacity-85">Terpadu</span></a>
+                <a href="tel:110" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#A5CE58] text-white hover:text-[#07352D] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">110</span><span class="font-normal opacity-85">Polisi</span></a>
+                <a href="tel:113" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#A5CE58] text-white hover:text-[#07352D] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">113</span><span class="font-normal opacity-85">Damkar</span></a>
+                <a href="tel:119" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#A5CE58] text-white hover:text-[#07352D] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">119</span><span class="font-normal opacity-85">Medis</span></a>
             </div>
         </div>
-    </div>
-</section>
+    </x-slot:aside>
+</x-portal-page-hero>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
     @if($kontaks->isEmpty())
-        <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+        <div class="bg-white rounded-3xl p-12 text-center shadow-[0_8px_28px_-8px_rgba(7,53,45,0.10)]">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-600 border border-red-100 flex items-center justify-center mb-4">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
@@ -97,34 +74,41 @@
             <p class="text-sm text-slate-500 mt-1">Belum ada kontak darurat yang dipublikasikan oleh operator desa.</p>
         </div>
     @else
-        {{-- Bar Pencarian & Filter Kategori --}}
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter kategori kontak darurat">
+        {{-- Bar Filter Editorial & Pencarian --}}
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-slate-200/90 pb-4">
+            <nav class="flex items-center gap-5 sm:gap-7 overflow-x-auto pb-1 -mb-1 no-scrollbar" role="tablist" aria-label="Filter kategori kontak darurat">
                 <button type="button"
+                        role="tab"
                         data-kontak-filter="all"
-                        aria-pressed="true"
-                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-700 text-white shadow-sm transition cursor-pointer">
-                    Semua ({{ $kontaks->count() }})
+                        aria-selected="true"
+                        class="group relative pb-3 inline-flex items-center gap-2 text-sm font-bold text-[#07352D] whitespace-nowrap transition cursor-pointer">
+                    <span>Semua</span>
+                    <span data-tab-badge class="text-xs font-mono font-bold text-[#0C4D41] tabular-nums">{{ $kontaks->count() }}</span>
+                    <span data-tab-line class="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#07352D] transition-all duration-200"></span>
                 </button>
                 @foreach($kategoriKeys as $katKey)
-                    @php $katLabel = \App\Models\KontakDarurat::KATEGORI_LIST[$katKey] ?? ucfirst((string) $katKey); @endphp
+                    @php
+                        $katLabel = \App\Models\KontakDarurat::KATEGORI_LIST[$katKey] ?? ucfirst((string) $katKey);
+                        $katCount = $kontaks->where('kategori', $katKey)->count();
+                    @endphp
                     <button type="button"
+                            role="tab"
                             data-kontak-filter="{{ $katKey }}"
-                            aria-pressed="false"
-                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-800 transition cursor-pointer">
-                        {{ $katLabel }}
+                            aria-selected="false"
+                            class="group relative pb-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#07352D] whitespace-nowrap transition cursor-pointer">
+                        <span>{{ $katLabel }}</span>
+                        <span data-tab-badge class="text-xs font-mono font-semibold text-slate-400 group-hover:text-[#0C4D41] tabular-nums">{{ $katCount }}</span>
+                        <span data-tab-line class="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#07352D] opacity-0 scale-x-75 transition-all duration-200"></span>
                     </button>
                 @endforeach
-            </div>
+            </nav>
 
-            <div class="relative w-full lg:w-80">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
-                </svg>
-                <input type="text"
-                       id="kontak-search"
-                       placeholder="Cari instansi, petugas, pos, atau nomor..."
-                       class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 focus:bg-white transition">
+            <div class="w-full lg:w-80 shrink-0">
+                <x-portal-search-field
+                    id="kontak-search"
+                    placeholder="Cari instansi, petugas, pos, atau nomor..."
+                    aria-label="Cari kontak darurat"
+                />
             </div>
         </div>
 
@@ -143,10 +127,13 @@
                         $kontak->nomor_telepon
                     );
                 @endphp
-                <article data-kontak-card
-                         data-kategori="{{ $kontak->kategori }}"
-                         data-search="{{ $searchBlob }}"
-                         class="group bg-white rounded-2xl border border-slate-200 border-t-4 {{ $theme['borderTop'] }} shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 p-6 flex flex-col justify-between">
+                <x-portal-card tag="article"
+                               :interactive="true"
+                               padding="p-5 sm:p-6"
+                               data-kontak-card
+                               data-kategori="{{ $kontak->kategori }}"
+                               data-search="{{ $searchBlob }}"
+                               class="group flex flex-col justify-between">
                     <div>
                         <div class="flex items-start justify-between gap-4 mb-4">
                             <div class="flex items-center gap-3.5 min-w-0">
@@ -231,38 +218,85 @@
                             <span data-copy-label>Salin</span>
                         </button>
                     </div>
-                </article>
+                </x-portal-card>
             @endforeach
         </div>
 
-        <div id="kontak-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-600 shadow-sm">
+        <div id="kontak-empty-state" class="hidden bg-white rounded-2xl p-10 text-center text-sm text-slate-600 shadow-[0_4px_20px_-4px_rgba(7,53,45,0.08)]">
             Tidak ada kontak darurat yang cocok dengan pencarian atau kategori tersebut.
         </div>
 
         {{-- Panduan Singkat Pelaporan Darurat --}}
-        <div class="bg-gradient-to-r from-green-900 to-green-800 rounded-2xl p-6 sm:p-8 text-white shadow-sm">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div class="max-w-xl">
-                    <span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-green-950 text-[11px] font-bold uppercase tracking-wider mb-2">Panduan Cepat</span>
-                    <h2 class="text-xl font-bold">Saat Menghubungi Layanan Darurat</h2>
-                    <p class="text-green-100/90 text-sm mt-1">Agar petugas dapat bergerak lebih cepat dan tepat ke lokasi kejadian, sampaikan 3 hal berikut:</p>
+        <section aria-labelledby="panduan-cepat-heading" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#04231D] via-[#07352D] to-[#0B4A3E] text-white shadow-[0_20px_50px_-15px_rgba(4,35,29,0.3)]">
+            <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#A5CE58]/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-emerald-400/10 blur-3xl"></div>
+
+            <div class="relative grid lg:grid-cols-12 gap-8 lg:gap-10 p-6 sm:p-8 lg:p-10 items-start lg:items-center">
+                <div class="lg:col-span-4 space-y-3">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A5CE58]">
+                        Panduan Cepat
+                    </p>
+                    <h2 id="panduan-cepat-heading" class="pd-display text-2xl sm:text-3xl font-extrabold leading-tight text-white">
+                        Saat Menghubungi Layanan Darurat
+                    </h2>
+                    <p class="text-sm text-emerald-100/80 leading-relaxed">
+                        Agar petugas dapat bergerak lebih cepat dan tepat ke lokasi kejadian, sampaikan 3 hal berikut:
+                    </p>
+                    <div class="pt-2 flex items-center gap-2 text-xs text-emerald-200/80">
+                        <span class="w-2 h-2 rounded-full bg-[#A5CE58] flex-shrink-0"></span>
+                        <span>Tetap tenang dan berikan informasi secara ringkas.</span>
+                    </div>
                 </div>
-                <div class="grid sm:grid-cols-3 gap-3 flex-1">
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
-                        <div class="text-yellow-300 font-bold text-xs mb-1">1. Lokasi Jelas</div>
-                        <p class="text-xs text-green-100 leading-relaxed">Sebutkan nama dusun, RT/RW, atau patokan terdekat.</p>
+
+                <div class="lg:col-span-8 grid sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/10">
+                    <div class="sm:pr-6">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-2xl font-extrabold tracking-tight text-[#A5CE58] tabular-nums">01</span>
+                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#A5CE58]" aria-hidden="true">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <h3 class="mt-4 text-base font-bold text-white">Lokasi Jelas</h3>
+                        <p class="mt-1.5 text-sm text-emerald-100/80 leading-relaxed">
+                            Sebutkan nama dusun, RT/RW, atau patokan terdekat.
+                        </p>
                     </div>
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
-                        <div class="text-yellow-300 font-bold text-xs mb-1">2. Jenis Kejadian</div>
-                        <p class="text-xs text-green-100 leading-relaxed">Jelaskan kondisi darurat, jumlah korban, atau kebutuhan bantuan.</p>
+
+                    <div class="sm:px-6 pt-5 sm:pt-0 border-t border-white/10 sm:border-t-0">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-2xl font-extrabold tracking-tight text-[#A5CE58] tabular-nums">02</span>
+                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#A5CE58]" aria-hidden="true">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <h3 class="mt-4 text-base font-bold text-white">Jenis Kejadian</h3>
+                        <p class="mt-1.5 text-sm text-emerald-100/80 leading-relaxed">
+                            Jelaskan kondisi darurat, jumlah korban, atau kebutuhan bantuan.
+                        </p>
                     </div>
-                    <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
-                        <div class="text-yellow-300 font-bold text-xs mb-1">3. Nomor Aktif</div>
-                        <p class="text-xs text-green-100 leading-relaxed">Pastikan nomor ponsel tetap aktif agar petugas dapat menghubungi kembali.</p>
+
+                    <div class="sm:pl-6 pt-5 sm:pt-0 border-t border-white/10 sm:border-t-0">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-2xl font-extrabold tracking-tight text-[#A5CE58] tabular-nums">03</span>
+                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#A5CE58]" aria-hidden="true">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <h3 class="mt-4 text-base font-bold text-white">Nomor Aktif</h3>
+                        <p class="mt-1.5 text-sm text-emerald-100/80 leading-relaxed">
+                            Pastikan nomor ponsel tetap aktif agar petugas dapat menghubungi kembali.
+                        </p>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     @endif
 </div>
 
@@ -300,12 +334,26 @@
                 activeKategori = btn.getAttribute('data-kontak-filter') || 'all';
                 filterBtns.forEach((b) => {
                     const selected = b === btn;
-                    b.setAttribute('aria-pressed', String(selected));
-                    b.classList.toggle('bg-red-700', selected);
-                    b.classList.toggle('text-white', selected);
-                    b.classList.toggle('shadow-sm', selected);
-                    b.classList.toggle('bg-slate-100', !selected);
-                    b.classList.toggle('text-slate-700', !selected);
+                    const badge = b.querySelector('[data-tab-badge]');
+                    const line = b.querySelector('[data-tab-line]');
+
+                    b.setAttribute('aria-selected', String(selected));
+                    b.classList.toggle('font-bold', selected);
+                    b.classList.toggle('text-[#07352D]', selected);
+                    b.classList.toggle('font-semibold', !selected);
+                    b.classList.toggle('text-slate-500', !selected);
+
+                    if (badge) {
+                        badge.classList.toggle('font-bold', selected);
+                        badge.classList.toggle('text-[#0C4D41]', selected);
+                        badge.classList.toggle('font-semibold', !selected);
+                        badge.classList.toggle('text-slate-400', !selected);
+                    }
+
+                    if (line) {
+                        line.classList.toggle('opacity-0', !selected);
+                        line.classList.toggle('scale-x-75', !selected);
+                    }
                 });
                 applyFilters();
             });

@@ -6,9 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', ($portal->nama_desa ?? 'Desa Digital') . ' — Sistem Terpadu')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        .pd-display {
+            font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+            letter-spacing: -0.02em;
+        }
         :root {
             --portal-forest: #07352D;
             --portal-forest-mid: #0C4D41;
@@ -21,7 +26,7 @@
             scroll-behavior: smooth;
         }
         body {
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
             background-color: #F6FBF7;
             color: #0F2420;
         }

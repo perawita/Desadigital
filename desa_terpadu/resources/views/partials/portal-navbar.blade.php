@@ -1,29 +1,83 @@
 @php
     $isHome = $isHome ?? false;
-    $potensiActive = request()->routeIs('portal.umkm.*', 'portal.pariwisata.*');
-    $informasiActive = request()->routeIs('portal.mading.*', 'portal.galeri.*');
     $toggleId = $isHome ? 'mobile-nav-toggle' : 'portal-mobile-nav-toggle';
     $menuId = $isHome ? 'mobile-nav-menu' : 'portal-mobile-nav-menu';
     $openIconId = $isHome ? 'mobile-nav-icon-open' : 'portal-mobile-icon-open';
     $closeIconId = $isHome ? 'mobile-nav-icon-close' : 'portal-mobile-icon-close';
-    $subpageActiveClass = 'text-yellow-300 bg-white/10';
-    $inactiveClass = 'text-white/90';
+
+    $activeClass = 'text-[#A5CE58] bg-white/10';
+    $inactiveClass = 'text-white/90 hover:text-[#A5CE58] hover:bg-white/10';
+    $mobileActiveClass = 'text-[#A5CE58] bg-white/10';
+    $mobileInactiveClass = 'text-white/90 hover:text-[#A5CE58] hover:bg-white/10';
+
+    $navItems = [
+        [
+            'label' => 'Beranda',
+            'href' => route('portal'),
+            'active' => request()->routeIs('portal'),
+            'home_anchor' => $isHome,
+            'home_underline' => true,
+        ],
+        [
+            'label' => 'Profil Desa',
+            'href' => route('portal.desa'),
+            'active' => request()->routeIs('portal.desa'),
+        ],
+    ];
+
+    if (!isset($portal) || $portal->layanan_aktif) {
+        $navItems[] = [
+            'label' => 'Layanan',
+            'href' => $isHome ? '#layanan-surat' : route('portal') . '#layanan-surat',
+            'active' => false,
+            'home_anchor' => $isHome,
+        ];
+    }
+
+    $navItems[] = [
+        'label' => 'Transparansi',
+        'href' => route('portal.transparansi'),
+        'active' => request()->routeIs('portal.transparansi'),
+    ];
+
+    $navItems[] = [
+        'key' => 'potensi',
+        'label' => 'Potensi Desa',
+        'active' => request()->routeIs('portal.umkm.*', 'portal.pariwisata.*'),
+        'children' => [
+            ['label' => 'UMKM', 'href' => route('portal.umkm.index'), 'active' => request()->routeIs('portal.umkm.*')],
+            ['label' => 'Pariwisata', 'href' => route('portal.pariwisata.index'), 'active' => request()->routeIs('portal.pariwisata.*')],
+        ],
+    ];
+
+    $navItems[] = [
+        'key' => 'informasi',
+        'label' => 'Informasi',
+        'active' => request()->routeIs('portal.mading.*', 'portal.galeri.*'),
+        'children' => [
+            ['label' => 'Mading Desa', 'href' => route('portal.mading.index'), 'active' => request()->routeIs('portal.mading.*')],
+            ['label' => 'Galeri', 'href' => route('portal.galeri.index'), 'active' => request()->routeIs('portal.galeri.*')],
+        ],
+    ];
+
+    $navItems[] = [
+        'label' => 'Kontak Darurat',
+        'href' => route('portal.kontak_darurat'),
+        'active' => request()->routeIs('portal.kontak_darurat'),
+    ];
+
+    $ctaUrl = auth('admin')->check()
+        ? route('admin.dashboard')
+        : (auth('web')->check() ? route('dashboard') : route('login'));
+    $ctaLabel = (auth('admin')->check() || auth('web')->check()) ? 'Dashboard' : 'Masuk';
 @endphp
 
 <style>
     @keyframes portalDropdownIn {
-        from {
-            opacity: 0;
-            transform: translateY(-6px) scale(0.98);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
+        from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .portal-nav-dropdown-panel {
-        display: none;
-    }
+    .portal-nav-dropdown-panel { display: none; }
     .portal-nav-dropdown.is-open .portal-nav-dropdown-panel,
     .portal-nav-dropdown:not(.suppress-hover):hover .portal-nav-dropdown-panel {
         display: block;
@@ -41,141 +95,76 @@
     }
 </style>
 
-<nav class="{{ $isHome ? 'bg-transparent border-b border-transparent shadow-none' : 'bg-green-800 border-b border-green-700/60' }} text-white transition-all duration-300" data-portal-nav data-is-home="{{ $isHome ? '1' : '0' }}">
+<nav class="{{ $isHome ? 'bg-transparent border-b border-transparent shadow-none' : 'bg-[#07352D] border-b border-white/10' }} text-white transition-all duration-300"
+     data-portal-nav
+     data-is-home="{{ $isHome ? '1' : '0' }}">
     <div class="w-full px-4 sm:px-6 lg:px-10">
         <div class="flex items-center justify-between h-[68px] gap-4">
+            {{-- Brand --}}
             <a href="{{ route('portal') }}" class="flex items-center gap-3 text-white hover:opacity-95 transition flex-shrink-0">
-                <div class="bg-yellow-400 rounded-full p-2 flex-shrink-0 shadow-sm">
-                    <svg class="w-5 h-5 text-green-900" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1h-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/></svg>
+                <div class="bg-[#A5CE58] rounded-xl p-2 flex-shrink-0 shadow-xs text-[#07352D]">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1h-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
+                    </svg>
                 </div>
-                <span class="font-bold text-base sm:text-lg leading-tight whitespace-nowrap">{{ $portal->nama_desa ?? 'Desa Digital' }}</span>
+                <span class="font-extrabold text-base sm:text-lg leading-tight tracking-tight whitespace-nowrap">{{ $portal->nama_desa ?? 'Desa Digital' }}</span>
             </a>
 
             <div class="ml-auto flex items-center gap-3 xl:gap-5">
-                <div class="hidden xl:flex items-center gap-1 2xl:gap-2 text-sm font-semibold whitespace-nowrap" aria-label="Navigasi Halaman">
-                    {{-- 1. Beranda --}}
-                    <a href="{{ route('portal') }}"
-                       @if($isHome) data-nav-link @endif
-                       class="px-2.5 py-2 rounded-lg hover:text-yellow-300 hover:bg-white/10 transition duration-150 {{ $isHome ? (request()->routeIs('portal') ? 'text-yellow-300 underline decoration-yellow-400 decoration-2 underline-offset-8' : $inactiveClass) : (request()->routeIs('portal') ? $subpageActiveClass : $inactiveClass) }}">
-                        Beranda
-                    </a>
-
-                    {{-- 2. Profil Desa --}}
-                    <a href="{{ route('portal.desa') }}"
-                       data-nav-profil
-                       class="px-2.5 py-2 rounded-lg hover:text-yellow-300 hover:bg-white/10 transition duration-150 {{ request()->routeIs('portal.desa') ? $subpageActiveClass : $inactiveClass }}">
-                        Profil Desa
-                    </a>
-
-                    {{-- 3. Struktural --}}
-                    @if(!isset($portal) || $portal->struktur_aktif)
-                        <a href="{{ $isHome ? '#struktur-organisasi' : route('portal') . '#struktur-organisasi' }}"
-                           @if($isHome) data-nav-link @endif
-                           class="px-2.5 py-2 rounded-lg text-white/90 hover:text-yellow-300 hover:bg-white/10 transition duration-150">
-                            Struktural
-                        </a>
-                    @endif
-
-                    {{-- 4. Layanan --}}
-                    @if(!isset($portal) || $portal->layanan_aktif)
-                        <a href="{{ $isHome ? '#layanan-surat' : route('portal') . '#layanan-surat' }}"
-                           @if($isHome) data-nav-link @endif
-                           class="px-2.5 py-2 rounded-lg text-white/90 hover:text-yellow-300 hover:bg-white/10 transition duration-150">
-                            Layanan
-                        </a>
-                    @endif
-
-                    {{-- 5. Potensi Desa (Dropdown: UMKM, Pariwisata) --}}
-                    <div class="relative portal-nav-dropdown" data-dropdown="potensi">
-                        <button type="button"
-                                data-dropdown-toggle="potensi"
-                                data-nav-dropdown-trigger="potensi"
-                                aria-expanded="false"
-                                aria-haspopup="true"
-                                class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg hover:text-yellow-300 hover:bg-white/10 transition duration-150 cursor-pointer {{ $potensiActive ? $subpageActiveClass : $inactiveClass }}">
-                            <span>Potensi Desa</span>
-                            <svg class="w-4 h-4 portal-nav-chevron transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                        <div class="portal-nav-dropdown-panel absolute left-0 top-full pt-2 w-48 z-50" data-dropdown-menu>
-                            <div class="bg-green-900 border border-green-700/90 rounded-xl shadow-2xl py-1.5 ring-1 ring-black/15">
-                                <a href="{{ route('portal.umkm.index') }}"
-                                   class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm transition duration-150 {{ request()->routeIs('portal.umkm.*') ? 'text-yellow-300 bg-white/10 font-semibold' : 'text-white/90 font-medium hover:text-yellow-300 hover:bg-white/10' }}">
-                                    <span>UMKM</span>
-                                    <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 {{ request()->routeIs('portal.umkm.*') ? '' : 'hidden' }}" aria-hidden="true"></span>
-                                </a>
-                                <a href="{{ route('portal.pariwisata.index') }}"
-                                   class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm transition duration-150 {{ request()->routeIs('portal.pariwisata.*') ? 'text-yellow-300 bg-white/10 font-semibold' : 'text-white/90 font-medium hover:text-yellow-300 hover:bg-white/10' }}">
-                                    <span>Pariwisata</span>
-                                    <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 {{ request()->routeIs('portal.pariwisata.*') ? '' : 'hidden' }}" aria-hidden="true"></span>
-                                </a>
+                {{-- Desktop Navigation (Single Source of Truth) --}}
+                <div class="hidden xl:flex items-center gap-1 2xl:gap-1.5 text-sm font-semibold whitespace-nowrap" aria-label="Navigasi Halaman">
+                    @foreach($navItems as $item)
+                        @if(!empty($item['children']))
+                            <div class="relative portal-nav-dropdown" data-dropdown="{{ $item['key'] }}">
+                                <button type="button"
+                                        data-dropdown-toggle="{{ $item['key'] }}"
+                                        data-nav-dropdown-trigger="{{ $item['key'] }}"
+                                        aria-expanded="false"
+                                        aria-haspopup="true"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg transition duration-150 cursor-pointer {{ $item['active'] ? $activeClass : $inactiveClass }}">
+                                    <span>{{ $item['label'] }}</span>
+                                    <svg class="w-4 h-4 portal-nav-chevron transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </button>
+                                <div class="portal-nav-dropdown-panel absolute left-0 top-full pt-2 w-48 z-50" data-dropdown-menu>
+                                    <div class="bg-[#04231D] border border-white/15 rounded-xl shadow-2xl py-1.5">
+                                        @foreach($item['children'] as $child)
+                                            <a href="{{ $child['href'] }}"
+                                               class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm font-medium transition duration-150 {{ $child['active'] ? 'text-[#A5CE58] bg-white/10' : 'text-white/90 hover:text-[#A5CE58] hover:bg-white/10' }}">
+                                                <span>{{ $child['label'] }}</span>
+                                                <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-[#A5CE58] {{ $child['active'] ? '' : 'hidden' }}" aria-hidden="true"></span>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-
-                    {{-- 6. Informasi (Dropdown: Mading Desa, Galeri) --}}
-                    <div class="relative portal-nav-dropdown" data-dropdown="informasi">
-                        <button type="button"
-                                data-dropdown-toggle="informasi"
-                                data-nav-dropdown-trigger="informasi"
-                                aria-expanded="false"
-                                aria-haspopup="true"
-                                class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg hover:text-yellow-300 hover:bg-white/10 transition duration-150 cursor-pointer {{ $informasiActive ? $subpageActiveClass : $inactiveClass }}">
-                            <span>Informasi</span>
-                            <svg class="w-4 h-4 portal-nav-chevron transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                        <div class="portal-nav-dropdown-panel absolute left-0 top-full pt-2 w-48 z-50" data-dropdown-menu>
-                            <div class="bg-green-900 border border-green-700/90 rounded-xl shadow-2xl py-1.5 ring-1 ring-black/15">
-                                <a href="{{ route('portal.mading.index') }}"
-                                   class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm transition duration-150 {{ request()->routeIs('portal.mading.*') ? 'text-yellow-300 bg-white/10 font-semibold' : 'text-white/90 font-medium hover:text-yellow-300 hover:bg-white/10' }}">
-                                    <span>Mading Desa</span>
-                                    <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-yellow-400 {{ request()->routeIs('portal.mading.*') ? '' : 'hidden' }}" aria-hidden="true"></span>
-                                </a>
-                                <a href="{{ route('portal.galeri.index') }}"
-                                   class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm transition duration-150 {{ request()->routeIs('portal.galeri.*') ? 'text-yellow-300 bg-white/10 font-semibold' : 'text-white/90 font-medium hover:text-yellow-300 hover:bg-white/10' }}">
-                                    <span>Galeri</span>
-                                    <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-yellow-400 {{ request()->routeIs('portal.galeri.*') ? '' : 'hidden' }}" aria-hidden="true"></span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- 7. Kontak Darurat --}}
-                    <a href="{{ route('portal.kontak_darurat') }}"
-                       class="px-2.5 py-2 rounded-lg hover:text-yellow-300 hover:bg-white/10 transition duration-150 {{ request()->routeIs('portal.kontak_darurat') ? $subpageActiveClass : $inactiveClass }}">
-                        Kontak Darurat
-                    </a>
+                        @else
+                            <a href="{{ $item['href'] }}"
+                               @if(!empty($item['home_anchor'])) data-nav-link @endif
+                               class="px-2.5 py-2 rounded-lg transition duration-150 {{ ($isHome && !empty($item['home_underline']) && $item['active']) ? 'text-[#A5CE58] underline decoration-[#A5CE58] decoration-2 underline-offset-8' : ($item['active'] ? $activeClass : $inactiveClass) }}">
+                                {{ $item['label'] }}
+                            </a>
+                        @endif
+                    @endforeach
                 </div>
 
-                <div class="flex items-center gap-3">
-                    @if(auth('admin')->check())
-                        <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 bg-yellow-400 text-green-950 px-4 sm:px-5 py-2 rounded-xl text-sm font-bold hover:bg-yellow-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300/80 transition shadow-sm whitespace-nowrap">
-                            <span>Dashboard</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                        </a>
-                    @elseif(auth('web')->check())
-                        <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 bg-yellow-400 text-green-950 px-4 sm:px-5 py-2 rounded-xl text-sm font-bold hover:bg-yellow-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300/80 transition shadow-sm whitespace-nowrap">
-                            <span>Dashboard</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 bg-yellow-400 text-green-950 px-4 sm:px-5 py-2 rounded-xl text-sm font-bold hover:bg-yellow-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-300/80 transition shadow-sm whitespace-nowrap">
-                            <span>Masuk</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-                        </a>
-                    @endif
+                {{-- Action Button & Mobile Toggle --}}
+                <div class="flex items-center gap-2.5">
+                    <a href="{{ $ctaUrl }}"
+                       class="inline-flex items-center gap-2 bg-[#A5CE58] text-[#07352D] px-4 sm:px-5 py-2 rounded-xl text-sm font-extrabold hover:bg-[#b8de70] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition shadow-xs whitespace-nowrap">
+                        <span>{{ $ctaLabel }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
 
-                    <button
-                        type="button"
-                        id="{{ $toggleId }}"
-                        aria-expanded="false"
-                        aria-controls="{{ $menuId }}"
-                        aria-label="Buka menu navigasi"
-                        class="xl:hidden inline-flex items-center justify-center p-2 rounded-lg text-white/90 hover:text-yellow-300 hover:bg-green-700/60 focus:outline-none focus:ring-2 focus:ring-yellow-300/70 transition cursor-pointer"
-                    >
+                    <button type="button"
+                            id="{{ $toggleId }}"
+                            aria-expanded="false"
+                            aria-controls="{{ $menuId }}"
+                            aria-label="Buka menu navigasi"
+                            class="xl:hidden inline-flex items-center justify-center p-2 rounded-lg text-white/90 hover:text-[#A5CE58] hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CE58] transition cursor-pointer">
                         <svg id="{{ $openIconId }}" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
@@ -187,97 +176,39 @@
             </div>
         </div>
 
-        {{-- Mobile Navigation Menu --}}
-        <div id="{{ $menuId }}" class="hidden xl:hidden border-t border-green-700/70 py-3 flex flex-col gap-1 text-sm font-semibold">
-            {{-- 1. Beranda --}}
-            <a href="{{ route('portal') }}"
-               @if($isHome) data-nav-link @endif
-               class="block px-3 py-2 rounded-lg hover:text-yellow-300 hover:bg-green-700/50 transition {{ request()->routeIs('portal') ? 'text-yellow-300 bg-green-700/40' : 'text-white/90' }}">
-                Beranda
-            </a>
-
-            {{-- 2. Profil Desa --}}
-            <a href="{{ route('portal.desa') }}"
-               data-nav-profil
-               class="block px-3 py-2 rounded-lg hover:text-yellow-300 hover:bg-green-700/50 transition {{ request()->routeIs('portal.desa') ? 'text-yellow-300 bg-green-700/40' : 'text-white/90' }}">
-                Profil Desa
-            </a>
-
-            {{-- 3. Struktural --}}
-            @if(!isset($portal) || $portal->struktur_aktif)
-                <a href="{{ $isHome ? '#struktur-organisasi' : route('portal') . '#struktur-organisasi' }}"
-                   @if($isHome) data-nav-link @endif
-                   class="block px-3 py-2 rounded-lg text-white/90 hover:text-yellow-300 hover:bg-green-700/50 transition">
-                    Struktural
-                </a>
-            @endif
-
-            {{-- 4. Layanan --}}
-            @if(!isset($portal) || $portal->layanan_aktif)
-                <a href="{{ $isHome ? '#layanan-surat' : route('portal') . '#layanan-surat' }}"
-                   @if($isHome) data-nav-link @endif
-                   class="block px-3 py-2 rounded-lg text-white/90 hover:text-yellow-300 hover:bg-green-700/50 transition">
-                    Layanan
-                </a>
-            @endif
-
-            {{-- 5. Potensi Desa (Accordion) --}}
-            <div class="rounded-lg">
-                <button type="button"
-                        data-mobile-dropdown-toggle="potensi"
-                        data-mobile-dropdown-trigger="potensi"
-                        aria-expanded="{{ $potensiActive ? 'true' : 'false' }}"
-                        class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:text-yellow-300 hover:bg-green-700/50 transition cursor-pointer {{ $potensiActive ? 'text-yellow-300 bg-green-700/40' : 'text-white/90' }}">
-                    <span>Potensi Desa</span>
-                    <svg class="w-4 h-4 transition-transform duration-200 {{ $potensiActive ? 'rotate-180' : '' }}" data-mobile-chevron fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div data-mobile-dropdown-panel="potensi" class="{{ $potensiActive ? '' : 'hidden' }} mt-1 ml-3 pl-3 border-l-2 border-yellow-400/50 space-y-1">
-                    <a href="{{ route('portal.umkm.index') }}"
-                       class="flex items-center justify-between px-3 py-2 rounded-lg text-sm transition {{ request()->routeIs('portal.umkm.*') ? 'text-yellow-300 bg-green-700/50 font-semibold' : 'text-white/85 font-medium hover:text-yellow-300 hover:bg-green-700/40' }}">
-                        <span>UMKM</span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 {{ request()->routeIs('portal.umkm.*') ? '' : 'hidden' }}" aria-hidden="true"></span>
+        {{-- Mobile Navigation Menu (Same Single Source of Truth) --}}
+        <div id="{{ $menuId }}" class="hidden xl:hidden border-t border-white/10 py-3 flex flex-col gap-1 text-sm font-semibold">
+            @foreach($navItems as $item)
+                @if(!empty($item['children']))
+                    <div class="rounded-lg">
+                        <button type="button"
+                                data-mobile-dropdown-toggle="{{ $item['key'] }}"
+                                data-mobile-dropdown-trigger="{{ $item['key'] }}"
+                                aria-expanded="{{ $item['active'] ? 'true' : 'false' }}"
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-lg transition cursor-pointer {{ $item['active'] ? $mobileActiveClass : $mobileInactiveClass }}">
+                            <span>{{ $item['label'] }}</span>
+                            <svg class="w-4 h-4 transition-transform duration-200 {{ $item['active'] ? 'rotate-180' : '' }}" data-mobile-chevron fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div data-mobile-dropdown-panel="{{ $item['key'] }}" class="{{ $item['active'] ? '' : 'hidden' }} mt-1 ml-3 pl-3 border-l-2 border-[#A5CE58]/45 space-y-1">
+                            @foreach($item['children'] as $child)
+                                <a href="{{ $child['href'] }}"
+                                   class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition {{ $child['active'] ? 'text-[#A5CE58] bg-white/10' : 'text-white/85 hover:text-[#A5CE58] hover:bg-white/10' }}">
+                                    <span>{{ $child['label'] }}</span>
+                                    <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-[#A5CE58] {{ $child['active'] ? '' : 'hidden' }}" aria-hidden="true"></span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ $item['href'] }}"
+                       @if(!empty($item['home_anchor'])) data-nav-link @endif
+                       class="block px-3 py-2 rounded-lg transition {{ $item['active'] ? $mobileActiveClass : $mobileInactiveClass }}">
+                        {{ $item['label'] }}
                     </a>
-                    <a href="{{ route('portal.pariwisata.index') }}"
-                       class="flex items-center justify-between px-3 py-2 rounded-lg text-sm transition {{ request()->routeIs('portal.pariwisata.*') ? 'text-yellow-300 bg-green-700/50 font-semibold' : 'text-white/85 font-medium hover:text-yellow-300 hover:bg-green-700/40' }}">
-                        <span>Pariwisata</span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400 {{ request()->routeIs('portal.pariwisata.*') ? '' : 'hidden' }}" aria-hidden="true"></span>
-                    </a>
-                </div>
-            </div>
-
-            {{-- 6. Informasi (Accordion) --}}
-            <div class="rounded-lg">
-                <button type="button"
-                        data-mobile-dropdown-toggle="informasi"
-                        data-mobile-dropdown-trigger="informasi"
-                        aria-expanded="{{ $informasiActive ? 'true' : 'false' }}"
-                        class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:text-yellow-300 hover:bg-green-700/50 transition cursor-pointer {{ $informasiActive ? 'text-yellow-300 bg-green-700/40' : 'text-white/90' }}">
-                    <span>Informasi</span>
-                    <svg class="w-4 h-4 transition-transform duration-200 {{ $informasiActive ? 'rotate-180' : '' }}" data-mobile-chevron fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div data-mobile-dropdown-panel="informasi" class="{{ $informasiActive ? '' : 'hidden' }} mt-1 ml-3 pl-3 border-l-2 border-yellow-400/50 space-y-1">
-                    <a href="{{ route('portal.mading.index') }}"
-                       class="flex items-center justify-between px-3 py-2 rounded-lg text-sm transition {{ request()->routeIs('portal.mading.*') ? 'text-yellow-300 bg-green-700/50 font-semibold' : 'text-white/85 font-medium hover:text-yellow-300 hover:bg-green-700/40' }}">
-                        <span>Mading Desa</span>
-                        <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-yellow-400 {{ request()->routeIs('portal.mading.*') ? '' : 'hidden' }}" aria-hidden="true"></span>
-                    </a>
-                    <a href="{{ route('portal.galeri.index') }}"
-                       class="flex items-center justify-between px-3 py-2 rounded-lg text-sm transition {{ request()->routeIs('portal.galeri.*') ? 'text-yellow-300 bg-green-700/50 font-semibold' : 'text-white/85 font-medium hover:text-yellow-300 hover:bg-green-700/40' }}">
-                        <span>Galeri</span>
-                        <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-yellow-400 {{ request()->routeIs('portal.galeri.*') ? '' : 'hidden' }}" aria-hidden="true"></span>
-                    </a>
-                </div>
-            </div>
-
-            {{-- 7. Kontak Darurat --}}
-            <a href="{{ route('portal.kontak_darurat') }}"
-               class="block px-3 py-2 rounded-lg hover:text-yellow-300 hover:bg-green-700/50 transition {{ request()->routeIs('portal.kontak_darurat') ? 'text-yellow-300 bg-green-700/40' : 'text-white/90' }}">
-                Kontak Darurat
-            </a>
+                @endif
+            @endforeach
         </div>
     </div>
 </nav>
@@ -305,47 +236,30 @@
             const btn = dd.querySelector('[data-dropdown-toggle]');
             if (!btn) return;
 
-            dd.addEventListener('mouseenter', function () {
-                closeAllDesktopDropdowns(dd);
-            });
-
-            dd.addEventListener('mouseleave', function () {
-                dd.classList.remove('suppress-hover');
-            });
-
-            btn.addEventListener('click', function (e) {
+            dd.addEventListener('mouseenter', () => closeAllDesktopDropdowns(dd));
+            dd.addEventListener('mouseleave', () => dd.classList.remove('suppress-hover'));
+            btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const isAlreadyOpen = dd.classList.contains('is-open');
                 closeAllDesktopDropdowns(dd);
-                if (isAlreadyOpen) {
-                    dd.classList.remove('is-open');
-                    dd.classList.add('suppress-hover');
-                    btn.setAttribute('aria-expanded', 'false');
-                } else {
-                    dd.classList.remove('suppress-hover');
-                    dd.classList.add('is-open');
-                    btn.setAttribute('aria-expanded', 'true');
-                }
+                dd.classList.toggle('is-open', !isAlreadyOpen);
+                dd.classList.toggle('suppress-hover', isAlreadyOpen);
+                btn.setAttribute('aria-expanded', String(!isAlreadyOpen));
             });
 
             dd.querySelectorAll('a').forEach((link) => {
-                link.addEventListener('click', function () {
+                link.addEventListener('click', () => {
                     closeAllDesktopDropdowns();
                     dd.classList.add('suppress-hover');
                 });
             });
         });
 
-        document.addEventListener('click', function (e) {
-            if (!nav.contains(e.target)) {
-                closeAllDesktopDropdowns();
-            }
+        document.addEventListener('click', (e) => {
+            if (!nav.contains(e.target)) closeAllDesktopDropdowns();
         });
-
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeAllDesktopDropdowns();
-            }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAllDesktopDropdowns();
         });
 
         mobileDropdownToggles.forEach((btn) => {
@@ -354,7 +268,7 @@
             const chevron = btn.querySelector('[data-mobile-chevron]');
             if (!panel) return;
 
-            btn.addEventListener('click', function () {
+            btn.addEventListener('click', () => {
                 const willOpen = panel.classList.contains('hidden');
                 panel.classList.toggle('hidden', !willOpen);
                 btn.setAttribute('aria-expanded', String(willOpen));
@@ -369,7 +283,7 @@
             const closeIcon = document.getElementById('{{ $closeIconId }}');
 
             if (mobileBtn && mobileMenu) {
-                mobileBtn.addEventListener('click', function () {
+                mobileBtn.addEventListener('click', () => {
                     const willOpen = mobileMenu.classList.contains('hidden');
                     mobileMenu.classList.toggle('hidden', !willOpen);
                     mobileBtn.setAttribute('aria-expanded', String(willOpen));
@@ -378,7 +292,7 @@
                 });
 
                 mobileMenu.querySelectorAll('a').forEach((link) => {
-                    link.addEventListener('click', function () {
+                    link.addEventListener('click', () => {
                         mobileMenu.classList.add('hidden');
                         mobileBtn.setAttribute('aria-expanded', 'false');
                         if (openIcon) openIcon.classList.remove('hidden');

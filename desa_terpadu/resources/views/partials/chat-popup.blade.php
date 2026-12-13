@@ -1,12 +1,12 @@
 {{-- Floating Asisten Chat Popup Widget --}}
-<div id="portal-chat-widget" class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40">
+<div id="portal-chat-widget" class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 transition-all duration-200 ease-out">
     {{-- Chat Popup Panel --}}
     <div id="portal-chat-panel" class="hidden mb-3 w-[calc(100vw-2.5rem)] sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col" style="height: 480px; max-height: calc(100vh - 7rem);">
-        <div class="bg-green-800 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="bg-[#07352D] text-white px-4 py-3 flex items-center justify-between gap-2">
             <div>
                 <h4 class="font-bold text-sm leading-tight">Asisten Chat {{ $portal->nama_desa ?? 'Desa' }}</h4>
-                <p class="text-[11px] text-green-100 mt-0.5">
-                    Mode: <strong id="popup-chat-mode-label">Asisten Model</strong>
+                <p class="text-[11px] text-white/80 mt-0.5">
+                    Mode: <strong id="popup-chat-mode-label" class="text-[#A5CE58]">Asisten Model</strong>
                 </p>
             </div>
             <button type="button" id="popup-chat-close" aria-label="Tutup chat" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer">
@@ -14,8 +14,8 @@
             </button>
         </div>
 
-        <div class="px-3 py-2 bg-green-50 border-b border-green-100 flex items-center gap-2">
-            <button type="button" data-popup-mode="model" class="popup-mode-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-yellow-400 text-green-950 transition cursor-pointer">
+        <div class="px-3 py-2 bg-[#F6FBF7] border-b border-slate-200/80 flex items-center gap-2">
+            <button type="button" data-popup-mode="model" class="popup-mode-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#A5CE58] text-[#07352D] transition cursor-pointer">
                 Asisten Model
             </button>
             <button type="button" data-popup-mode="operator" class="popup-mode-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer">
@@ -27,11 +27,24 @@
             <div class="text-center text-xs text-slate-500 py-6">Memuat percakapan...</div>
         </div>
 
-        <form id="popup-chat-form" class="p-3 bg-white border-t border-slate-200 space-y-2">
-            <input type="text" id="popup-visitor-name" placeholder="Nama Anda (opsional)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-green-600">
+        <form id="popup-chat-form" class="p-3 bg-white border-t border-slate-200/80 space-y-2.5">
+            <x-portal-field
+                id="popup-visitor-name"
+                placeholder="Nama Anda (opsional)"
+                icon="user"
+                aria-label="Nama Anda"
+            />
             <div class="flex items-center gap-2">
-                <input type="text" id="popup-chat-input" required placeholder="Tulis pertanyaan atau pesan..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-600">
-                <button type="submit" id="popup-chat-send" class="px-4 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                <div class="flex-1">
+                    <x-portal-field
+                        id="popup-chat-input"
+                        required
+                        placeholder="Tulis pertanyaan atau pesan..."
+                        icon="chat"
+                        aria-label="Tulis pertanyaan atau pesan"
+                    />
+                </div>
+                <button type="submit" id="popup-chat-send" class="h-11 px-5 rounded-xl bg-[#07352D] hover:bg-[#0B4A3E] text-[#A5CE58] font-bold text-sm transition cursor-pointer shrink-0">
                     Kirim
                 </button>
             </div>
@@ -43,8 +56,8 @@
         <button type="button" id="portal-chat-toggle"
                 aria-expanded="false"
                 aria-controls="portal-chat-panel"
-                class="inline-flex items-center gap-2 bg-green-700 hover:bg-green-800 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-yellow-400 text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-full shadow-lg hover:shadow-xl ring-1 ring-white/20 font-semibold text-sm transition cursor-pointer">
-            <svg class="w-5 h-5 text-yellow-300 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                class="inline-flex items-center gap-2 bg-[#07352D] hover:bg-[#0B4A3E] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CE58] text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-full shadow-lg hover:shadow-xl ring-1 ring-[#A5CE58]/35 font-semibold text-sm transition cursor-pointer">
+            <svg class="w-5 h-5 text-[#A5CE58] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
             <span>Asisten Chat</span>
         </button>
     </div>
@@ -90,7 +103,7 @@
         modeBtns.forEach((btn) => {
             const active = btn.getAttribute('data-popup-mode') === currentMode;
             btn.className = active
-                ? 'popup-mode-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-yellow-400 text-green-950 transition cursor-pointer'
+                ? 'popup-mode-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#A5CE58] text-[#07352D] transition cursor-pointer'
                 : 'popup-mode-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer';
         });
     }
@@ -103,7 +116,7 @@
         messagesBox.innerHTML = list.map((m) => {
             const isVisitor = m.sender_type === 'visitor';
             const bubbleClass = isVisitor
-                ? 'bg-green-700 text-white'
+                ? 'bg-[#07352D] text-white'
                 : (m.sender_type === 'operator' ? 'bg-blue-50 border border-blue-200 text-slate-800' : 'bg-white border border-slate-200 text-slate-800');
             return `<div class="flex ${isVisitor ? 'justify-end' : 'justify-start'}">
                 <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm shadow-sm ${bubbleClass}">

@@ -3,33 +3,40 @@
 @section('title', $mading->judul . ' — Mading Desa')
 
 @section('content')
-<div class="py-10" style="background: linear-gradient(180deg, #faf6ee 0%, #f4ede0 100%);">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6">
-        <a href="{{ route('portal.mading.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:text-green-950 mb-6 transition-colors duration-150">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            <span>Kembali ke Story Wall Mading Desa</span>
+<div class="bg-slate-50 py-12 sm:py-16">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
+        <a href="{{ route('portal.mading.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#07352D] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C4D41] focus-visible:ring-offset-2 rounded-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <span>Kembali ke Mading Desa</span>
         </a>
 
-        <article class="relative bg-white rounded-xl border border-amber-200/90 overflow-hidden shadow-md">
-            <span class="hidden sm:block absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-yellow-400 border-2 border-green-900 shadow" aria-hidden="true"></span>
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             @if(!empty($mading->gambar) && \Illuminate\Support\Facades\Storage::disk('public')->exists($mading->gambar))
-                <img src="{{ asset('storage/' . $mading->gambar) }}" alt="{{ $mading->judul }}" class="w-full max-h-96 object-cover border-b border-amber-200/80">
+                <img src="{{ asset('storage/' . $mading->gambar) }}" alt="{{ $mading->judul }}" class="w-full aspect-[16/7] object-cover">
             @endif
-            <div class="p-6 sm:p-8">
-                <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-500 mb-4 pb-4 border-b border-slate-100">
-                    <span class="px-2.5 py-0.5 rounded-md bg-green-50 text-green-800 border border-green-200 font-semibold">{{ $mading->kategori }}</span>
-                    <span class="tabular-nums">{{ $mading->tanggal_terbit?->format('d F Y') }}</span>
+            <div class="p-6 sm:p-10">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 mb-5 pb-4 border-b border-[#07352D]/10">
+                    @if($mading->kategori)
+                        <span class="rounded-full bg-emerald-50 px-3 py-1 font-bold text-[#0C4D41]">{{ $mading->kategori }}</span>
+                    @endif
+                    @if($mading->tanggal_terbit)
+                        <span class="tabular-nums">{{ $mading->tanggal_terbit->format('d F Y') }}</span>
+                    @endif
                     @if($mading->penulis)
-                        <span>&middot; Oleh <strong class="font-medium text-slate-700">{{ $mading->penulis }}</strong></span>
+                        <span class="text-slate-300" aria-hidden="true">&middot;</span>
+                        <span>{{ $mading->penulis }}</span>
                     @endif
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight mb-5">{{ $mading->judul }}</h1>
+
+                <h1 class="pd-display text-3xl sm:text-4xl font-extrabold text-[#07352D] leading-[1.08] mb-6">{{ $mading->judul }}</h1>
+
                 @if($mading->ringkasan)
-                    <p class="text-sm sm:text-base text-slate-700 bg-amber-50/70 border border-amber-200/80 rounded-lg p-4 mb-6 leading-relaxed">
+                    <p class="border-l-4 border-[#A5CE58] pl-5 py-1 text-base sm:text-lg font-medium text-[#07352D] leading-relaxed mb-7">
                         {{ $mading->ringkasan }}
                     </p>
                 @endif
-                <div class="text-base text-slate-700 leading-relaxed whitespace-pre-line">{{ $mading->konten }}</div>
+
+                <div class="text-[15px] text-slate-700 leading-[1.8] whitespace-pre-line">{{ $mading->konten }}</div>
             </div>
         </article>
     </div>
