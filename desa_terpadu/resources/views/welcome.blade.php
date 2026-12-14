@@ -185,9 +185,13 @@
                 </p>
             @endif
             @if(!auth('web')->check() && !auth('admin')->check())
+                @php
+                    $ctaText = trim((string) ($portal->hero_cta_text ?? '')) ?: 'Masuk ke Layanan';
+                    $ctaHref = trim((string) ($portal->hero_cta_url ?? '')) ?: route('login');
+                @endphp
                 <div class="flex flex-col sm:flex-row gap-4 justify-start">
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 bg-[#FEC700] text-[#052E16] px-8 py-3.5 rounded-xl font-extrabold text-base sm:text-lg hover:bg-[#FFD426] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition shadow-lg">
-                        <span>Masuk ke Layanan</span>
+                    <a href="{{ $ctaHref }}" class="inline-flex items-center justify-center gap-2 bg-[#FEC700] text-[#052E16] px-8 py-3.5 rounded-xl font-extrabold text-base sm:text-lg hover:bg-[#FFD426] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition shadow-lg">
+                        <span>{{ $ctaText }}</span>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                     </a>
                 </div>

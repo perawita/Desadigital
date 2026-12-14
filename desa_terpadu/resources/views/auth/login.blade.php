@@ -36,15 +36,7 @@
     <aside class="hidden lg:flex lg:col-span-5 bg-[#008035] text-white flex-col justify-center p-10 xl:p-14">
         <div class="max-w-md space-y-8">
             <a href="{{ url('/') }}" class="inline-flex items-center gap-3 w-fit group focus:outline-none">
-                @if($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="Logo {{ $namaDesa }}" class="w-10 h-10 rounded-lg object-contain bg-white/10 p-1">
-                @else
-                    <span class="w-10 h-10 rounded-lg bg-[#FEC700] text-[#052E16] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                        </svg>
-                    </span>
-                @endif
+                <x-village-logo :portal="$portal" surface="subtle-dark" size="w-10 h-10" rounded="rounded-lg" />
                 <div>
                     <div class="pd-display font-extrabold text-base leading-tight text-white group-hover:text-[#FEC700] transition-colors">{{ $namaDesa }}</div>
                     <div class="text-xs text-white/65">Sistem Informasi Desa Terpadu</div>
@@ -82,15 +74,7 @@
         {{-- Top Row: Mobile Brand + Back to Home --}}
         <div class="flex items-center justify-between gap-4">
             <a href="{{ url('/') }}" class="inline-flex lg:hidden items-center gap-2.5 focus:outline-none">
-                @if($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="Logo {{ $namaDesa }}" class="w-9 h-9 rounded-lg object-contain bg-[#008035]/5 p-1">
-                @else
-                    <span class="w-9 h-9 rounded-lg bg-[#008035] text-[#FEC700] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                        </svg>
-                    </span>
-                @endif
+                <x-village-logo :portal="$portal" surface="light" size="w-9 h-9" rounded="rounded-lg" />
                 <span class="pd-display font-extrabold text-sm text-[#008035]">{{ $namaDesa }}</span>
             </a>
 

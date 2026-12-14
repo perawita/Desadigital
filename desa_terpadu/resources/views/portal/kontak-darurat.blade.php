@@ -38,12 +38,13 @@
     ];
 
     $kategoriKeys = $kontaks->pluck('kategori')->unique()->values();
+    $kdHdr = $portal->getPageHeader('kontak_darurat');
 @endphp
 
 <x-portal-page-hero
-    eyebrow='<span class="inline-flex items-center gap-2"><span class="relative flex h-2 w-2" aria-hidden="true"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span></span><span>Layanan Tanggap Darurat &bull; Siaga 24 Jam</span></span>'
-    :title="'Kontak Darurat ' . $portal->nama_desa"
-    :description="'Akses cepat nomor telepon resmi petugas keamanan, layanan medis ambulans, dan pemadam kebakaran wilayah ' . $portal->nama_desa . '.'"
+    :eyebrow="'<span class=&quot;inline-flex items-center gap-2&quot;><span class=&quot;relative flex h-2 w-2&quot; aria-hidden=&quot;true&quot;><span class=&quot;animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75&quot;></span><span class=&quot;relative inline-flex rounded-full h-2 w-2 bg-rose-500&quot;></span></span><span>' . e($kdHdr['eyebrow']) . '</span></span>'"
+    :title="$kdHdr['title']"
+    :description="$kdHdr['description']"
     :breadcrumbs="[
         ['label' => 'Beranda', 'url' => route('portal')],
         ['label' => 'Kontak Darurat'],
@@ -51,7 +52,7 @@
 >
     <x-slot:aside>
         <div class="bg-white/[0.08] backdrop-blur-md rounded-2xl p-4 shadow-[0_10px_28px_-8px_rgba(0,0,0,0.28)]">
-            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FEC700] mb-2.5">Panggilan Darurat Nasional</p>
+            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FEC700] mb-2.5">{{ $kdHdr['aside_title'] ?: 'Panggilan Darurat Nasional' }}</p>
             <div class="flex flex-wrap gap-2">
                 <a href="tel:112" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#FEC700] text-white hover:text-[#052E16] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">112</span><span class="font-normal opacity-85">Terpadu</span></a>
                 <a href="tel:110" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#FEC700] text-white hover:text-[#052E16] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">110</span><span class="font-normal opacity-85">Polisi</span></a>

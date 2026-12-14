@@ -28,15 +28,15 @@
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 {{ isset($bottom) ? 'pb-7' : '' }}">
             <div class="min-w-0 max-w-3xl">
                 @if(!empty($eyebrow))
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#FEC700]/30 text-[#FEC700] text-[11px] font-bold uppercase tracking-wider mb-3">
+                    <span data-header-bind="eyebrow" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[#FEC700]/30 text-[#FEC700] text-[11px] font-bold uppercase tracking-wider mb-3">
                         {!! $eyebrow !!}
                     </span>
                 @endif
-                <h1 class="pd-display text-4xl sm:text-5xl font-extrabold text-white leading-[1.04]">
+                <h1 data-header-bind="title" class="pd-display text-4xl sm:text-5xl font-extrabold text-white leading-[1.04]">
                     {{ $title }}
                 </h1>
                 @if(!empty($description))
-                    <p class="text-white/90 mt-3 max-w-2xl text-sm sm:text-base leading-relaxed">
+                    <p data-header-bind="description" class="text-white/90 mt-3 max-w-2xl text-sm sm:text-base leading-relaxed">
                         {{ $description }}
                     </p>
                 @endif

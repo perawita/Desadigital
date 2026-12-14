@@ -11,13 +11,7 @@
                 {{-- Brand & Address --}}
                 <div class="lg:col-span-5 space-y-4">
                     <div class="flex items-center gap-3">
-                        @if($logoUrl)
-                            <img src="{{ $logoUrl }}" alt="{{ $footerNama }}" class="w-10 h-10 rounded-xl object-contain bg-white/95 p-1 shrink-0">
-                        @else
-                            <div class="w-10 h-10 rounded-xl bg-[#FEC700] text-[#052E16] flex items-center justify-center font-extrabold text-sm shrink-0">
-                                {{ mb_strtoupper(mb_substr($footerNama, 0, 2)) }}
-                            </div>
-                        @endif
+                        <x-village-logo :portal="$portal ?? null" surface="dark" size="w-10 h-10" rounded="rounded-xl" variant="initials" :fallback-text="mb_strtoupper(mb_substr($footerNama, 0, 2))" />
                         <div class="min-w-0">
                             <p class="font-extrabold text-base text-white tracking-tight truncate">{{ $footerNama }}</p>
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-[#FEC700]/90">Portal Informasi &amp; Layanan Terpadu</p>

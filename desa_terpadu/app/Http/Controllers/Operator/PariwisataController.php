@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Operator;
 use App\Http\Controllers\Controller;
 use App\Models\Pariwisata;
 use App\Models\Penduduk;
+use App\Models\PortalSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,14 +13,19 @@ class PariwisataController extends Controller
 {
     public function index(Request $request)
     {
+        $portal = PortalSetting::getSettings();
         $search = trim((string) $request->query('q', ''));
         $pariwisatas = Pariwisata::when($search !== '', function ($q) use ($search) {
-            $q->where('nama_wisata', 'like', "%{$search}%")
-              ->orWhere('pengelola_nama', 'like', "%{$search}%")
-              ->orWhere('lokasi', 'like', "%{$search}%");
+            $q->where(function ($sub) use ($search) {
+                $sub->where('nama_wisata', 'like', "%{$search}%")
+                    ->orWhere('pengelola_nama', 'like', "%{$search}%")
+                    ->orWhere('lokasi', 'like', "%{$search}%");
+            });
         })->latest('id_pariwisata')->paginate(15)->withQueryString();
 
-        return view('operator.pariwisata.index', compact('pariwisatas', 'search'));
+        $penduduks = Penduduk::orderBy('nama')->get(['id_penduduk', 'nama', 'no_nik']);
+
+        return view('operator.pariwisata.index', compact('portal', 'pariwisatas', 'search', 'penduduks'));
     }
 
     public function create()

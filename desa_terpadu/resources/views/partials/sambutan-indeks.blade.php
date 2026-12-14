@@ -31,8 +31,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         {{-- 1. Kata Sambutan Kepala Desa --}}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div class="lg:col-span-4 flex justify-center lg:justify-start">
-                <div class="relative w-full max-w-[300px] aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-b from-[#E5F2EA] via-[#EEF6F1] to-[#F6FBF7]">
+            <div class="lg:col-span-5 flex justify-center lg:justify-start">
+                <div class="relative w-full max-w-[380px] sm:max-w-[420px] lg:max-w-[440px] aspect-[4/5]">
                     <img src="{{ $kadesFoto }}"
                          alt="{{ $kadesNama }}"
                          class="w-full h-full object-cover object-top">
@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-8 space-y-5">
+            <div class="lg:col-span-7 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
                         <h2 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#008035] leading-[1.04]">

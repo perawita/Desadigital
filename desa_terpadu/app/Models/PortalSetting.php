@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -14,14 +15,19 @@ class PortalSetting extends Model
     protected $fillable = [
         'tenant_id',
         'nama_desa',
+        'logo_desa',
+        'logo_desa_original',
         'hero_judul',
         'hero_deskripsi',
+        'hero_cta_text',
+        'hero_cta_url',
         'hero_images',
         'sambutan_aktif',
         'sambutan_judul',
         'sambutan_kutipan',
         'sambutan_isi',
         'sambutan_foto',
+        'sambutan_foto_original',
         'tentang_aktif',
         'tentang_label',
         'tentang_judul',
@@ -69,6 +75,7 @@ class PortalSetting extends Model
         'footer_nama',
         'footer_alamat',
         'footer_copyright',
+        'page_headers',
     ];
 
     protected $casts = [
@@ -87,14 +94,18 @@ class PortalSetting extends Model
         'cara_aktif'         => 'boolean',
         'cara_langkah'       => 'array',
         'footer_aktif'       => 'boolean',
+        'page_headers'       => 'array',
     ];
 
     public static function defaults(): array
     {
         return [
             'nama_desa'            => 'Desa Digital',
+            'logo_desa'            => null,
             'hero_judul'           => 'Sistem Informasi Layanan Desa',
             'hero_deskripsi'       => 'Platform digital pelayanan pembuatan surat untuk masyarakat Desa Karombo. Ajukan permohonan surat secara online, mudah, cepat, dan transparan.',
+            'hero_cta_text'        => 'Masuk ke Layanan',
+            'hero_cta_url'         => '/login',
             'tentang_aktif'        => true,
             'tentang_label'        => 'Profil Desa',
             'tentang_judul'        => 'Tentang Desa',
@@ -152,6 +163,108 @@ class PortalSetting extends Model
             'footer_alamat'        => 'Jln. Lintas Persiapan Karombo, Desa Karombo, NTB',
             'footer_copyright'     => 'Sistem Informasi Layanan Surat Desa Karombo - All rights reserved.',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        $flush = static function (): void {
+            Cache::forget('portal_settings_global');
+        };
+        static::saved($flush);
+        static::deleted($flush);
+    }
+
+    public function getLogoUrlAttribute(): ?string
+    {
+        if (!empty($this->logo_desa)) {
+            if (Str::startsWith($this->logo_desa, ['http://', 'https://', '/'])) {
+                return $this->logo_desa;
+            }
+
+            $ver = substr(md5((string) $this->logo_desa . '|' . ($this->updated_at?->timestamp ?? 0)), 0, 10);
+
+            return asset('storage/' . ltrim($this->logo_desa, '/')) . '?v=' . $ver;
+        }
+
+        return null;
+    }
+
+    public function getLogoOriginalUrlAttribute(): ?string
+    {
+        if (!empty($this->logo_desa_original)) {
+            if (Str::startsWith($this->logo_desa_original, ['http://', 'https://', '/'])) {
+                return $this->logo_desa_original;
+            }
+
+            return asset('storage/' . ltrim($this->logo_desa_original, '/'));
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns resolved public/editor hero & header text for sub-pages (mading, umkm, pariwisata, kontak_darurat).
+     *
+     * @return array<string, string>
+     */
+    public function getPageHeader(string $module): array
+    {
+        $desa = trim((string) ($this->nama_desa ?? '')) ?: 'Desa Digital';
+        $defaults = [
+            'mading' => [
+                'eyebrow'        => 'Informasi • Kabar & Pengumuman',
+                'title'          => 'Mading ' . $desa,
+                'description'    => 'Berita kegiatan, pengumuman resmi pemerintah desa, serta agenda kemasyarakatan terbaru.',
+                'aside_title'    => 'Lihat Galeri Desa',
+                'aside_subtitle' => 'Dokumentasi kegiatan & foto desa',
+                'wall_title'     => 'Kabar & Pengumuman Terbaru',
+                'wall_subtitle'  => 'Informasi resmi pemerintah desa, agenda kegiatan, dan layanan warga.',
+            ],
+            'umkm' => [
+                'eyebrow'        => 'Ekonomi Masyarakat',
+                'title'          => 'UMKM ' . $desa,
+                'description'    => 'Temukan produk unggulan, lokasi usaha, kontak penjual, dan galeri UMKM masyarakat desa.',
+                'aside_title'    => 'Lihat Pariwisata Desa',
+                'aside_subtitle' => 'Destinasi & wisata unggulan desa',
+                'wall_title'     => '',
+                'wall_subtitle'  => '',
+            ],
+            'pariwisata' => [
+                'eyebrow'        => 'Unggulan Daerah',
+                'title'          => 'Pariwisata ' . $desa,
+                'description'    => 'Jelajahi destinasi wisata, informasi pengelola, lokasi, serta galeri wisata desa.',
+                'aside_title'    => 'Lihat UMKM Desa',
+                'aside_subtitle' => 'Produk & pelaku usaha warga',
+                'wall_title'     => '',
+                'wall_subtitle'  => '',
+            ],
+            'kontak_darurat' => [
+                'eyebrow'        => 'Layanan Tanggap Darurat • Siaga 24 Jam',
+                'title'          => 'Kontak Darurat ' . $desa,
+                'description'    => 'Akses cepat nomor telepon resmi petugas keamanan, layanan medis ambulans, dan pemadam kebakaran wilayah ' . $desa . '.',
+                'aside_title'    => 'Panggilan Darurat Nasional',
+                'aside_subtitle' => '',
+                'wall_title'     => '',
+                'wall_subtitle'  => '',
+            ],
+        ];
+
+        $base = $defaults[$module] ?? [
+            'eyebrow' => '', 'title' => $desa, 'description' => '',
+            'aside_title' => '', 'aside_subtitle' => '', 'wall_title' => '', 'wall_subtitle' => '',
+        ];
+
+        $savedAll = is_array($this->page_headers) ? $this->page_headers : [];
+        $saved = is_array($savedAll[$module] ?? null) ? $savedAll[$module] : [];
+
+        $merged = $base;
+        foreach ($base as $k => $v) {
+            if (isset($saved[$k]) && trim((string) $saved[$k]) !== '') {
+                $merged[$k] = trim((string) $saved[$k]);
+            }
+        }
+
+        return $merged;
     }
 
     public function getTentangGambarUrlAttribute(): string

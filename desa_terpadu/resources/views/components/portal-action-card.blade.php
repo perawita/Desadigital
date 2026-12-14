@@ -53,9 +53,9 @@
         </span>
 
         <div class="min-w-0">
-            <span class="pd-display block font-extrabold leading-snug {{ $titleClass }} {{ $compact ? 'truncate' : '' }}">{{ $title }}</span>
+            <span data-header-bind="aside_title" class="pd-display block font-extrabold leading-snug {{ $titleClass }} {{ $compact ? 'truncate' : '' }}">{{ $title }}</span>
             @if($subtitle)
-                <p class="mt-0.5 text-xs sm:text-[13px] leading-snug {{ $compact ? 'truncate' : '' }} {{ $subtitleClass }}">{{ $subtitle }}</p>
+                <p data-header-bind="aside_subtitle" class="mt-0.5 text-xs sm:text-[13px] leading-snug {{ $compact ? 'truncate' : '' }} {{ $subtitleClass }}">{{ $subtitle }}</p>
             @endif
         </div>
     </div>

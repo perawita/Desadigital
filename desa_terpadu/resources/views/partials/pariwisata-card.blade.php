@@ -1,10 +1,11 @@
 @php
+    $wysiwygMode = $wysiwygMode ?? false;
     $isFeatured = $isFeatured ?? false;
     $spanClass = $spanClass ?? '';
     $coverUrl = $wisata->resolveCoverUrl();
 @endphp
 
-<x-portal-card tag="article" :interactive="true" padding="p-0" class="{{ $spanClass }} group overflow-hidden flex {{ $isFeatured ? 'flex-col lg:flex-row' : 'flex-col' }}">
+<x-portal-card tag="article" :interactive="true" padding="p-0" data-wy-card :data-wy-draft="($wysiwygMode && !$wisata->is_published) ? '1' : null" class="{{ $spanClass }} group overflow-hidden flex {{ $isFeatured ? 'flex-col lg:flex-row' : 'flex-col' }}">
     {{-- Cover Image Area --}}
     <div class="relative overflow-hidden bg-[#008035] flex-shrink-0 {{ $isFeatured ? 'h-64 sm:h-80 lg:h-auto lg:w-[54%]' : 'h-56 w-full' }}">
         @if($coverUrl)
@@ -42,6 +43,11 @@
     {{-- Content Area --}}
     <div class="p-5 {{ $isFeatured ? 'sm:p-8' : '' }} flex-1 flex flex-col justify-between">
         <div>
+            @if($wysiwygMode && !$wisata->is_published)
+                <span data-wy-control class="mb-1.5 inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+                    Disembunyikan di Web Publik
+                </span>
+            @endif
             <h4 class="pd-display {{ $isFeatured ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl' }} font-extrabold text-[#008035] leading-snug mb-2">
                 {{ $wisata->nama_wisata }}
             </h4>
@@ -73,10 +79,40 @@
                 {{ $wisata->kontak_pengelola ?: 'Wisata Desa' }}
             </span>
             <a href="{{ route('portal.pariwisata.show', $wisata->id_pariwisata) }}"
+               target="{{ $wysiwygMode ? '_blank' : '_self' }}"
                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-bold transition-colors shrink-0">
                 <span>Lihat Detail</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </a>
         </div>
+
+        @if($wysiwygMode)
+            <div data-wy-control-bar class="hidden mt-3 pt-3 border-t border-dashed border-amber-300/80 flex-wrap items-center justify-between gap-2">
+                <div class="text-[11px] font-bold {{ $wisata->is_published ? 'text-emerald-700' : 'text-amber-700' }}">
+                    {{ $wisata->is_published ? '● Tayang' : '○ Draft' }} · NIK: {{ $wisata->pengelola_nik }}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button"
+                            onclick="openPariwisataDrawer(this)"
+                            data-action="{{ route('operator.pariwisata.update', $wisata->id_pariwisata) }}"
+                            data-wisata="{{ json_encode($wisata->only(['id_pariwisata', 'id_penduduk', 'nama_wisata', 'kategori', 'pengelola_nama', 'pengelola_nik', 'lokasi', 'kontak_pengelola', 'jam_buka', 'harga_tiket', 'deskripsi', 'galeri', 'is_published'])) }}"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEC700] hover:bg-[#FFD426] text-[#052E16] text-[11px] font-extrabold cursor-pointer transition">
+                        ✎ Edit
+                    </button>
+                    <form method="POST" action="{{ route('operator.pariwisata.toggle', $wisata->id_pariwisata) }}" class="inline-flex">
+                        @csrf @method('PATCH')
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer transition">
+                            {{ $wisata->is_published ? 'Sembunyikan' : 'Publikasikan' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('operator.pariwisata.destroy', $wisata->id_pariwisata) }}" class="inline-flex" onsubmit="return confirm('Hapus destinasi ini?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold cursor-pointer transition">
+                            Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
     </div>
 </x-portal-card>

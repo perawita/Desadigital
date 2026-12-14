@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Operator;
 
 use App\Http\Controllers\Controller;
 use App\Models\MadingDesa;
+use App\Models\PortalSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -12,11 +13,12 @@ class MadingDesaController extends Controller
 {
     public function index()
     {
+        $portal = PortalSetting::getSettings();
         $madings = MadingDesa::orderByDesc('tanggal_terbit')
             ->orderByDesc('id_mading')
             ->paginate(15);
 
-        return view('operator.mading.index', compact('madings'));
+        return view('operator.mading.index', compact('portal', 'madings'));
     }
 
     public function create()

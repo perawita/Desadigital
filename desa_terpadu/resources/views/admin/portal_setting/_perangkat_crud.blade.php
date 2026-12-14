@@ -1,14 +1,14 @@
 {{-- Kelola Perangkat Desa (Admin Inline CRUD) --}}
 <div id="kelola-perangkat" class="g-card">
-    <div class="g-card-header" style="background:#07352D;color:#fff">
+    <div class="g-card-header" style="background:#008035;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
         <div>
-            <h3 style="color:#fff">Kelola Perangkat Desa (Struktur Organisasi)</h3>
-            <p style="color:rgba(255,255,255,.75)">Tambah, ubah jabatan, foto profil, urutan bagan, dan status tampil di portal publik</p>
+            <h3 style="color:#fff;font-weight:800;font-size:1rem">Kelola Perangkat Desa (Struktur Organisasi)</h3>
+            <p style="color:rgba(255,255,255,.85);font-size:.78rem">Tambah, ubah jabatan, foto profil, urutan bagan, dan status tampil di portal publik</p>
         </div>
-        <div class="hdr-action-group">
-            <span class="hdr-status-pill"><span class="hdr-dot"></span>{{ $perangkatList->count() }} Terdaftar</span>
-            <button type="button" onclick="openAddPerangkatModal()" class="btn btn-sm" style="background:#A5CE58;color:#07352D;font-weight:700">+ Tambah Perangkat</button>
-            <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-secondary">Kelola Pengguna →</a>
+        <div class="hdr-action-group" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="hdr-status-pill" style="background:rgba(255,255,255,.15);padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:700"><span class="hdr-dot"></span>{{ $perangkatList->count() }} Terdaftar</span>
+            <button type="button" onclick="openAddPerangkatModal()" class="btn btn-sm" style="background:#FEC700;color:#052E16;font-weight:800;padding:7px 14px;border-radius:8px;border:none;cursor:pointer">+ Tambah Perangkat</button>
+            <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-secondary" style="background:#fff;color:#008035;font-weight:700;padding:7px 12px;border-radius:8px;text-decoration:none;font-size:.75rem">Kelola Pengguna →</a>
         </div>
     </div>
     <div style="padding:20px">
@@ -63,18 +63,21 @@
 </div>
 
 {{-- Side Drawer Tambah / Edit Perangkat Desa --}}
-<div id="perangkat-modal" data-drawer-display="flex" class="side-drawer-backdrop" style="display:none;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);align-items:stretch;justify-content:flex-end;padding:0">
-    <div class="g-card side-drawer-panel" style="width:100%;max-width:540px;height:100vh;max-height:100vh;border-radius:0;overflow-y:auto;display:flex;flex-direction:column">
-        <div class="g-card-header" style="background:#07352D;color:#fff">
+<div id="perangkat-modal" data-drawer-display="flex" class="side-drawer-backdrop" style="display:none;position:fixed;inset:0;z-index:160;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);align-items:stretch;justify-content:flex-end;padding:0">
+    <div class="g-card side-drawer-panel" style="width:100%;max-width:540px;height:100vh;max-height:100vh;border-radius:0;overflow-y:auto;display:flex;flex-direction:column;background:#fff">
+        <div class="g-card-header" style="background:#008035;color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between">
             <div>
-                <h3 id="perangkat-modal-title" style="color:#fff">Tambah Perangkat Desa</h3>
-                <p style="color:rgba(255,255,255,.75)">Isi data jabatan dan identitas pegawai untuk ditampilkan di bagan struktur</p>
+                <h3 id="perangkat-modal-title" style="color:#fff;font-weight:800;font-size:1rem">Tambah Perangkat Desa</h3>
+                <p style="color:rgba(255,255,255,.85);font-size:.76rem">Isi data jabatan dan identitas pegawai untuk ditampilkan di bagan struktur</p>
             </div>
-            <button type="button" onclick="closePerangkatModal()" style="color:#fff;font-size:1.25rem;font-weight:700;background:transparent;border:none;cursor:pointer;line-height:1">&times;</button>
+            <button type="button" onclick="closePerangkatModal()" style="color:#fff;font-size:1.35rem;font-weight:700;background:transparent;border:none;cursor:pointer;line-height:1">&times;</button>
         </div>
         <form id="perangkat-modal-form" method="POST" enctype="multipart/form-data" style="padding:20px;display:flex;flex-direction:column;gap:14px">
             @csrf
             <input type="hidden" name="_method" id="perangkat-modal-method" value="POST">
+            @if(!empty($wysiwygRedirect))
+                <input type="hidden" name="_redirect_to" value="{{ $wysiwygRedirect }}">
+            @endif
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
                 <div>
@@ -125,14 +128,26 @@
             </label>
 
             <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px">
-                <button type="button" class="btn btn-secondary" onclick="closePerangkatModal()">Batal</button>
-                <button type="submit" class="btn btn-primary" style="background:#07352D;border-color:#07352D;color:#A5CE58;font-weight:700">Simpan Perangkat</button>
+                <button type="button" class="btn btn-secondary" onclick="closePerangkatModal()" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer">Batal</button>
+                <button type="submit" class="btn btn-primary" style="background:#008035;border:1px solid #008035;color:#FEC700;font-weight:800;padding:8px 16px;border-radius:8px;cursor:pointer">Simpan Perangkat</button>
             </div>
         </form>
     </div>
 </div>
 
 <script>
+    if (typeof window.openSideDrawer !== 'function') {
+        window.openSideDrawer = function (el) {
+            if (!el) return;
+            el.style.display = el.getAttribute('data-drawer-display') || 'flex';
+        };
+    }
+    if (typeof window.closeSideDrawer !== 'function') {
+        window.closeSideDrawer = function (el) {
+            if (!el) return;
+            el.style.display = 'none';
+        };
+    }
     const perangkatModal = document.getElementById('perangkat-modal');
     const perangkatForm = document.getElementById('perangkat-modal-form');
     const perangkatMethod = document.getElementById('perangkat-modal-method');

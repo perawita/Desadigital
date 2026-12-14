@@ -3,10 +3,11 @@
 @section('title', 'Mading Desa — ' . $portal->nama_desa)
 
 @section('content')
+@php $hdr = $portal->getPageHeader('mading'); @endphp
 <x-portal-page-hero
-    eyebrow="Informasi &bull; Kabar &amp; Pengumuman"
-    :title="'Mading ' . $portal->nama_desa"
-    description="Berita kegiatan, pengumuman resmi pemerintah desa, serta agenda kemasyarakatan terbaru."
+    :eyebrow="e($hdr['eyebrow'])"
+    :title="$hdr['title']"
+    :description="$hdr['description']"
     :breadcrumbs="[
         ['label' => 'Beranda', 'url' => route('portal')],
         ['label' => 'Informasi'],
@@ -17,8 +18,8 @@
         <x-portal-action-card
             :href="route('portal.galeri.index')"
             variant="galeri"
-            title="Lihat Galeri Desa"
-            subtitle="Dokumentasi kegiatan & foto desa"
+            :title="$hdr['aside_title'] ?: 'Lihat Galeri Desa'"
+            :subtitle="$hdr['aside_subtitle'] ?: 'Dokumentasi kegiatan & foto desa'"
             :compact="true"
             class="w-full sm:w-auto"
         />

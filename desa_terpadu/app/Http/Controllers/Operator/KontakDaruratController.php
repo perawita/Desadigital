@@ -4,19 +4,21 @@ namespace App\Http\Controllers\Operator;
 
 use App\Http\Controllers\Controller;
 use App\Models\KontakDarurat;
+use App\Models\PortalSetting;
 use Illuminate\Http\Request;
 
 class KontakDaruratController extends Controller
 {
     public function index()
     {
+        $portal = PortalSetting::getSettings();
         $kontaks = KontakDarurat::orderBy('urutan')
             ->orderBy('id_kontak_darurat')
             ->get();
 
         $kategoriList = KontakDarurat::KATEGORI_LIST;
 
-        return view('operator.kontak_darurat.index', compact('kontaks', 'kategoriList'));
+        return view('operator.kontak_darurat.index', compact('portal', 'kontaks', 'kategoriList'));
     }
 
     public function store(Request $request)

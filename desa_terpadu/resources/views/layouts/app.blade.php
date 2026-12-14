@@ -205,13 +205,20 @@
 <a href="#main" class="skip-link">Langsung ke konten utama</a>
 
 <aside id="sidebar">
+    @php
+        $globalPortal = \App\Models\PortalSetting::getSettings();
+    @endphp
     <div class="brand">
-        <div class="brand-icon">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="#15803d"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0z"/></svg>
-        </div>
+        @if(!empty($globalPortal->logo_url))
+            <x-village-logo :portal="$globalPortal" surface="dark" size="w-[38px] h-[38px]" rounded="rounded-[10px]" inline-size="38px" />
+        @else
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="#15803d"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0z"/></svg>
+            </div>
+        @endif
         <div>
-            <div class="brand-name">{{ in_array(Auth::user()->role, ['admin', 'staf_desa'], true) ? 'Sistem Desa Terpadu' : 'Desa Karombo' }}</div>
-            <div class="brand-sub">{{ match(Auth::user()->role) { 'admin' => 'Admin Layanan Surat', 'staf_desa' => 'Staf Desa · Warga & Surat', 'kepala_desa' => 'Panel Kepala Desa', default => 'Layanan Surat Digital' } }}</div>
+            <div class="brand-name">{{ in_array(Auth::user()->role, ['admin', 'staf_desa'], true) ? 'Sistem Desa Terpadu' : ($globalPortal->nama_desa ?? 'Desa Karombo') }}</div>
+            <div class="brand-sub">{{ match(Auth::user()->role) { 'admin' => 'Admin Layanan Surat', 'staf_desa' => 'Staf Desa · Warga & Surat', 'kepala_desa' => 'Panel Kepala Desa', 'sekretaris_desa' => 'Panel Sekretaris Desa', default => 'Layanan Surat Digital' } }}</div>
         </div>
     </div>
 
@@ -294,10 +301,15 @@
         <div class="nav-sep"></div>
         <div class="nav-group-label">Portal Desa &amp; Mading</div>
 
-        <a href="{{ route('admin.portal_setting.edit') }}"
-           class="nav-item {{ request()->routeIs('admin.portal_setting.*', 'operator.desa.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.portal_setting.edit', ['page' => 'portal']) }}"
+           class="nav-item {{ request()->routeIs('admin.portal_setting.*', 'operator.desa.*') && request()->query('page', 'portal') !== 'profil' ? 'active' : '' }}">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            Portal &amp; Profil Desa
+            Portal Publik
+        </a>
+        <a href="{{ route('admin.portal_setting.edit', ['page' => 'profil']) }}"
+           class="nav-item {{ request()->routeIs('admin.portal_setting.*', 'operator.desa.*') && request()->query('page') === 'profil' ? 'active' : '' }}">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            Profil Desa
         </a>
         <a href="{{ route('operator.mading.index') }}" class="nav-item {{ request()->routeIs('operator.mading.*') ? 'active' : '' }}">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
@@ -693,7 +705,8 @@
         $tbIsMainDashboard = request()->routeIs('*.dashboard', 'dashboard');
     @endphp
 
-    <div class="page-title">
+    <div class="page-title flex items-center gap-2.5">
+        <x-village-logo :portal="$globalPortal ?? null" surface="light" size="w-7 h-7" rounded="rounded-lg" inline-size="28px" />
         @isset($breadcrumb)
             <nav class="tb-breadcrumb" aria-label="Breadcrumb">
                 {{ $breadcrumb }}

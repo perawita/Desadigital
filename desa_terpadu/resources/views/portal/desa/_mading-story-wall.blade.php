@@ -2,6 +2,10 @@
 <section id="mading" class="bg-[#F6FBF7] min-h-[60vh]">
     <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
         @php
+            $wysiwygMode = $wysiwygMode ?? false;
+            $madingHdr = isset($portal) && method_exists($portal, 'getPageHeader')
+                ? $portal->getPageHeader('mading')
+                : ['wall_title' => 'Kabar & Pengumuman Terbaru', 'wall_subtitle' => 'Informasi resmi pemerintah desa, agenda kegiatan, dan layanan warga.'];
             $items = $madings->values();
             $kategoriCounts = $items->groupBy(fn ($m) => $m->kategori ?: 'Informasi')->map->count();
         @endphp
@@ -17,10 +21,10 @@
                     </span>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h2 class="font-extrabold text-base sm:text-lg text-[#008035] leading-tight">Kabar &amp; Pengumuman Terbaru</h2>
+                            <h2 data-header-bind="wall_title" class="font-extrabold text-base sm:text-lg text-[#008035] leading-tight">{{ $madingHdr['wall_title'] ?: 'Kabar & Pengumuman Terbaru' }}</h2>
                             <span id="mading-visible-count" class="text-[11px] font-mono font-bold text-[#052E16] bg-[#FEC700] px-2.5 py-0.5 rounded-full tabular-nums">{{ $items->count() }} Publikasi</span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">Informasi resmi pemerintah desa, agenda kegiatan, dan layanan warga.</p>
+                        <p data-header-bind="wall_subtitle" class="text-xs text-slate-500 mt-0.5">{{ $madingHdr['wall_subtitle'] ?: 'Informasi resmi pemerintah desa, agenda kegiatan, dan layanan warga.' }}</p>
                     </div>
                 </div>
 
@@ -85,6 +89,8 @@
 
                             <article
                                 data-mading-item
+                                data-wy-card
+                                @if($wysiwygMode && !$mading->is_published) data-wy-draft="1" @endif
                                 data-kategori="{{ mb_strtolower($kategoriLabel) }}"
                                 data-search="{{ mb_strtolower($mading->judul . ' ' . $kategoriLabel . ' ' . $penulisLabel . ' ' . ($mading->ringkasan ?? '')) }}"
                                 class="group bg-white rounded-2xl border border-slate-200/90 hover:border-[#008035]/40 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col {{ $isFeatured ? 'md:col-span-2 border-t-4 border-t-[#FEC700]' : '' }}"
@@ -140,6 +146,11 @@
                                     {{-- Content Area --}}
                                     <div class="{{ $isFeatured ? 'lg:col-span-6 p-5 sm:p-7' : 'p-5' }} flex-1 flex flex-col justify-between gap-4">
                                         <div>
+                                            @if($wysiwygMode && !$mading->is_published)
+                                                <span data-wy-control class="mb-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+                                                    Disembunyikan di Web Publik
+                                                </span>
+                                            @endif
                                             @if($isFeatured)
                                                 <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#006B2C] mb-1.5 flex items-center gap-2">
                                                     <span class="w-2 h-2 rounded-full bg-[#FEC700]" aria-hidden="true"></span>
@@ -183,6 +194,39 @@
                                                 </svg>
                                             </button>
                                         </div>
+                                        @if($wysiwygMode)
+                                            <div data-wy-control-bar class="hidden pt-3 border-t border-dashed border-amber-300/80 flex-wrap items-center justify-between gap-2">
+                                                <span class="text-[11px] font-bold {{ $mading->is_published ? 'text-emerald-700' : 'text-amber-700' }}">
+                                                    {{ $mading->is_published ? '● Tayang di Publik' : '○ Draft / Disembunyikan' }}
+                                                </span>
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <button type="button"
+                                                            onclick="openMadingDrawer(this)"
+                                                            data-action="{{ route('operator.mading.update', $mading->id_mading) }}"
+                                                            data-judul="{{ $mading->judul }}"
+                                                            data-kategori="{{ $mading->kategori }}"
+                                                            data-tanggal="{{ $mading->tanggal_terbit?->format('Y-m-d') ?? '' }}"
+                                                            data-ringkasan="{{ $mading->ringkasan }}"
+                                                            data-konten="{{ $mading->konten }}"
+                                                            data-published="{{ $mading->is_published ? '1' : '0' }}"
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEC700] hover:bg-[#FFD426] text-[#052E16] text-[11px] font-extrabold cursor-pointer transition">
+                                                        ✎ Edit
+                                                    </button>
+                                                    <form method="POST" action="{{ route('operator.mading.toggle', $mading->id_mading) }}" class="inline-flex">
+                                                        @csrf @method('PATCH')
+                                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer transition">
+                                                            {{ $mading->is_published ? 'Sembunyikan' : 'Publikasikan' }}
+                                                        </button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('operator.mading.destroy', $mading->id_mading) }}" class="inline-flex" onsubmit="return confirm('Hapus mading ini?')">
+                                                        @csrf @method('DELETE')
+                                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold cursor-pointer transition">
+                                                            Hapus
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </article>
@@ -218,7 +262,7 @@
                                 @php
                                     $itemCover = $item->resolveCoverUrl();
                                 @endphp
-                                <li data-archive-item class="{{ $idx >= 4 ? 'hidden ' : '' }}group -mx-1 px-2 py-3 rounded-xl border-l-2 border-transparent hover:border-[#FEC700] hover:bg-[#F6FBF7] transition-colors">
+                                <li data-archive-item @if($wysiwygMode && !$item->is_published) data-wy-draft="1" @endif class="{{ $idx >= 4 ? 'hidden ' : '' }}group -mx-1 px-2 py-3 rounded-xl border-l-2 border-transparent hover:border-[#FEC700] hover:bg-[#F6FBF7] transition-colors">
                                     <button type="button"
                                             data-mading-detail
                                             data-judul="{{ $item->judul }}"

@@ -15,5 +15,9 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@imgly/background-removal": "^1.7.0",
+        "@mediapipe/tasks-vision": "^1.4.0"
     }
 }

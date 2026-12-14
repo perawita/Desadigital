@@ -1,96 +1,283 @@
-@extends('layouts.app')
+@php
+    $wisataTotal = $pariwisatas->count();
+    $publishedCount = $pariwisatas->getCollection()->where('is_published', true)->count();
+    $hdr = $portal->getPageHeader('pariwisata');
+@endphp
 
-@section('content')
-<div class="space-y-6">
-    @if(session('success'))
-        <div class="alert-success">{{ session('success') }}</div>
-    @endif
+<x-operator-visual-editor
+    title="Pariwisata Desa"
+    :portal="$portal"
+    :public-url="route('portal.pariwisata.index')"
+    :total-count="$pariwisatas->total()"
+    :published-count="$publishedCount"
+    add-label="+ Tambah Pariwisata"
+    add-onclick="openPariwisataDrawer()"
+>
+    {{-- Tampilan Persis Portal Publik: Hero Pariwisata + Grid Kartu Bento --}}
+    <div data-wy-card data-wy-hero-section class="relative">
+        <button type="button" data-wy-control onclick="openPageHeaderDrawer()"
+                class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-extrabold hover:bg-[#FEC700] hover:text-[#052E16] transition cursor-pointer">
+            ✎ Edit Banner Pariwisata
+        </button>
+        <x-portal-page-hero
+            :eyebrow="e($hdr['eyebrow'])"
+            :title="$hdr['title']"
+            :description="$hdr['description']"
+            :breadcrumbs="[
+                ['label' => 'Beranda', 'url' => route('portal')],
+                ['label' => 'Potensi Desa'],
+                ['label' => 'Pariwisata'],
+            ]"
+            :flush-bottom="true"
+        >
+            <x-slot:aside>
+                <x-portal-action-card
+                    :href="route('portal.umkm.index')"
+                    variant="umkm"
+                    :title="$hdr['aside_title'] ?: 'Lihat UMKM Desa'"
+                    :subtitle="$hdr['aside_subtitle'] ?: 'Produk & pelaku usaha warga'"
+                    :compact="true"
+                    class="w-full sm:w-auto"
+                />
+            </x-slot:aside>
 
-    <div class="g-card">
-        <div class="g-card-header">
-            <div>
-                <h3>Kelola Pariwisata Desa</h3>
-                <p>Dikelola oleh Operator. Pengelola (berdasarkan nama &amp; NIK) juga dapat mengelola destinasi miliknya.</p>
-            </div>
-            <a href="{{ route('operator.pariwisata.create') }}" class="btn btn-yellow">+ Tambah Pariwisata</a>
-        </div>
-
-        <div class="p-4 border-b border-gray-100 bg-slate-50/70">
-            <form method="GET" action="{{ route('operator.pariwisata.index') }}" class="flex flex-wrap items-center gap-2">
-                <div class="search-bar-box" style="max-width:460px">
-                    <span class="search-bar-icon">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/></svg>
-                    </span>
-                    <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama wisata, pengelola, atau lokasi..." class="search-bar-input">
-                    @if(!empty($search))
-                        <a href="{{ route('operator.pariwisata.index') }}" class="search-bar-clear" title="Reset pencarian">&times;</a>
+            <x-slot:bottom>
+                <form method="GET" action="{{ route('operator.pariwisata.index') }}" class="py-5 border-t border-white/10 flex flex-wrap items-center gap-3">
+                    <div class="w-full sm:w-80">
+                        <x-portal-search-field
+                            id="pariwisata-search"
+                            name="q"
+                            :value="$search"
+                            placeholder="Cari nama wisata, pengelola, atau lokasi..."
+                            aria-label="Cari destinasi pariwisata"
+                            surface="dark"
+                        />
+                    </div>
+                    <button type="submit" class="h-11 px-6 rounded-lg bg-[#FEC700] text-[#052E16] font-bold text-sm hover:bg-[#FFD426] transition-colors cursor-pointer">Cari</button>
+                    @if(filled($search))
+                        <a href="{{ route('operator.pariwisata.index') }}" class="text-xs font-bold text-[#FEC700] underline underline-offset-4">Reset</a>
                     @endif
-                    <button type="submit" class="search-bar-btn">Cari</button>
-                </div>
-            </form>
-        </div>
+                </form>
+            </x-slot:bottom>
+        </x-portal-page-hero>
+    </div>
 
-        <div class="table-responsive">
-            <table class="g-table">
-                <thead>
-                    <tr>
-                        <th>Nama Wisata</th>
-                        <th>Pengelola (Nama &amp; NIK)</th>
-                        <th>Lokasi</th>
-                        <th>Jam &amp; Tiket</th>
-                        <th>Status</th>
-                        <th style="text-align:right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($pariwisatas as $wisata)
-                        <tr>
-                            <td class="font-bold text-gray-900">{{ $wisata->nama_wisata }}</td>
-                            <td>
-                                <div class="font-semibold">{{ $wisata->pengelola_nama }}</div>
-                                <div class="text-xs text-gray-500">NIK: {{ $wisata->pengelola_nik }}</div>
-                            </td>
-                            <td>{{ $wisata->lokasi }}</td>
-                            <td>
-                                <div class="text-xs">{{ $wisata->jam_buka ?: '-' }}</div>
-                                <div class="text-xs text-green-700 font-semibold">{{ $wisata->harga_tiket ?: '-' }}</div>
-                            </td>
-                            <td>
-                                @if($wisata->is_published)
-                                    <span class="badge-green">Dipublikasikan</span>
-                                @else
-                                    <span class="badge-gray">Disembunyikan</span>
-                                @endif
-                            </td>
-                            <td style="text-align:right">
-                                <div class="tbl-actions">
-                                    <a href="{{ route('operator.pariwisata.edit', $wisata->id_pariwisata) }}" class="tbl-act-btn tbl-act-edit">
-                                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                        Edit
-                                    </a>
-                                    <form method="POST" action="{{ route('operator.pariwisata.toggle', $wisata->id_pariwisata) }}" style="display:inline-flex">
-                                        @csrf @method('PATCH')
-                                        <button type="submit" class="tbl-act-btn tbl-act-neutral">{{ $wisata->is_published ? 'Sembunyikan' : 'Publikasikan' }}</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('operator.pariwisata.destroy', $wisata->id_pariwisata) }}" style="display:inline-flex" onsubmit="return confirm('Hapus destinasi ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="tbl-act-btn tbl-act-delete">
-                                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="text-center text-gray-500 py-6">Belum ada data pariwisata.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        @if($pariwisatas->hasPages())
-            <div class="p-4 border-t border-slate-100">{{ $pariwisatas->links() }}</div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        @if($pariwisatas->isEmpty())
+            <div class="bg-white rounded-2xl ring-1 ring-inset ring-[#008035]/12 p-12 text-center space-y-3">
+                <p class="text-base font-bold text-[#008035]">Belum ada destinasi pariwisata yang tersimpan.</p>
+                <p class="text-sm text-slate-600">Tambahkan destinasi wisata baru untuk ditampilkan di portal desa.</p>
+                <button type="button" onclick="openPariwisataDrawer()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#008035] text-[#FEC700] text-xs font-extrabold cursor-pointer">
+                    + Tambah Pariwisata
+                </button>
+            </div>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
+                @foreach($pariwisatas as $idx => $wisata)
+                    @php
+                        $isFeaturedWisata = $idx === 0 && $pariwisatas->currentPage() === 1 && ($wisataTotal === 1 || $wisataTotal === 3 || $wisataTotal === 4 || $wisataTotal === 5);
+                        if ($isFeaturedWisata) {
+                            $wisataSpan = 'md:col-span-2 lg:col-span-12';
+                        } elseif ($wisataTotal === 2 || ($wisataTotal === 3 && $idx > 0)) {
+                            $wisataSpan = 'lg:col-span-6';
+                        } else {
+                            $wisataSpan = 'lg:col-span-4';
+                        }
+                    @endphp
+                    @include('partials.pariwisata-card', [
+                        'wisata' => $wisata,
+                        'isFeatured' => $isFeaturedWisata,
+                        'spanClass' => $wisataSpan,
+                        'wysiwygMode' => true,
+                    ])
+                @endforeach
+            </div>
+
+            @if($pariwisatas->hasPages())
+                <div class="mt-8">{{ $pariwisatas->links() }}</div>
+            @endif
         @endif
     </div>
-</div>
-@endsection
+
+    <x-slot:drawers>
+        @include('operator._page_header_drawer', [
+            'module' => 'pariwisata',
+            'pageTitle' => 'Pariwisata Desa',
+            'headerData' => $hdr,
+        ])
+        {{-- Slide-Over Drawer Tambah / Edit Pariwisata --}}
+        <div id="pariwisata-drawer" data-drawer-display="flex" class="side-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="pariwisata-drawer-title"
+             style="display:none;position:fixed;inset:0;z-index:140;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);align-items:stretch;justify-content:flex-end;padding:0"
+             onclick="if(event.target===this) window.closeSideDrawer(this)">
+            <div class="bg-white side-drawer-panel shadow-2xl" style="width:100%;max-width:600px;height:100vh;max-height:100vh;overflow-y:auto;display:flex;flex-direction:column">
+                <div class="px-5 py-4 bg-[#008035] text-white flex items-center justify-between gap-3 shrink-0 border-b border-[#FEC700]/25">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-[#FEC700]">Editor Pariwisata Desa</p>
+                        <h3 id="pariwisata-drawer-title" class="text-base font-extrabold">Tambah Pariwisata Baru</h3>
+                    </div>
+                    <button type="button" onclick="window.closeSideDrawer('pariwisata-drawer')"
+                            class="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#FEC700] text-white hover:text-[#052E16] inline-flex items-center justify-center transition cursor-pointer font-bold">&times;</button>
+                </div>
+
+                <form id="pariwisata-drawer-form" method="POST" action="{{ route('operator.pariwisata.store') }}" enctype="multipart/form-data" class="p-5 sm:p-6 space-y-5 flex-1 flex flex-col justify-between bg-[#F6FBF7]">
+                    <div class="space-y-4">
+                        @csrf
+                        <input type="hidden" name="_method" id="pariwisata-drawer-method" value="POST">
+
+                        <div class="bg-white rounded-xl p-4 border border-slate-200 space-y-4">
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="f-label">Nama Destinasi Wisata *</label>
+                                    <input type="text" name="nama_wisata" id="wisata-nama" required class="f-input">
+                                </div>
+                                <div>
+                                    <label class="f-label">Kategori</label>
+                                    <input type="text" name="kategori" id="wisata-kategori" placeholder="Wisata Alam, Budaya, Edukasi..." class="f-input">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="f-label">Pilih dari Data Penduduk (Opsional)</label>
+                                <select name="id_penduduk" id="wisata-penduduk" class="f-input"
+                                        onchange="const opt=this.options[this.selectedIndex]; if(opt.dataset.nama){ document.getElementById('wisata-pengelola-nama').value=opt.dataset.nama; document.getElementById('wisata-pengelola-nik').value=opt.dataset.nik; }">
+                                    <option value="">-- Isi Manual / Tidak Ditautkan --</option>
+                                    @foreach($penduduks as $p)
+                                        <option value="{{ $p->id_penduduk }}" data-nama="{{ $p->nama }}" data-nik="{{ $p->no_nik }}">{{ $p->nama }} ({{ $p->no_nik }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="f-label">Nama Pengelola *</label>
+                                    <input type="text" name="pengelola_nama" id="wisata-pengelola-nama" required class="f-input">
+                                </div>
+                                <div>
+                                    <label class="f-label">NIK Pengelola *</label>
+                                    <input type="text" name="pengelola_nik" id="wisata-pengelola-nik" required class="f-input">
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="f-label">Lokasi *</label>
+                                    <input type="text" name="lokasi" id="wisata-lokasi" required class="f-input">
+                                </div>
+                                <div>
+                                    <label class="f-label">Kontak Pengelola</label>
+                                    <input type="text" name="kontak_pengelola" id="wisata-kontak" class="f-input">
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="f-label">Jam Buka</label>
+                                    <input type="text" name="jam_buka" id="wisata-jam" placeholder="08:00 - 17:00" class="f-input">
+                                </div>
+                                <div>
+                                    <label class="f-label">Harga Tiket</label>
+                                    <input type="text" name="harga_tiket" id="wisata-tiket" placeholder="Gratis / Rp 10.000" class="f-input">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="f-label">Deskripsi</label>
+                                <textarea name="deskripsi" id="wisata-deskripsi" rows="3" class="f-input"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
+                            <div>
+                                <label class="f-label">Unggah Foto Galeri Pariwisata</label>
+                                <input type="file" name="galeri_baru[]" multiple accept="image/*" class="f-input">
+                            </div>
+                            <div id="wisata-existing-galeri" class="hidden grid grid-cols-3 gap-2.5 pt-2"></div>
+
+                            <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer pt-1">
+                                <input type="checkbox" name="is_published" id="wisata-published" value="1" class="accent-green-700 w-4 h-4" checked>
+                                Publikasikan ke Portal Publik
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+                        <button type="button" onclick="window.closeSideDrawer('pariwisata-drawer')" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-lg bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-extrabold cursor-pointer shadow-xs">Simpan Pariwisata</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </x-slot:drawers>
+
+    @push('dw_scripts')
+    <script>
+        const wisataStorageBase = @json(asset('storage'));
+
+        function openPariwisataDrawer(btn) {
+            const drawer = document.getElementById('pariwisata-drawer');
+            const form = document.getElementById('pariwisata-drawer-form');
+            const methodInput = document.getElementById('pariwisata-drawer-method');
+            const titleEl = document.getElementById('pariwisata-drawer-title');
+            const galeriWrap = document.getElementById('wisata-existing-galeri');
+
+            if (galeriWrap) { galeriWrap.innerHTML = ''; galeriWrap.classList.add('hidden'); }
+
+            if (btn && btn.dataset && btn.dataset.action) {
+                const d = JSON.parse(btn.dataset.wisata || '{}');
+                titleEl.textContent = 'Edit Pariwisata: ' + (d.nama_wisata || '');
+                form.action = btn.dataset.action;
+                methodInput.value = 'PUT';
+                document.getElementById('wisata-nama').value = d.nama_wisata || '';
+                document.getElementById('wisata-kategori').value = d.kategori || '';
+                document.getElementById('wisata-penduduk').value = d.id_penduduk || '';
+                document.getElementById('wisata-pengelola-nama').value = d.pengelola_nama || '';
+                document.getElementById('wisata-pengelola-nik').value = d.pengelola_nik || '';
+                document.getElementById('wisata-lokasi').value = d.lokasi || '';
+                document.getElementById('wisata-kontak').value = d.kontak_pengelola || '';
+                document.getElementById('wisata-jam').value = d.jam_buka || '';
+                document.getElementById('wisata-tiket').value = d.harga_tiket || '';
+                document.getElementById('wisata-deskripsi').value = d.deskripsi || '';
+                document.getElementById('wisata-published').checked = !!d.is_published;
+
+                if (Array.isArray(d.galeri) && d.galeri.length && galeriWrap) {
+                    galeriWrap.classList.remove('hidden');
+                    d.galeri.forEach((path) => {
+                        const lbl = document.createElement('label');
+                        lbl.className = 'block border border-slate-200 rounded-lg p-1.5 text-[11px] bg-slate-50 cursor-pointer';
+                        const img = document.createElement('img');
+                        img.src = `${wisataStorageBase}/${path}`;
+                        img.className = 'w-full h-16 object-cover rounded mb-1';
+                        const span = document.createElement('span');
+                        span.className = 'inline-flex items-center gap-1';
+                        const chk = document.createElement('input');
+                        chk.type = 'checkbox';
+                        chk.name = 'hapus_galeri[]';
+                        chk.value = path;
+                        span.append(chk, document.createTextNode(' Hapus'));
+                        lbl.append(img, span);
+                        galeriWrap.appendChild(lbl);
+                    });
+                }
+            } else {
+                titleEl.textContent = 'Tambah Pariwisata Baru';
+                form.action = "{{ route('operator.pariwisata.store') }}";
+                methodInput.value = 'POST';
+                document.getElementById('wisata-nama').value = '';
+                document.getElementById('wisata-kategori').value = '';
+                document.getElementById('wisata-penduduk').value = '';
+                document.getElementById('wisata-pengelola-nama').value = '';
+                document.getElementById('wisata-pengelola-nik').value = '';
+                document.getElementById('wisata-lokasi').value = '';
+                document.getElementById('wisata-kontak').value = '';
+                document.getElementById('wisata-jam').value = '';
+                document.getElementById('wisata-tiket').value = '';
+                document.getElementById('wisata-deskripsi').value = '';
+                document.getElementById('wisata-published').checked = true;
+            }
+
+            if (window.openSideDrawer) window.openSideDrawer(drawer);
+            if (window.syncCustomTextareas) window.syncCustomTextareas(drawer);
+        }
+    </script>
+    @endpush
+</x-operator-visual-editor>

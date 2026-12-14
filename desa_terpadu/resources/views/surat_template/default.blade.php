@@ -46,9 +46,17 @@
 </head>
 <body>
     <div class="kop-wrap">
+        @php
+            $globalPortal = \App\Models\PortalSetting::getSettings();
+            $portalLogoFs = (!empty($globalPortal->logo_desa) && file_exists(storage_path('app/public/' . $globalPortal->logo_desa)))
+                ? storage_path('app/public/' . $globalPortal->logo_desa)
+                : null;
+        @endphp
         <div class="kop-logo-cell">
             @if($kopSurat->logo && file_exists(storage_path('app/public/' . $kopSurat->logo)))
                 <img src="{{ storage_path('app/public/' . $kopSurat->logo) }}" alt="Logo">
+            @elseif($portalLogoFs)
+                <img src="{{ $portalLogoFs }}" alt="Logo">
             @elseif(file_exists(public_path('images/logo-desa-karombo.png')))
                 <img src="{{ public_path('images/logo-desa-karombo.png') }}" alt="Logo">
             @else

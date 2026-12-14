@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Operator;
 
 use App\Http\Controllers\Controller;
 use App\Models\Penduduk;
+use App\Models\PortalSetting;
 use App\Models\Umkm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -12,14 +13,30 @@ class UmkmController extends Controller
 {
     public function index(Request $request)
     {
+        $portal = PortalSetting::getSettings();
         $search = trim((string) $request->query('q', ''));
-        $umkms = Umkm::when($search !== '', function ($q) use ($search) {
-            $q->where('nama_usaha', 'like', "%{$search}%")
-              ->orWhere('pemilik_nama', 'like', "%{$search}%")
-              ->orWhere('lokasi', 'like', "%{$search}%");
-        })->latest('id_umkm')->paginate(15)->withQueryString();
+        $kategori = trim((string) $request->query('kategori', ''));
 
-        return view('operator.umkm.index', compact('umkms', 'search'));
+        $umkms = Umkm::when($search !== '', function ($q) use ($search) {
+            $q->where(function ($sub) use ($search) {
+                $sub->where('nama_usaha', 'like', "%{$search}%")
+                    ->orWhere('pemilik_nama', 'like', "%{$search}%")
+                    ->orWhere('lokasi', 'like', "%{$search}%");
+            });
+        })
+            ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori))
+            ->latest('id_umkm')
+            ->paginate(15)
+            ->withQueryString();
+
+        $kategoris = Umkm::whereNotNull('kategori')
+            ->where('kategori', '!=', '')
+            ->distinct()
+            ->pluck('kategori');
+
+        $penduduks = Penduduk::orderBy('nama')->get(['id_penduduk', 'nama', 'no_nik']);
+
+        return view('operator.umkm.index', compact('portal', 'umkms', 'search', 'kategori', 'kategoris', 'penduduks'));
     }
 
     public function create()

@@ -55,8 +55,12 @@
 </head>
 <body>
     <div class="kop-wrap">
+        @php
+            $globalPortal = \App\Models\PortalSetting::getSettings();
+            $laporanLogoSrc = $globalPortal->logo_url ?: asset('images/logo-desa-karombo.png');
+        @endphp
         <div class="kop-logo-cell">
-            <img src="{{ asset('images/logo-desa-karombo.png') }}" alt="Logo Desa Karombo">
+            <img src="{{ $laporanLogoSrc }}" alt="Logo {{ $globalPortal->nama_desa ?? 'Desa Karombo' }}">
         </div>
         <div class="kop-text-cell">
             <div class="b1">{{ $kopSurat->baris_1 }}</div>

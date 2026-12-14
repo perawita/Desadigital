@@ -1,11 +1,12 @@
 @php
+    $wysiwygMode = $wysiwygMode ?? false;
     $isFeatured = $isFeatured ?? false;
     $spanClass = $spanClass ?? '';
     $coverUrl = $umkm->resolveCoverUrl();
     $produkList = is_array($umkm->produk) ? array_slice($umkm->produk, 0, $isFeatured ? 3 : 2) : [];
 @endphp
 
-<x-portal-card tag="article" :interactive="true" padding="p-0" class="{{ $spanClass }} group overflow-hidden flex {{ $isFeatured ? 'flex-col lg:flex-row' : 'flex-col' }}">
+<x-portal-card tag="article" :interactive="true" padding="p-0" data-wy-card :data-wy-draft="($wysiwygMode && !$umkm->is_published) ? '1' : null" class="{{ $spanClass }} group overflow-hidden flex {{ $isFeatured ? 'flex-col lg:flex-row' : 'flex-col' }}">
     {{-- Cover Image Area --}}
     <div class="relative overflow-hidden bg-[#008035] flex-shrink-0 {{ $isFeatured ? 'h-60 sm:h-72 lg:h-auto lg:w-[44%]' : 'h-52 w-full' }}">
         @if($coverUrl)
@@ -46,9 +47,16 @@
     <div class="p-5 {{ $isFeatured ? 'sm:p-7' : '' }} flex-1 flex flex-col justify-between">
         <div>
             <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
-                <h4 class="{{ $isFeatured ? 'text-xl sm:text-2xl' : 'text-lg' }} font-extrabold text-[#008035] group-hover:text-[#006B2C] transition-colors leading-snug">
-                    {{ $umkm->nama_usaha }}
-                </h4>
+                <div>
+                    @if($wysiwygMode && !$umkm->is_published)
+                        <span data-wy-control class="mb-1.5 inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+                            Disembunyikan di Web Publik
+                        </span>
+                    @endif
+                    <h4 class="{{ $isFeatured ? 'text-xl sm:text-2xl' : 'text-lg' }} font-extrabold text-[#008035] group-hover:text-[#006B2C] transition-colors leading-snug">
+                        {{ $umkm->nama_usaha }}
+                    </h4>
+                </div>
             </div>
 
             @if($umkm->deskripsi)
@@ -101,10 +109,39 @@
                 <span>{{ $umkm->kontak_penjual }}</span>
             </span>
 
-            <a href="{{ route('portal.umkm.show', $umkm->id_umkm) }}" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-bold transition shadow-2xs">
+            <a href="{{ route('portal.umkm.show', $umkm->id_umkm) }}" target="{{ $wysiwygMode ? '_blank' : '_self' }}" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-bold transition shadow-2xs">
                 <span>Lihat Detail</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </a>
         </div>
+
+        @if($wysiwygMode)
+            <div data-wy-control-bar class="hidden mt-3 pt-3 border-t border-dashed border-amber-300/80 flex-wrap items-center justify-between gap-2">
+                <div class="text-[11px] font-bold {{ $umkm->is_published ? 'text-emerald-700' : 'text-amber-700' }}">
+                    {{ $umkm->is_published ? '● Tayang' : '○ Draft' }} · NIK: {{ $umkm->pemilik_nik }}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button"
+                            onclick="openUmkmDrawer(this)"
+                            data-action="{{ route('operator.umkm.update', $umkm->id_umkm) }}"
+                            data-umkm="{{ json_encode($umkm->only(['id_umkm', 'id_penduduk', 'nama_usaha', 'kategori', 'pemilik_nama', 'pemilik_nik', 'lokasi', 'kontak_penjual', 'deskripsi', 'produk', 'galeri', 'is_published'])) }}"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEC700] hover:bg-[#FFD426] text-[#052E16] text-[11px] font-extrabold cursor-pointer transition">
+                        ✎ Edit
+                    </button>
+                    <form method="POST" action="{{ route('operator.umkm.toggle', $umkm->id_umkm) }}" class="inline-flex">
+                        @csrf @method('PATCH')
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer transition">
+                            {{ $umkm->is_published ? 'Sembunyikan' : 'Publikasikan' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('operator.umkm.destroy', $umkm->id_umkm) }}" class="inline-flex" onsubmit="return confirm('Hapus UMKM ini?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold cursor-pointer transition">
+                            Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
     </div>
 </x-portal-card>

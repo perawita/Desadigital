@@ -3,10 +3,11 @@
 @section('title', 'Pariwisata Desa — ' . $portal->nama_desa)
 
 @section('content')
+@php $wisataHdr = $portal->getPageHeader('pariwisata'); @endphp
 <x-portal-page-hero
-    eyebrow="Unggulan Daerah"
-    :title="'Pariwisata ' . $portal->nama_desa"
-    description="Jelajahi destinasi wisata, informasi pengelola, lokasi, serta galeri wisata desa."
+    :eyebrow="e($wisataHdr['eyebrow'])"
+    :title="$wisataHdr['title']"
+    :description="$wisataHdr['description']"
     :breadcrumbs="[
         ['label' => 'Beranda', 'url' => route('portal')],
         ['label' => 'Potensi Desa'],
@@ -18,8 +19,8 @@
         <x-portal-action-card
             :href="route('portal.umkm.index')"
             variant="umkm"
-            title="Lihat UMKM Desa"
-            subtitle="Produk & pelaku usaha warga"
+            :title="$wisataHdr['aside_title'] ?: 'Lihat UMKM Desa'"
+            :subtitle="$wisataHdr['aside_subtitle'] ?: 'Produk & pelaku usaha warga'"
             :compact="true"
             class="w-full sm:w-auto"
         />

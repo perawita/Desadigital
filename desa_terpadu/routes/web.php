@@ -33,6 +33,7 @@ use App\Http\Controllers\Operator\ChatController as OperatorChatController;
 use App\Http\Controllers\Operator\DesaInfoController as OperatorDesaInfoController;
 use App\Http\Controllers\Operator\KontakDaruratController as OperatorKontakDaruratController;
 use App\Http\Controllers\Operator\MadingDesaController as OperatorMadingDesaController;
+use App\Http\Controllers\Operator\PageHeaderController as OperatorPageHeaderController;
 use App\Http\Controllers\Operator\PariwisataController as OperatorPariwisataController;
 use App\Http\Controllers\Operator\UmkmController as OperatorUmkmController;
 use App\Http\Controllers\Portal\PublicChatController;
@@ -508,4 +509,9 @@ Route::middleware(['auth:web,admin'])->prefix('operator')->name('operator.')->gr
         ->whereNumber('id')->middleware('operator:asisten_chat.reply')->name('chat.reply');
     Route::patch('/chat/{id}/toggle-status', [OperatorChatController::class, 'toggleStatus'])
         ->whereNumber('id')->middleware('operator:asisten_chat.reply')->name('chat.toggle');
+
+    // Visual Editor: Update Banner / Header Halaman (Mading, UMKM, Pariwisata, Kontak Darurat)
+    Route::patch('/page-header/{module}', [OperatorPageHeaderController::class, 'update'])
+        ->whereIn('module', ['mading', 'umkm', 'pariwisata', 'kontak_darurat'])
+        ->name('page_header.update');
 });

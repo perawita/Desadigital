@@ -30,10 +30,13 @@
     $chipOff  = 'bg-[#F6FBF7] text-[#008035] ring-1 ring-inset ring-[#008035]/15 hover:bg-[#E3EFE6]';
 @endphp
 
+@php
+    $umkmHdr = $portal->getPageHeader('umkm');
+@endphp
 <x-portal-page-hero
-    eyebrow="Ekonomi Masyarakat"
-    :title="'UMKM ' . $portal->nama_desa"
-    description="Temukan produk unggulan, lokasi usaha, kontak penjual, dan galeri UMKM masyarakat desa."
+    :eyebrow="e($umkmHdr['eyebrow'])"
+    :title="$umkmHdr['title']"
+    :description="$umkmHdr['description']"
     :breadcrumbs="[
         ['label' => 'Beranda', 'url' => route('portal')],
         ['label' => 'Potensi Desa'],
@@ -45,8 +48,8 @@
         <x-portal-action-card
             :href="route('portal.pariwisata.index')"
             variant="pariwisata"
-            title="Lihat Pariwisata Desa"
-            subtitle="Destinasi & wisata unggulan desa"
+            :title="$umkmHdr['aside_title'] ?: 'Lihat Pariwisata Desa'"
+            :subtitle="$umkmHdr['aside_subtitle'] ?: 'Destinasi & wisata unggulan desa'"
             :compact="true"
             class="w-full sm:w-auto"
         />
