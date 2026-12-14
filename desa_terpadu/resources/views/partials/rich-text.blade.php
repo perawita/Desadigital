@@ -15,10 +15,10 @@
 --}}
 @php
     $tone = $tone ?? 'light';
-    $isDark = $tone === 'dark';
-    $textClass = $textClass ?? ($isDark ? 'text-emerald-50/95 text-sm sm:text-base leading-[1.75]' : 'text-slate-600 text-sm leading-[1.75]');
-    $numClass = $isDark ? 'text-[#A5CE58]' : 'text-[#0C4D41]';
-    $dotClass = $isDark ? 'bg-[#A5CE58]' : 'bg-[#0C4D41]/70';
+    $isDark = $tone === 'dark' || str_contains((string) ($textClass ?? ''), 'text-white');
+    $textClass = $textClass ?? ($isDark ? 'text-white/95 text-sm sm:text-base leading-[1.75]' : 'text-slate-600 text-sm leading-[1.75]');
+    $numClass = $isDark ? 'text-[#FEC700] font-extrabold' : 'text-[#008035] font-extrabold';
+    $dotClass = $isDark ? 'bg-[#FEC700]' : 'bg-[#008035]/75';
     $emptyText = $empty ?? '-';
 
     $raw = trim(str_replace("\r\n", "\n", (string) ($text ?? '')));

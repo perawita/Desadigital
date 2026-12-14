@@ -5,10 +5,10 @@
     $openIconId = $isHome ? 'mobile-nav-icon-open' : 'portal-mobile-icon-open';
     $closeIconId = $isHome ? 'mobile-nav-icon-close' : 'portal-mobile-icon-close';
 
-    $activeClass = 'text-[#A5CE58] bg-white/10';
-    $inactiveClass = 'text-white/90 hover:text-[#A5CE58] hover:bg-white/10';
-    $mobileActiveClass = 'text-[#A5CE58] bg-white/10';
-    $mobileInactiveClass = 'text-white/90 hover:text-[#A5CE58] hover:bg-white/10';
+    $activeClass = 'text-[#FEC700] bg-white/10';
+    $inactiveClass = 'text-white/90 hover:text-[#FEC700] hover:bg-white/10';
+    $mobileActiveClass = 'text-[#FEC700] bg-white/10';
+    $mobileInactiveClass = 'text-white/90 hover:text-[#FEC700] hover:bg-white/10';
 
     $navItems = [
         [
@@ -95,14 +95,14 @@
     }
 </style>
 
-<nav class="{{ $isHome ? 'bg-transparent border-b border-transparent shadow-none' : 'bg-[#07352D] border-b border-white/10' }} text-white transition-all duration-300"
+<nav class="{{ $isHome ? 'bg-transparent border-b border-transparent shadow-none' : 'bg-[#008035] border-b border-white/10' }} text-white transition-all duration-300"
      data-portal-nav
      data-is-home="{{ $isHome ? '1' : '0' }}">
     <div class="w-full px-4 sm:px-6 lg:px-10">
         <div class="flex items-center justify-between h-[68px] gap-4">
             {{-- Brand --}}
             <a href="{{ route('portal') }}" class="flex items-center gap-3 text-white hover:opacity-95 transition flex-shrink-0">
-                <div class="bg-[#A5CE58] rounded-xl p-2 flex-shrink-0 shadow-xs text-[#07352D]">
+                <div class="bg-[#FEC700] rounded-xl p-2 flex-shrink-0 shadow-xs text-[#052E16]">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1h-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
                     </svg>
@@ -128,12 +128,12 @@
                                     </svg>
                                 </button>
                                 <div class="portal-nav-dropdown-panel absolute left-0 top-full pt-2 w-48 z-50" data-dropdown-menu>
-                                    <div class="bg-[#04231D] border border-white/15 rounded-xl shadow-2xl py-1.5">
+                                    <div class="bg-[#005A24] border border-[#FEC700]/25 rounded-xl shadow-2xl py-1.5">
                                         @foreach($item['children'] as $child)
                                             <a href="{{ $child['href'] }}"
-                                               class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm font-medium transition duration-150 {{ $child['active'] ? 'text-[#A5CE58] bg-white/10' : 'text-white/90 hover:text-[#A5CE58] hover:bg-white/10' }}">
+                                               class="flex items-center justify-between px-3.5 py-2 mx-1.5 rounded-lg text-sm font-medium transition duration-150 {{ $child['active'] ? 'text-[#FEC700] bg-white/10' : 'text-white/90 hover:text-[#FEC700] hover:bg-white/10' }}">
                                                 <span>{{ $child['label'] }}</span>
-                                                <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-[#A5CE58] {{ $child['active'] ? '' : 'hidden' }}" aria-hidden="true"></span>
+                                                <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-[#FEC700] {{ $child['active'] ? '' : 'hidden' }}" aria-hidden="true"></span>
                                             </a>
                                         @endforeach
                                     </div>
@@ -142,7 +142,7 @@
                         @else
                             <a href="{{ $item['href'] }}"
                                @if(!empty($item['home_anchor'])) data-nav-link @endif
-                               class="px-2.5 py-2 rounded-lg transition duration-150 {{ ($isHome && !empty($item['home_underline']) && $item['active']) ? 'text-[#A5CE58] underline decoration-[#A5CE58] decoration-2 underline-offset-8' : ($item['active'] ? $activeClass : $inactiveClass) }}">
+                               class="px-2.5 py-2 rounded-lg transition duration-150 {{ ($isHome && !empty($item['home_underline']) && $item['active']) ? 'text-[#FEC700] underline decoration-[#FEC700] decoration-2 underline-offset-8' : ($item['active'] ? $activeClass : $inactiveClass) }}">
                                 {{ $item['label'] }}
                             </a>
                         @endif
@@ -152,7 +152,7 @@
                 {{-- Action Button & Mobile Toggle --}}
                 <div class="flex items-center gap-2.5">
                     <a href="{{ $ctaUrl }}"
-                       class="inline-flex items-center gap-2 bg-[#A5CE58] text-[#07352D] px-4 sm:px-5 py-2 rounded-xl text-sm font-extrabold hover:bg-[#b8de70] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition shadow-xs whitespace-nowrap">
+                       class="inline-flex items-center gap-2 bg-[#FEC700] text-[#052E16] px-4 sm:px-5 py-2 rounded-xl text-sm font-extrabold hover:bg-[#FFD426] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition shadow-xs whitespace-nowrap">
                         <span>{{ $ctaLabel }}</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -164,7 +164,7 @@
                             aria-expanded="false"
                             aria-controls="{{ $menuId }}"
                             aria-label="Buka menu navigasi"
-                            class="xl:hidden inline-flex items-center justify-center p-2 rounded-lg text-white/90 hover:text-[#A5CE58] hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CE58] transition cursor-pointer">
+                            class="xl:hidden inline-flex items-center justify-center p-2 rounded-lg text-white/90 hover:text-[#FEC700] hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FEC700] transition cursor-pointer">
                         <svg id="{{ $openIconId }}" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
@@ -191,12 +191,12 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
-                        <div data-mobile-dropdown-panel="{{ $item['key'] }}" class="{{ $item['active'] ? '' : 'hidden' }} mt-1 ml-3 pl-3 border-l-2 border-[#A5CE58]/45 space-y-1">
+                        <div data-mobile-dropdown-panel="{{ $item['key'] }}" class="{{ $item['active'] ? '' : 'hidden' }} mt-1 ml-3 pl-3 border-l-2 border-[#FEC700]/45 space-y-1">
                             @foreach($item['children'] as $child)
                                 <a href="{{ $child['href'] }}"
-                                   class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition {{ $child['active'] ? 'text-[#A5CE58] bg-white/10' : 'text-white/85 hover:text-[#A5CE58] hover:bg-white/10' }}">
+                                   class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition {{ $child['active'] ? 'text-[#FEC700] bg-white/10' : 'text-white/85 hover:text-[#FEC700] hover:bg-white/10' }}">
                                     <span>{{ $child['label'] }}</span>
-                                    <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-[#A5CE58] {{ $child['active'] ? '' : 'hidden' }}" aria-hidden="true"></span>
+                                    <span data-active-dot class="w-1.5 h-1.5 rounded-full bg-[#FEC700] {{ $child['active'] ? '' : 'hidden' }}" aria-hidden="true"></span>
                                 </a>
                             @endforeach
                         </div>

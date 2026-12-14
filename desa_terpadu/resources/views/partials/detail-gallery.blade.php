@@ -6,10 +6,10 @@
 @endphp
 
 @if($totalPhotos > 0)
-    <section id="detail-galeri" class="bg-white rounded-lg ring-1 ring-inset ring-[#07352D]/12 p-6 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-4 border-b border-[#07352D]/10">
+    <section id="detail-galeri" class="bg-white rounded-lg ring-1 ring-inset ring-[#008035]/12 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-4 border-b border-[#008035]/10">
             <div>
-                <h2 class="pd-display text-2xl sm:text-3xl font-extrabold text-[#07352D]">{{ $sectionTitle }}</h2>
+                <h2 class="pd-display text-2xl sm:text-3xl font-extrabold text-[#008035]">{{ $sectionTitle }}</h2>
                 <p class="text-slate-600 text-xs sm:text-sm mt-1">{{ $sectionSubtitle }}</p>
             </div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold self-start sm:self-auto">
@@ -41,21 +41,21 @@
                         data-src="{{ $photo['src'] }}"
                         data-title="{{ $photo['title'] }}"
                         data-tag="{{ $photo['tag'] ?? '' }}"
-                        class="group relative w-full h-full {{ $tileClass }} rounded-2xl overflow-hidden bg-[#04231D] text-left shadow-sm hover:shadow-xl ring-1 ring-black/5 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#A5CE58]">
+                        class="group relative w-full h-full {{ $tileClass }} rounded-2xl overflow-hidden bg-[#005A24] text-left shadow-sm hover:shadow-xl ring-1 ring-black/5 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FEC700]">
                     <img src="{{ $photo['src'] }}"
                          alt="{{ $photo['title'] }}"
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#04231D]/90 via-[#07352D]/25 to-black/15"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#005A24]/90 via-[#008035]/25 to-black/15"></div>
 
                     <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                         @if(!empty($photo['tag']))
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider {{ $isHero ? 'bg-[#A5CE58] text-[#07352D]' : 'bg-white/90 text-[#07352D]' }}">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider {{ $isHero ? 'bg-[#FEC700] text-[#052E16]' : 'bg-white/90 text-[#008035]' }}">
                                 {{ $photo['tag'] }}
                             </span>
                         @else
                             <span></span>
                         @endif
-                        <span class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center group-hover:bg-[#A5CE58] group-hover:text-[#07352D] transition-colors" aria-hidden="true">
+                        <span class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center group-hover:bg-[#FEC700] group-hover:text-[#052E16] transition-colors" aria-hidden="true">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6"/>
                             </svg>
@@ -73,7 +73,7 @@
     </section>
 
     <div id="detail-galeri-lightbox"
-         class="hidden fixed inset-0 z-[9999] !m-0 flex justify-end bg-[#03120F]/55 backdrop-blur-[3px]"
+         class="hidden fixed inset-0 z-[9999] !m-0 flex justify-end bg-[#022610]/55 backdrop-blur-[3px]"
          role="dialog"
          aria-modal="true"
          aria-labelledby="detail-lb-title">
@@ -81,7 +81,7 @@
 
         <aside id="detail-drawer-panel"
                style="width: 520px; max-width: 92vw; min-width: min(340px, 100vw);"
-               class="relative h-full bg-white shadow-[0_25px_70px_-15px_rgba(3,18,15,0.45)] flex flex-col transform transition-transform duration-200 translate-x-full">
+               class="relative h-full bg-white shadow-[0_25px_70px_-15px_rgba(2, 38, 16,0.45)] flex flex-col transform transition-transform duration-200 translate-x-full">
             {{-- Left-edge Drag Handle for Resizing --}}
             <div id="detail-drawer-resize-handle"
                  role="separator"
@@ -90,47 +90,47 @@
                  title="Seret ke kiri/kanan untuk mengubah lebar"
                  style="touch-action: none;"
                  class="hidden sm:flex group absolute inset-y-0 -left-5 w-7 cursor-ew-resize items-center justify-end z-30 select-none">
-                <div class="w-1 h-full bg-transparent group-hover:bg-[#A5CE58] transition-colors"></div>
-                <div class="absolute right-1.5 flex items-center justify-center w-6 h-16 rounded-l-xl bg-[#07352D] shadow-lg group-hover:bg-[#0B4A3E] group-active:scale-95 transition">
+                <div class="w-1 h-full bg-transparent group-hover:bg-[#FEC700] transition-colors"></div>
+                <div class="absolute right-1.5 flex items-center justify-center w-6 h-16 rounded-l-xl bg-[#008035] shadow-lg group-hover:bg-[#006B2C] group-active:scale-95 transition">
                     <div class="flex gap-1" aria-hidden="true">
-                        <span class="w-0.5 h-6 rounded-full bg-[#A5CE58]"></span>
-                        <span class="w-0.5 h-6 rounded-full bg-[#A5CE58]/75"></span>
+                        <span class="w-0.5 h-6 rounded-full bg-[#FEC700]"></span>
+                        <span class="w-0.5 h-6 rounded-full bg-[#FEC700]/75"></span>
                     </div>
                 </div>
             </div>
 
             {{-- Drawer Header --}}
-            <div class="px-5 py-4 bg-gradient-to-r from-[#04231D] to-[#07352D] text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="px-5 py-4 bg-gradient-to-r from-[#005A24] to-[#008035] text-white flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <span id="detail-lb-tag" class="inline-flex px-2.5 py-0.5 rounded-full bg-[#A5CE58] text-[#07352D] text-[11px] font-bold uppercase tracking-wider flex-shrink-0"></span>
+                    <span id="detail-lb-tag" class="inline-flex px-2.5 py-0.5 rounded-full bg-[#FEC700] text-[#052E16] text-[11px] font-bold uppercase tracking-wider flex-shrink-0"></span>
                     <span id="detail-lb-counter" class="text-xs font-mono font-semibold text-emerald-100/80 tabular-nums"></span>
                 </div>
-                <button type="button" id="detail-lb-close" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#A5CE58] text-white hover:text-[#07352D] flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Tutup foto">
+                <button type="button" id="detail-lb-close" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#FEC700] text-white hover:text-[#052E16] flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Tutup foto">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             {{-- Drawer Body --}}
             <div class="flex-1 overflow-y-auto p-5 space-y-5 bg-[#F6FBF7]">
-                <div class="relative rounded-2xl overflow-hidden bg-[#03120F] shadow-[0_12px_32px_-8px_rgba(3,18,15,0.28)] flex items-center justify-center min-h-[260px] select-none">
+                <div class="relative rounded-2xl overflow-hidden bg-[#022610] shadow-[0_12px_32px_-8px_rgba(2, 38, 16,0.28)] flex items-center justify-center min-h-[260px] select-none">
                     <img id="detail-lb-img" src="" alt="" class="w-full max-h-[55vh] object-contain">
-                    <button type="button" id="detail-lb-prev" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-[#A5CE58] text-white hover:text-[#07352D] backdrop-blur-sm flex items-center justify-center transition cursor-pointer" aria-label="Foto sebelumnya">
+                    <button type="button" id="detail-lb-prev" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-[#FEC700] text-white hover:text-[#052E16] backdrop-blur-sm flex items-center justify-center transition cursor-pointer" aria-label="Foto sebelumnya">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     </button>
-                    <button type="button" id="detail-lb-next" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-[#A5CE58] text-white hover:text-[#07352D] backdrop-blur-sm flex items-center justify-center transition cursor-pointer" aria-label="Foto berikutnya">
+                    <button type="button" id="detail-lb-next" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-[#FEC700] text-white hover:text-[#052E16] backdrop-blur-sm flex items-center justify-center transition cursor-pointer" aria-label="Foto berikutnya">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                     </button>
                 </div>
 
-                <div class="rounded-2xl bg-white p-5 shadow-[0_4px_20px_-4px_rgba(7,53,45,0.08)] space-y-1.5">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0C4D41]">Dokumentasi</p>
-                    <h4 id="detail-lb-title" class="text-base sm:text-lg font-extrabold text-[#07352D] leading-snug"></h4>
+                <div class="rounded-2xl bg-white p-5 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] space-y-1.5">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#006B2C]">Dokumentasi</p>
+                    <h4 id="detail-lb-title" class="text-base sm:text-lg font-extrabold text-[#008035] leading-snug"></h4>
                 </div>
             </div>
 
             {{-- Drawer Footer --}}
             <div class="px-5 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
-                <button type="button" id="detail-drawer-prev-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6FBF7] hover:bg-[#E8F3EC] text-[#07352D] text-xs font-bold transition cursor-pointer">
+                <button type="button" id="detail-drawer-prev-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6FBF7] hover:bg-[#E8F3EC] text-[#008035] text-xs font-bold transition cursor-pointer">
                     <span aria-hidden="true">&larr;</span>
                     <span>Sebelumnya</span>
                 </button>
@@ -138,7 +138,7 @@
                     <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">&larr;</kbd>
                     <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">&rarr;</kbd>
                 </span>
-                <button type="button" id="detail-drawer-next-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#07352D] hover:bg-[#0B4A3E] text-[#A5CE58] text-xs font-bold transition cursor-pointer">
+                <button type="button" id="detail-drawer-next-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-bold transition cursor-pointer">
                     <span>Berikutnya</span>
                     <span aria-hidden="true">&rarr;</span>
                 </button>

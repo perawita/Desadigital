@@ -15,14 +15,14 @@
 
     // Permukaan datar: tanpa gradasi, bayangan, atau efek terangkat.
     $surfaceClass = $isDark
-        ? 'bg-[#07352D] text-white ring-white/10 hover:bg-[#0C4D41]'
-        : 'bg-white text-[#07352D] ring-[#07352D]/15 hover:bg-[#F6FBF7]';
+        ? 'bg-[#008035] text-white ring-white/10 hover:bg-[#006B2C]'
+        : 'bg-white text-[#008035] ring-[#008035]/15 hover:bg-[#F6FBF7]';
 
-    $iconClass     = $isDark ? 'text-[#A5CE58]' : 'text-[#0C4D41]';
-    $subtitleClass = $isDark ? 'text-white/70' : 'text-slate-600';
-    $countClass    = $isDark ? 'text-[#A5CE58]' : 'text-[#0C4D41]';
-    $arrowClass    = $isDark ? 'text-[#A5CE58]' : 'text-[#07352D]';
-    $barClass      = $isDark ? 'bg-[#A5CE58]' : 'bg-[#07352D]';
+    $iconClass     = $isDark ? 'text-[#FEC700]' : 'text-[#006B2C]';
+    $subtitleClass = $isDark ? 'text-white/85' : 'text-slate-600';
+    $countClass    = $isDark ? 'text-[#FEC700]' : 'text-[#006B2C]';
+    $arrowClass    = $isDark ? 'text-[#FEC700]' : 'text-[#008035]';
+    $barClass      = $isDark ? 'bg-[#FEC700]' : 'bg-[#008035]';
 
     $paddingClass = $compact ? 'px-4 py-3.5' : 'px-5 py-5 sm:px-6 sm:py-6';
     $titleClass   = $compact ? 'text-sm sm:text-[15px]' : 'text-base sm:text-lg';
@@ -31,7 +31,7 @@
 
 <a href="{{ $href }}"
    {{ $attributes->merge([
-       'class' => "group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-lg ring-1 ring-inset {$paddingClass} {$surfaceClass} transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CE58]"
+       'class' => "group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-lg ring-1 ring-inset {$paddingClass} {$surfaceClass} transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FEC700]"
    ]) }}>
 
     <div class="flex items-center gap-3.5 min-w-0">

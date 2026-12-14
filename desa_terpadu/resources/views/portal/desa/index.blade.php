@@ -30,7 +30,7 @@
                 ['href' => '#potensi',         'label' => 'Potensi & Ekonomi'],
             ] as $navItem)
                 <a href="{{ $navItem['href'] }}"
-                   class="px-3.5 py-2 rounded-md bg-white/[0.08] text-[13px] font-semibold text-white/85 hover:bg-white/[0.16] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CE58] whitespace-nowrap transition-colors duration-150">
+                   class="px-3.5 py-2 rounded-md bg-white/[0.08] text-[13px] font-semibold text-white/85 hover:bg-white/[0.16] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FEC700] whitespace-nowrap transition-colors duration-150">
                     {{ $navItem['label'] }}
                 </a>
             @endforeach
@@ -53,7 +53,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
             <div class="lg:col-span-4">
-                <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02]">
+                <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#008035] leading-[1.02]">
                     {{ $portal->tentang_judul ?: 'Tentang Desa' }}
                 </h2>
                 @if($portal->tentang_label)
@@ -63,7 +63,7 @@
 
             <div class="lg:col-span-8">
                 @if($lead)
-                    <p class="pd-display text-xl sm:text-[26px] font-semibold text-[#07352D] leading-snug max-w-3xl">{{ $lead }}</p>
+                    <p class="pd-display text-xl sm:text-[26px] font-semibold text-[#008035] leading-snug max-w-3xl">{{ $lead }}</p>
                 @endif
                 <div class="mt-8 pt-8 border-t border-slate-200 grid md:grid-cols-2 gap-x-10 gap-y-4 text-slate-600 text-[15px] leading-[1.8]">
                     <div class="space-y-4">
@@ -80,10 +80,10 @@
 @endif
 
 {{-- Sejarah: tiga fase disusun seperti terasering sawah, naik dari bawah ke atas --}}
-<section id="sejarah" class="scroll-mt-20 bg-[#F6FBF7] pt-16 sm:pt-24 border-t border-[#07352D]/10">
+<section id="sejarah" class="scroll-mt-20 bg-[#F6FBF7] pt-16 sm:pt-24 border-t border-[#008035]/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pb-12 sm:pb-16">
-            <h2 class="lg:col-span-5 pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02]">
+            <h2 class="lg:col-span-5 pd-display text-4xl sm:text-5xl font-extrabold text-[#008035] leading-[1.02]">
                 Sejarah {{ $portal->nama_desa }}
             </h2>
             <div class="lg:col-span-7 space-y-4 text-[15px] text-slate-600 leading-[1.8] max-w-2xl">
@@ -95,17 +95,17 @@
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ol class="grid grid-cols-1 md:grid-cols-3 md:items-end">
-            <li class="bg-[#E3EFE6] border-t-4 border-[#0C4D41]/40 p-6 sm:p-8 md:min-h-[200px]">
-                <h3 class="pd-display text-xl font-bold text-[#07352D]">Fase Awal</h3>
+            <li class="bg-[#E3EFE6] border-t-4 border-[#006B2C]/40 p-6 sm:p-8 md:min-h-[200px]">
+                <h3 class="pd-display text-xl font-bold text-[#008035]">Fase Awal</h3>
                 <p class="mt-2 text-sm text-slate-600 leading-relaxed">Pembentukan dusun-dusun perintis dan penguatan lembaga adat serta musyawarah desa.</p>
             </li>
-            <li class="bg-[#0C4D41] border-t-4 border-[#A5CE58]/60 p-6 sm:p-8 md:min-h-[280px]">
+            <li class="bg-[#006B2C] border-t-4 border-[#FEC700]/60 p-6 sm:p-8 md:min-h-[280px]">
                 <h3 class="pd-display text-xl font-bold text-white">Fase Pembangunan</h3>
-                <p class="mt-2 text-sm text-white/75 leading-relaxed">Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</p>
+                <p class="mt-2 text-sm text-white/90 leading-relaxed">Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</p>
             </li>
-            <li class="bg-[#07352D] border-t-4 border-[#A5CE58] p-6 sm:p-8 md:min-h-[360px]">
-                <h3 class="pd-display text-xl font-bold text-[#A5CE58]">Era Digital</h3>
-                <p class="mt-2 text-sm text-white/75 leading-relaxed">Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</p>
+            <li class="bg-[#008035] border-t-4 border-[#FEC700] p-6 sm:p-8 md:min-h-[360px]">
+                <h3 class="pd-display text-xl font-bold text-[#FEC700]">Era Digital</h3>
+                <p class="mt-2 text-sm text-white/90 leading-relaxed">Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</p>
             </li>
         </ol>
     </div>
@@ -113,17 +113,17 @@
 
 {{-- Visi & Misi: visi sebagai pernyataan besar, misi sebagai daftar di sebelahnya --}}
 @if($portal->visi_misi_aktif)
-<section id="visi-misi" class="scroll-mt-20 bg-[#07352D] py-16 sm:py-24">
+<section id="visi-misi" class="scroll-mt-20 bg-[#008035] py-16 sm:py-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
             <div class="lg:col-span-7">
-                <h2 class="pd-display text-lg font-bold text-[#A5CE58]">Visi</h2>
+                <h2 class="pd-display text-lg font-bold text-[#FEC700]">Visi</h2>
                 <blockquote class="pd-display mt-4 text-2xl sm:text-4xl font-bold text-white leading-[1.2] whitespace-pre-line">{{ $portal->visi }}</blockquote>
             </div>
             <div class="lg:col-span-5 lg:border-l lg:border-white/15 lg:pl-12">
-                <h2 class="pd-display text-lg font-bold text-[#A5CE58]">Misi</h2>
+                <h2 class="pd-display text-lg font-bold text-[#FEC700]">Misi</h2>
                 <div class="mt-4">
-                    @include('partials.rich-text', ['text' => $portal->misi, 'textClass' => 'text-white/80 text-[15px] leading-[1.8]'])
+                    @include('partials.rich-text', ['text' => $portal->misi, 'tone' => 'dark', 'textClass' => 'text-white/95 text-[15px] leading-[1.8]'])
                 </div>
             </div>
         </div>
@@ -140,15 +140,15 @@
 
 {{-- Geografis --}}
 @if($portal->geografis_aktif)
-<section id="geografis" class="scroll-mt-20 border-b border-[#07352D]/10 bg-white py-16 sm:py-20 lg:py-24">
+<section id="geografis" class="scroll-mt-20 border-b border-[#008035]/10 bg-white py-16 sm:py-20 lg:py-24">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 items-end gap-5 lg:gap-12 mb-8 sm:mb-10">
             <div class="lg:col-span-5">
-                <p class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#0C4D41]">
-                    <span class="h-px w-7 bg-[#A5CE58]" aria-hidden="true"></span>
+                <p class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#006B2C]">
+                    <span class="h-px w-7 bg-[#FEC700]" aria-hidden="true"></span>
                     Profil Wilayah
                 </p>
-                <h2 class="pd-display mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#07352D] leading-[1.05]">
+                <h2 class="pd-display mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#008035] leading-[1.05]">
                     {{ $portal->geografis_judul ?: 'Geografis Desa' }}
                 </h2>
             </div>
@@ -163,7 +163,7 @@
             @endif
         </div>
 
-        <div class="overflow-hidden rounded-2xl bg-white shadow-[0_12px_36px_-24px_rgba(7,53,45,0.35)] ring-1 ring-[#07352D]/10">
+        <div class="overflow-hidden rounded-2xl bg-white shadow-[0_12px_36px_-24px_rgba(0, 128, 53,0.35)] ring-1 ring-[#008035]/10">
             @include('partials.geografis-maps', ['mapSuffix' => 'profil', 'bleed' => false])
         </div>
     </div>
@@ -172,10 +172,10 @@
 
 {{-- Potensi & Perekonomian --}}
 @if($portal->potensi_aktif || $portal->perekonomian_aktif)
-<section id="potensi" class="scroll-mt-20 bg-[#F6FBF7] py-16 sm:py-24 border-t border-[#07352D]/10">
+<section id="potensi" class="scroll-mt-20 bg-[#F6FBF7] py-16 sm:py-24 border-t border-[#008035]/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02] max-w-xl">
+            <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#008035] leading-[1.02] max-w-xl">
                 Potensi &amp; Perekonomian Desa
             </h2>
             <div class="grid sm:grid-cols-2 gap-3 w-full lg:w-auto lg:min-w-[480px]">
@@ -197,17 +197,17 @@
             </div>
         </div>
 
-        <div class="mt-12 grid grid-cols-1 {{ ($portal->potensi_aktif && $portal->perekonomian_aktif) ? 'md:grid-cols-2 md:divide-x divide-[#07352D]/15' : '' }} gap-12 md:gap-0 border-t-2 border-[#07352D]">
+        <div class="mt-12 grid grid-cols-1 {{ ($portal->potensi_aktif && $portal->perekonomian_aktif) ? 'md:grid-cols-2 md:divide-x divide-[#008035]/15' : '' }} gap-12 md:gap-0 border-t-2 border-[#008035]">
             @if($portal->potensi_aktif)
             <div class="{{ $portal->perekonomian_aktif ? 'md:pr-12' : '' }} pt-8 space-y-4">
-                <h3 class="pd-display text-2xl font-bold text-[#07352D]">{{ $portal->potensi_judul ?: 'Potensi Desa' }}</h3>
+                <h3 class="pd-display text-2xl font-bold text-[#008035]">{{ $portal->potensi_judul ?: 'Potensi Desa' }}</h3>
                 @include('partials.rich-text', ['text' => $portal->potensi_konten, 'textClass' => 'text-slate-600 text-[15px] leading-[1.8]'])
             </div>
             @endif
 
             @if($portal->perekonomian_aktif)
             <div id="perekonomian" class="scroll-mt-24 {{ $portal->potensi_aktif ? 'md:pl-12' : '' }} pt-8 space-y-4">
-                <h3 class="pd-display text-2xl font-bold text-[#07352D]">{{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h3>
+                <h3 class="pd-display text-2xl font-bold text-[#008035]">{{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h3>
                 @include('partials.rich-text', ['text' => $portal->perekonomian_konten, 'textClass' => 'text-slate-600 text-[15px] leading-[1.8]'])
             </div>
             @endif
@@ -234,8 +234,8 @@
         function setActive(hash) {
             links.forEach((link) => {
                 const isActive = link.getAttribute('href') === hash;
-                link.classList.toggle('bg-[#A5CE58]', isActive);
-                link.classList.toggle('text-[#07352D]', isActive);
+                link.classList.toggle('bg-[#FEC700]', isActive);
+                link.classList.toggle('text-[#008035]', isActive);
                 link.classList.toggle('bg-white/[0.08]', !isActive);
                 link.classList.toggle('text-white/85', !isActive);
             });

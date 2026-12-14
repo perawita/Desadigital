@@ -1,194 +1,275 @@
-{{-- Mading Desa --}}
-<style>
-    .mading-wall {
-        background: linear-gradient(180deg, #f8f6f0 0%, #f3f0e8 100%);
-    }
-    .mading-panel {
-        position: relative;
-        background: #fffdf8;
-        border: 1px solid #e8e2d5;
-        border-radius: 1rem;
-        box-shadow: 0 8px 22px rgba(49, 39, 20, 0.06), 0 2px 5px rgba(49, 39, 20, 0.04);
-    }
-</style>
+{{-- Mading Desa: Portal Berita & Pengumuman Resmi --}}
+<section id="mading" class="bg-[#F6FBF7] min-h-[60vh]">
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+        @php
+            $items = $madings->values();
+            $kategoriCounts = $items->groupBy(fn ($m) => $m->kategori ?: 'Informasi')->map->count();
+        @endphp
 
-<section id="mading" class="mading-wall">
-    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-5">
-        {{-- Search and publication count --}}
-        <div class="mading-panel px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 text-slate-800">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#07352D]/10 text-[#07352D] flex-shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-                </span>
-                <h2 class="font-bold text-sm sm:text-base text-slate-900">Pengumuman Terbaru</h2>
-                <span class="text-xs font-semibold text-green-800 bg-green-100 px-2.5 py-0.5 rounded-full tabular-nums">{{ $madings->count() }} Publikasi</span>
+        {{-- Toolbar Pencarian & Filter Kategori --}}
+        <div class="bg-white rounded-2xl border border-[#008035]/15 shadow-xs p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#008035] text-[#FEC700] flex-shrink-0 shadow-xs">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="font-extrabold text-base sm:text-lg text-[#008035] leading-tight">Kabar &amp; Pengumuman Terbaru</h2>
+                            <span id="mading-visible-count" class="text-[11px] font-mono font-bold text-[#052E16] bg-[#FEC700] px-2.5 py-0.5 rounded-full tabular-nums">{{ $items->count() }} Publikasi</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Informasi resmi pemerintah desa, agenda kegiatan, dan layanan warga.</p>
+                    </div>
+                </div>
+
+                @if($items->isNotEmpty())
+                    <div class="w-full sm:w-72 md:w-80">
+                        <label for="mading-search" class="sr-only">Cari mading desa</label>
+                        <x-portal-search-field
+                            id="mading-search"
+                            surface="light"
+                            placeholder="Cari judul, topik, atau penulis..."
+                            aria-label="Cari mading desa"
+                        />
+                    </div>
+                @endif
             </div>
 
-            @if($madings->isNotEmpty())
-                <div class="w-full sm:w-72 md:w-80">
-                    <label for="mading-search" class="sr-only">Cari mading desa</label>
-                    <x-portal-search-field
-                        id="mading-search"
-                        surface="cream"
-                        placeholder="Cari informasi..."
-                        aria-label="Cari mading desa"
-                    />
+            @if($kategoriCounts->isNotEmpty())
+                <div class="pt-3 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter kategori mading">
+                    <button type="button"
+                            data-mading-cat=""
+                            aria-pressed="true"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer bg-[#008035] text-[#FEC700] shadow-xs">
+                        <span>Semua</span>
+                        <span data-cat-badge class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-black/20 text-white tabular-nums">{{ $items->count() }}</span>
+                    </button>
+                    @foreach($kategoriCounts as $kat => $count)
+                        <button type="button"
+                                data-mading-cat="{{ mb_strtolower($kat) }}"
+                                aria-pressed="false"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-[#F6FBF7] text-slate-700 border border-slate-200/80 hover:border-[#008035]/30 hover:text-[#008035]">
+                            <span>{{ $kat }}</span>
+                            <span data-cat-badge class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600 tabular-nums">{{ $count }}</span>
+                        </button>
+                    @endforeach
                 </div>
             @endif
         </div>
 
-        @if($madings->isEmpty())
-            <div class="mading-panel p-10 text-center">
-                <p class="text-slate-900 font-bold text-lg">Belum ada publikasi pada Mading Desa.</p>
+        @if($items->isEmpty())
+            <div class="bg-white rounded-2xl border border-[#008035]/15 p-12 text-center shadow-xs">
+                <p class="text-[#008035] font-extrabold text-lg">Belum ada publikasi pada Mading Desa.</p>
                 <p class="text-slate-500 text-sm mt-1">Informasi dari Operator Desa akan tampil di papan ini.</p>
             </div>
         @else
-            @php
-                $items = $madings->values();
-                $badgeColorMap = [
-                    'Pengumuman'  => 'bg-emerald-100 text-emerald-800',
-                    'Pemerintahan'=> 'bg-emerald-100 text-emerald-800',
-                    'Berita Desa' => 'bg-sky-100 text-sky-800',
-                    'Kegiatan'    => 'bg-sky-100 text-sky-800',
-                    'Kesehatan'   => 'bg-teal-100 text-teal-800',
-                    'UMKM'        => 'bg-amber-100 text-amber-900',
-                    'Layanan'     => 'bg-amber-100 text-amber-900',
-                    'Informasi'   => 'bg-violet-100 text-violet-800',
-                ];
-            @endphp
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <div class="lg:col-span-8 min-w-0 space-y-5">
-                    {{-- Latest publications --}}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                @foreach($items as $idx => $mading)
-                    @php
-                        $isNew = $idx < 3;
-                        $isFeatured = $idx === 0;
-                        $katColor = $badgeColorMap[$mading->kategori] ?? 'bg-[#e6efe6] text-[#07352D]';
-                    @endphp
-                    <article
-                        data-mading-item
-                        data-search="{{ mb_strtolower($mading->judul . ' ' . $mading->kategori . ' ' . ($mading->ringkasan ?? '')) }}"
-                        class="mading-panel min-w-0 p-4 sm:p-5 flex flex-col justify-between transition-shadow duration-200 hover:shadow-md {{ $isFeatured ? 'md:col-span-2 border-t-4 border-t-[#A5CE58]' : 'border-t-2 border-t-[#d8e6c1]' }}"
-                    >
-                        <span class="absolute -top-1.5 left-1/2 z-20 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#A5CE58] ring-2 ring-[#f8f6f0] shadow-sm" aria-hidden="true"></span>
-                        <div class="{{ $isFeatured ? 'grid grid-cols-1 lg:grid-cols-12 items-center' : 'flex flex-col' }} gap-4 sm:gap-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {{-- Kolom Utama Berita & Pengumuman --}}
+                <div class="lg:col-span-8 min-w-0 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        @foreach($items as $idx => $mading)
                             @php
-                                $madingImageExists = !empty($mading->gambar)
-                                    && \Illuminate\Support\Facades\Storage::disk('public')->exists($mading->gambar);
-                                $madingImageUrl = $madingImageExists ? asset('storage/' . $mading->gambar) : '';
+                                $isNew = $idx < 3;
+                                $isFeatured = $idx === 0;
+                                $coverUrl = $mading->resolveCoverUrl();
+                                $kategoriLabel = $mading->kategori ?: 'Informasi';
+                                $penulisLabel = $mading->penulis ?: 'Pemerintah Desa';
+                                $tanggalShort = $mading->tanggal_terbit?->translatedFormat('d M Y') ?? '-';
+                                $tanggalLong = $mading->tanggal_terbit?->translatedFormat('d F Y') ?? '-';
+                                $wordCount = str_word_count(strip_tags((string) ($mading->konten ?? '')));
+                                $readMinutes = max(1, (int) ceil($wordCount / 160));
+                                $excerpt = \Illuminate\Support\Str::limit(strip_tags((string) ($mading->ringkasan ?: $mading->konten)), $isFeatured ? 210 : 125);
                             @endphp
-                            {{-- Foto di Atas / Kiri Kartu + Badge Kategori & Label Baru --}}
-                            <div class="{{ $isFeatured ? 'lg:col-span-5 lg:mb-0' : '' }} relative mb-3.5 rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
-                                @if($mading->kategori)
-                                    <span title="{{ $mading->kategori }}" class="absolute top-2.5 left-2.5 z-10 max-w-[65%] truncate whitespace-nowrap px-2.5 py-0.5 rounded-full {{ $katColor }} text-[11px] font-bold shadow">
-                                        {{ $mading->kategori }}
-                                    </span>
-                                @endif
-                                @if($isNew)
-                                    <span class="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase tracking-wide">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden="true"></span>
-                                        Baru
-                                    </span>
-                                @endif
 
-                                @if($madingImageExists)
-                                    <button type="button"
-                                            data-lightbox-src="{{ $madingImageUrl }}"
-                                            data-lightbox-title="{{ $mading->judul }}"
-                                            class="group block w-full cursor-zoom-in">
-                                        <img src="{{ $madingImageUrl }}"
+                            <article
+                                data-mading-item
+                                data-kategori="{{ mb_strtolower($kategoriLabel) }}"
+                                data-search="{{ mb_strtolower($mading->judul . ' ' . $kategoriLabel . ' ' . $penulisLabel . ' ' . ($mading->ringkasan ?? '')) }}"
+                                class="group bg-white rounded-2xl border border-slate-200/90 hover:border-[#008035]/40 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col {{ $isFeatured ? 'md:col-span-2 border-t-4 border-t-[#FEC700]' : '' }}"
+                            >
+                                <div class="{{ $isFeatured ? 'grid grid-cols-1 lg:grid-cols-12 h-full' : 'flex flex-col h-full' }}">
+                                    {{-- Cover Photo --}}
+                                    <div class="{{ $isFeatured ? 'lg:col-span-6 h-60 sm:h-72 lg:h-full lg:min-h-[340px]' : 'h-48 sm:h-52' }} relative overflow-hidden bg-[#005A24] shrink-0">
+                                        <img src="{{ $coverUrl }}"
                                              alt="{{ $mading->judul }}"
-                                             class="w-full {{ $isFeatured ? 'h-52 sm:h-64 lg:h-72' : 'h-40 sm:h-44' }} object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                                    </button>
-                                @else
-                                    <div class="w-full {{ $isFeatured ? 'h-52 sm:h-64 lg:h-72' : 'h-40 sm:h-44' }} bg-gradient-to-br from-[#0C4D41] to-[#07352D] text-white p-4 flex flex-col justify-end">
-                                        <p class="text-sm font-bold leading-snug line-clamp-2">{{ $mading->judul }}</p>
+                                             loading="{{ $idx < 2 ? 'eager' : 'lazy' }}"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/10 pointer-events-none"></div>
+
+                                        {{-- Top Overlay Badges --}}
+                                        <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
+                                            <span class="inline-flex items-center px-3 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider shadow-sm {{ $isFeatured ? 'bg-[#FEC700] text-[#052E16]' : 'bg-white/95 text-[#008035]' }}">
+                                                {{ $kategoriLabel }}
+                                            </span>
+
+                                            <div class="flex items-center gap-1.5">
+                                                @if($isNew)
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#008035]/95 text-[#FEC700] text-[10px] font-extrabold uppercase tracking-wider shadow-sm border border-[#FEC700]/30">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-[#FEC700] animate-pulse" aria-hidden="true"></span>
+                                                        Terbaru
+                                                    </span>
+                                                @endif
+                                                <button type="button"
+                                                        data-lightbox-src="{{ $coverUrl }}"
+                                                        data-lightbox-title="{{ $mading->judul }}"
+                                                        aria-label="Perbesar foto {{ $mading->judul }}"
+                                                        class="w-8 h-8 rounded-lg bg-black/45 hover:bg-[#FEC700] text-white hover:text-[#052E16] backdrop-blur-xs inline-flex items-center justify-center transition cursor-pointer">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15zM10.5 7.5v6m-3-3h6"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {{-- Bottom Overlay Date & Author on Photo --}}
+                                        <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-[11px] font-medium text-white/95 z-10">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/45 backdrop-blur-xs tabular-nums">
+                                                <svg class="w-3.5 h-3.5 text-[#FEC700]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                                </svg>
+                                                {{ $tanggalShort }}
+                                            </span>
+                                            <span class="px-2 py-0.5 rounded bg-black/40 backdrop-blur-xs text-[10px] font-mono text-white/90">
+                                                ~{{ $readMinutes }} mnt baca
+                                            </span>
+                                        </div>
                                     </div>
-                                @endif
-                            </div>
 
-                            <div class="min-w-0 {{ $isFeatured ? 'lg:col-span-7' : '' }}">
-                                {{-- Tanggal --}}
-                                <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-1.5 tabular-nums">
-                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    <span>{{ $mading->tanggal_terbit?->format('d M Y') ?? '-' }}</span>
+                                    {{-- Content Area --}}
+                                    <div class="{{ $isFeatured ? 'lg:col-span-6 p-5 sm:p-7' : 'p-5' }} flex-1 flex flex-col justify-between gap-4">
+                                        <div>
+                                            @if($isFeatured)
+                                                <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#006B2C] mb-1.5 flex items-center gap-2">
+                                                    <span class="w-2 h-2 rounded-full bg-[#FEC700]" aria-hidden="true"></span>
+                                                    Sorotan Utama Desa
+                                                </p>
+                                            @endif
+
+                                            <h3 class="{{ $isFeatured ? 'pd-display text-xl sm:text-2xl font-extrabold' : 'text-base sm:text-lg font-bold' }} text-[#008035] leading-snug mb-2.5 break-words group-hover:text-[#006B2C] transition-colors">
+                                                {{ $mading->judul }}
+                                            </h3>
+
+                                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed break-words">
+                                                {{ $excerpt }}
+                                            </p>
+                                        </div>
+
+                                        <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="w-7 h-7 rounded-full bg-[#E3EFE6] text-[#008035] font-extrabold text-[11px] inline-flex items-center justify-center shrink-0">
+                                                    {{ mb_strtoupper(mb_substr($penulisLabel, 0, 1)) }}
+                                                </span>
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-semibold text-slate-800 truncate">{{ $penulisLabel }}</p>
+                                                    <p class="text-[10px] text-slate-500 truncate">{{ $portal->nama_desa ?? 'Pemerintah Desa' }}</p>
+                                                </div>
+                                            </div>
+
+                                            <button type="button"
+                                                    data-mading-detail
+                                                    data-judul="{{ $mading->judul }}"
+                                                    data-kategori="{{ $kategoriLabel }}"
+                                                    data-tanggal="{{ $tanggalLong }}"
+                                                    data-penulis="{{ $penulisLabel }}"
+                                                    data-ringkasan="{{ $mading->ringkasan ?? '' }}"
+                                                    data-konten="{{ $mading->konten }}"
+                                                    data-gambar="{{ $coverUrl }}"
+                                                    class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-extrabold cursor-pointer transition shadow-xs">
+                                                <span>{{ $isFeatured ? 'Baca Selengkapnya' : 'Baca Detail' }}</span>
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
-
-                                {{-- Judul & Deskripsi --}}
-                                <h3 class="{{ $isFeatured ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg' }} font-bold text-slate-900 leading-snug mb-2 break-words">
-                                    {{ $mading->judul }}
-                                </h3>
-                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed break-words">
-                                    {{ \Illuminate\Support\Str::limit(strip_tags((string) ($mading->ringkasan ?: $mading->konten)), $isFeatured ? 180 : 120) }}
-                                </p>
-                            </div>
-                        </div>
-
-                        {{-- Footer Kartu --}}
-                        <div class="mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-end gap-2">
-                            <button type="button"
-                                    data-mading-detail
-                                    data-judul="{{ $mading->judul }}"
-                                    data-kategori="{{ $mading->kategori ?: 'Informasi' }}"
-                                    data-tanggal="{{ $mading->tanggal_terbit?->format('d F Y') ?? '-' }}"
-                                    data-penulis="{{ $mading->penulis ?: 'Pemerintah Desa' }}"
-                                    data-ringkasan="{{ $mading->ringkasan ?? '' }}"
-                                    data-konten="{{ $mading->konten }}"
-                                    data-gambar="{{ $madingImageUrl }}"
-                                    class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#07352D] hover:bg-[#04231D] text-white text-xs font-bold cursor-pointer transition-colors shadow-sm">
-                                <span>Baca Detail</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-                        </div>
-                    </article>
-                @endforeach
+                            </article>
+                        @endforeach
                     </div>
 
-                    <div id="mading-empty-state" class="hidden mading-panel p-8 text-center">
-                        <p class="text-slate-700 font-semibold text-sm">Tidak ada informasi mading yang cocok dengan pencarian tersebut.</p>
+                    <div id="mading-empty-state" class="hidden bg-white rounded-2xl border border-dashed border-[#008035]/30 p-10 text-center">
+                        <p class="text-[#008035] font-bold text-base">Tidak ada informasi mading yang cocok.</p>
+                        <p class="text-slate-500 text-xs mt-1">Coba ubah kata kunci pencarian atau pilih kategori "Semua".</p>
                     </div>
                 </div>
 
-                <aside class="lg:col-span-4 min-w-0 lg:sticky lg:top-28">
-                    {{-- Archive --}}
-                <div class="mading-panel overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <div class="bg-[#07352D] text-white px-5 py-3 flex items-center justify-between gap-2">
+                {{-- Sidebar Arsip & Akses Cepat --}}
+                <aside class="lg:col-span-4 min-w-0 lg:sticky lg:top-24 space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                        <div class="bg-[#008035] text-white px-5 py-3.5 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
-                                <svg class="w-4 h-4 text-[#A5CE58]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                                <svg class="w-4 h-4 text-[#FEC700]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                                </svg>
                                 <span>Arsip Mading</span>
-                                <span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold tabular-nums">{{ $items->count() }}</span>
+                                <span class="rounded-full bg-[#FEC700] text-[#052E16] px-2 py-0.5 text-[10px] font-extrabold tabular-nums">{{ $items->count() }}</span>
                             </div>
                             @if($items->count() > 4)
-                                <button type="button" id="mading-archive-toggle" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/25 cursor-pointer transition-colors">
+                                <button type="button" id="mading-archive-toggle" class="px-3 py-1 rounded-full bg-white/10 hover:bg-[#FEC700] hover:text-[#052E16] text-xs font-semibold text-white border border-white/25 cursor-pointer transition-colors">
                                     Lihat Semua &rsaquo;
                                 </button>
                             @endif
                         </div>
-                        <ul class="max-h-[60vh] overflow-y-auto overscroll-contain divide-y divide-[#e8e2d5] bg-[#fffdf8] px-5 py-2">
+
+                        <ul class="max-h-[55vh] overflow-y-auto overscroll-contain divide-y divide-slate-100 px-4 py-1.5">
                             @foreach($items as $idx => $item)
-                                <li data-archive-item class="{{ $idx >= 4 ? 'hidden ' : '' }}group -mx-2 flex items-center justify-between gap-3 border-l-2 border-transparent px-2 py-3 transition-colors hover:border-[#A5CE58] hover:bg-[#f8f6f0]">
+                                @php
+                                    $itemCover = $item->resolveCoverUrl();
+                                @endphp
+                                <li data-archive-item class="{{ $idx >= 4 ? 'hidden ' : '' }}group -mx-1 px-2 py-3 rounded-xl border-l-2 border-transparent hover:border-[#FEC700] hover:bg-[#F6FBF7] transition-colors">
                                     <button type="button"
                                             data-mading-detail
                                             data-judul="{{ $item->judul }}"
                                             data-kategori="{{ $item->kategori ?: 'Informasi' }}"
-                                            data-tanggal="{{ $item->tanggal_terbit?->format('d F Y') ?? '-' }}"
+                                            data-tanggal="{{ $item->tanggal_terbit?->translatedFormat('d F Y') ?? '-' }}"
                                             data-penulis="{{ $item->penulis ?: 'Pemerintah Desa' }}"
                                             data-ringkasan="{{ $item->ringkasan ?? '' }}"
                                             data-konten="{{ $item->konten }}"
-                                            data-gambar="{{ (!empty($item->gambar) && \Illuminate\Support\Facades\Storage::disk('public')->exists($item->gambar)) ? asset('storage/' . $item->gambar) : '' }}"
-                                            class="inline-flex items-center gap-2 text-left text-xs sm:text-sm font-medium text-slate-800 hover:text-green-800 min-w-0 cursor-pointer">
-                                        <svg class="w-4 h-4 text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                        <span class="truncate">{{ $item->judul }}</span>
+                                            data-gambar="{{ $itemCover }}"
+                                            class="w-full flex items-center gap-3 text-left cursor-pointer">
+                                        <img src="{{ $itemCover }}"
+                                             alt="{{ $item->judul }}"
+                                             class="w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-200/80">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-[#006B2C]">
+                                                <span class="truncate">{{ $item->kategori ?: 'Informasi' }}</span>
+                                                <span class="text-slate-400 font-normal normal-case tabular-nums shrink-0">{{ $item->tanggal_terbit?->translatedFormat('d M') ?? '-' }}</span>
+                                            </div>
+                                            <p class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-[#008035] line-clamp-2 leading-snug mt-0.5 transition-colors">
+                                                {{ $item->judul }}
+                                            </p>
+                                        </div>
                                     </button>
-                                    <span class="text-xs text-slate-500 flex-shrink-0 tabular-nums">{{ $item->tanggal_terbit?->format('d M Y') ?? '-' }}</span>
                                 </li>
                             @endforeach
                         </ul>
                     </div>
-                </div>
+
+                    {{-- Info Layanan & Kontak Cepat --}}
+                    <div class="rounded-2xl bg-gradient-to-br from-[#008035] to-[#005A24] text-white p-5 shadow-sm border border-[#FEC700]/25 space-y-3">
+                        <div class="flex items-center gap-2 text-[#FEC700]">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider">Informasi &amp; Layanan Resmi</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                            Punya pertanyaan tentang pengumuman desa atau butuh surat keterangan? Akses layanan pengajuan surat online 24 jam.
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <a href="{{ auth()->check() ? route('pengajuan.create') : route('login') }}"
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FEC700] hover:bg-[#FFD426] text-[#052E16] text-xs font-extrabold transition shadow-xs">
+                                <span>Ajukan Surat</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                            <a href="{{ route('portal.kontak_darurat') }}"
+                               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition">
+                                <span>Kontak Darurat</span>
+                            </a>
+                        </div>
+                    </div>
                 </aside>
             </div>
         @endif
@@ -196,48 +277,49 @@
 </section>
 
 {{-- Floating Rounded Side Drawer Detail Mading (Full Viewport Overlay) --}}
-<div id="mading-detail-modal" class="hidden fixed inset-0 w-screen h-dvh z-[9999] !m-0 bg-[#07352D]/55 backdrop-blur-sm flex justify-end p-2.5 sm:p-4 transition-opacity duration-200" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; margin: 0;">
-    <div id="mading-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detail-modal-judul" class="relative w-full max-w-lg h-full bg-[#f8f6f0] rounded-2xl border border-[#e8e2d5] shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col overflow-hidden">
-        <div id="mading-drawer-resize" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel detail" aria-valuemin="420" aria-valuemax="960" aria-valuenow="512" tabindex="0" class="group absolute left-0 top-1/2 z-20 hidden h-20 w-5 -translate-x-1/2 -translate-y-1/2 cursor-col-resize items-center justify-center rounded-full bg-[#e8e2d5] hover:bg-[#d8e6c1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C4D41] sm:flex">
+<div id="mading-detail-modal" class="hidden fixed inset-0 w-screen h-dvh z-[9999] !m-0 bg-black/55 backdrop-blur-xs flex justify-end p-2.5 sm:p-4 transition-opacity duration-200" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; margin: 0;">
+    <div id="mading-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="detail-modal-judul" class="relative w-full max-w-lg h-full bg-white rounded-2xl border border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col overflow-hidden">
+        <div id="mading-drawer-resize" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel detail" aria-valuemin="420" aria-valuemax="960" aria-valuenow="512" tabindex="0" class="group absolute left-0 top-1/2 z-20 hidden h-20 w-5 -translate-x-1/2 -translate-y-1/2 cursor-col-resize items-center justify-center rounded-full bg-slate-200 hover:bg-[#FEC700] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008035] sm:flex">
             <span class="flex flex-col gap-1" aria-hidden="true">
-                <span class="h-1 w-1 rounded-full bg-[#0C4D41]/70"></span>
-                <span class="h-1 w-1 rounded-full bg-[#0C4D41]/70"></span>
-                <span class="h-1 w-1 rounded-full bg-[#0C4D41]/70"></span>
+                <span class="h-1 w-1 rounded-full bg-[#008035]/80"></span>
+                <span class="h-1 w-1 rounded-full bg-[#008035]/80"></span>
+                <span class="h-1 w-1 rounded-full bg-[#008035]/80"></span>
             </span>
         </div>
-        <div class="px-5 sm:px-6 py-4 border-b border-[#e8e2d5] flex items-center justify-between gap-3 bg-[#fffdf8] flex-shrink-0">
+
+        <div class="px-5 sm:px-6 py-4 bg-[#008035] text-white flex items-center justify-between gap-3 flex-shrink-0">
             <div class="flex flex-wrap items-center gap-2.5 text-xs">
-                <span id="detail-modal-kategori" class="hidden rounded-full bg-[#e6efe6] px-2.5 py-1 font-bold text-[#0C4D41]"></span>
-                <span id="detail-modal-tanggal" class="text-slate-500 font-semibold tabular-nums"></span>
+                <span id="detail-modal-kategori" class="hidden rounded-lg bg-[#FEC700] px-2.5 py-1 font-extrabold text-[#052E16]"></span>
+                <span id="detail-modal-tanggal" class="text-white/90 font-semibold tabular-nums"></span>
             </div>
-            <button type="button" id="mading-detail-close" class="p-1.5 rounded-lg text-slate-500 hover:text-[#07352D] hover:bg-[#f3f0e8] cursor-pointer flex-shrink-0 transition-colors" aria-label="Tutup detail">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            <button type="button" id="mading-detail-close" class="p-1.5 rounded-lg text-white/80 hover:text-[#FEC700] hover:bg-white/10 cursor-pointer flex-shrink-0 transition-colors" aria-label="Tutup detail">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
-        <div id="mading-detail-body" class="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-5">
-            <div id="detail-modal-image-wrap" class="hidden overflow-hidden rounded-xl border border-[#e8e2d5] bg-[#fffdf8] shadow-sm">
+        <div id="mading-detail-body" class="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-5 bg-[#F6FBF7]">
+            <div id="detail-modal-image-wrap" class="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
                 <img id="detail-modal-img" src="" alt="" class="aspect-[16/9] w-full object-cover">
             </div>
 
             <div>
-                <h3 id="detail-modal-judul" class="pd-display text-xl sm:text-2xl font-bold text-[#07352D] leading-snug"></h3>
-                <p id="detail-modal-ringkasan" class="hidden mt-3 rounded-xl border border-[#e8e2d5] border-l-4 border-l-[#A5CE58] bg-[#fffdf8] px-4 py-3 text-sm text-slate-700 leading-relaxed"></p>
+                <h3 id="detail-modal-judul" class="pd-display text-xl sm:text-2xl font-extrabold text-[#008035] leading-snug"></h3>
+                <p id="detail-modal-ringkasan" class="hidden mt-3 rounded-xl border border-slate-200 border-l-4 border-l-[#FEC700] bg-white px-4 py-3 text-sm text-slate-700 leading-relaxed shadow-2xs"></p>
             </div>
 
             <div class="pt-1">
                 <div class="flex items-center justify-between gap-2 mb-3">
-                    <h4 class="border-l-4 border-[#A5CE58] pl-2.5 text-xs font-bold uppercase tracking-wider text-[#07352D]">
+                    <h4 class="border-l-4 border-[#FEC700] pl-2.5 text-xs font-extrabold uppercase tracking-wider text-[#008035]">
                         Detail Informasi
                     </h4>
-                    <span id="detail-modal-penulis" class="text-xs text-slate-500"></span>
+                    <span id="detail-modal-penulis" class="text-xs font-semibold text-slate-600"></span>
                 </div>
-                <div id="detail-modal-konten" class="rounded-xl border border-[#e8e2d5] bg-[#fffdf8] p-4 text-sm text-slate-700 leading-[1.8] whitespace-pre-line"></div>
+                <div id="detail-modal-konten" class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 text-sm text-slate-700 leading-[1.85] whitespace-pre-line shadow-2xs"></div>
             </div>
         </div>
 
-        <div class="px-5 sm:px-6 py-4 border-t border-[#e8e2d5] bg-[#fffdf8] flex items-center justify-end flex-shrink-0">
-            <button type="button" id="mading-detail-close-btn" class="px-6 py-2.5 rounded-lg bg-[#07352D] hover:bg-[#0C4D41] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors shadow-sm">
+        <div class="px-5 sm:px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end flex-shrink-0">
+            <button type="button" id="mading-detail-close-btn" class="px-6 py-2.5 rounded-xl bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs sm:text-sm font-extrabold cursor-pointer transition-colors shadow-xs">
                 Tutup
             </button>
         </div>
@@ -245,12 +327,12 @@
 </div>
 
 {{-- Lightbox Preview Foto --}}
-<div id="mading-lightbox" class="hidden fixed inset-0 w-screen h-dvh z-[9999] !m-0 bg-black/80 p-4 flex items-center justify-center" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; margin: 0;">
-    <div class="relative max-w-4xl w-full bg-zinc-900 rounded-xl overflow-hidden shadow-2xl border border-zinc-700">
-        <div class="text-white px-4 py-2.5 flex items-center justify-between border-b border-zinc-800">
+<div id="mading-lightbox" class="hidden fixed inset-0 w-screen h-dvh z-[9999] !m-0 bg-black/80 backdrop-blur-xs p-4 flex items-center justify-center" style="position: fixed; inset: 0; width: 100vw; height: 100dvh; margin: 0;">
+    <div class="relative max-w-4xl w-full bg-[#022610] rounded-2xl overflow-hidden shadow-2xl border border-white/15">
+        <div class="bg-[#008035] text-white px-4 py-3 flex items-center justify-between border-b border-white/15">
             <h4 id="mading-lightbox-title" class="font-bold text-sm truncate pr-4"></h4>
-            <button type="button" id="mading-lightbox-close" class="p-1 text-zinc-300 hover:text-white cursor-pointer" aria-label="Tutup pratinjau">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            <button type="button" id="mading-lightbox-close" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#FEC700] text-white hover:text-[#052E16] inline-flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Tutup pratinjau">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
         <div class="bg-black flex items-center justify-center max-h-[75vh]">
@@ -263,7 +345,35 @@
 (function () {
     const searchInput = document.getElementById('mading-search');
     const items = Array.from(document.querySelectorAll('[data-mading-item]'));
+    const catButtons = Array.from(document.querySelectorAll('[data-mading-cat]'));
     const emptyState = document.getElementById('mading-empty-state');
+    const visibleCountEl = document.getElementById('mading-visible-count');
+    let activeCat = '';
+
+    function updateCatButtons() {
+        catButtons.forEach((btn) => {
+            const cat = btn.getAttribute('data-mading-cat') || '';
+            const selected = cat === activeCat;
+            const badge = btn.querySelector('[data-cat-badge]');
+
+            btn.setAttribute('aria-pressed', String(selected));
+            btn.classList.toggle('bg-[#008035]', selected);
+            btn.classList.toggle('text-[#FEC700]', selected);
+            btn.classList.toggle('font-bold', selected);
+            btn.classList.toggle('shadow-xs', selected);
+
+            btn.classList.toggle('bg-[#F6FBF7]', !selected);
+            btn.classList.toggle('text-slate-700', !selected);
+            btn.classList.toggle('font-semibold', !selected);
+
+            if (badge) {
+                badge.classList.toggle('bg-black/20', selected);
+                badge.classList.toggle('text-white', selected);
+                badge.classList.toggle('bg-slate-200/70', !selected);
+                badge.classList.toggle('text-slate-600', !selected);
+            }
+        });
+    }
 
     function applyFilter() {
         const query = (searchInput?.value || '').trim().toLowerCase();
@@ -271,15 +381,30 @@
 
         items.forEach((el) => {
             const text = el.getAttribute('data-search') || '';
-            const show = !query || text.includes(query);
+            const cat = el.getAttribute('data-kategori') || '';
+            const matchesSearch = !query || text.includes(query);
+            const matchesCat = !activeCat || cat === activeCat;
+            const show = matchesSearch && matchesCat;
             el.classList.toggle('hidden', !show);
             if (show) visibleCount++;
         });
+
+        if (visibleCountEl) {
+            visibleCountEl.textContent = `${visibleCount} Publikasi`;
+        }
 
         if (emptyState) {
             emptyState.classList.toggle('hidden', visibleCount > 0);
         }
     }
+
+    catButtons.forEach((btn) => {
+        btn.addEventListener('click', function () {
+            activeCat = btn.getAttribute('data-mading-cat') || '';
+            updateCatButtons();
+            applyFilter();
+        });
+    });
 
     searchInput?.addEventListener('input', applyFilter);
 

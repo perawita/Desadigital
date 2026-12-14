@@ -51,12 +51,12 @@
 >
     <x-slot:aside>
         <div class="bg-white/[0.08] backdrop-blur-md rounded-2xl p-4 shadow-[0_10px_28px_-8px_rgba(0,0,0,0.28)]">
-            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A5CE58] mb-2.5">Panggilan Darurat Nasional</p>
+            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FEC700] mb-2.5">Panggilan Darurat Nasional</p>
             <div class="flex flex-wrap gap-2">
-                <a href="tel:112" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#A5CE58] text-white hover:text-[#07352D] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">112</span><span class="font-normal opacity-85">Terpadu</span></a>
-                <a href="tel:110" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#A5CE58] text-white hover:text-[#07352D] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">110</span><span class="font-normal opacity-85">Polisi</span></a>
-                <a href="tel:113" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#A5CE58] text-white hover:text-[#07352D] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">113</span><span class="font-normal opacity-85">Damkar</span></a>
-                <a href="tel:119" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#A5CE58] text-white hover:text-[#07352D] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">119</span><span class="font-normal opacity-85">Medis</span></a>
+                <a href="tel:112" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#FEC700] text-white hover:text-[#052E16] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">112</span><span class="font-normal opacity-85">Terpadu</span></a>
+                <a href="tel:110" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#FEC700] text-white hover:text-[#052E16] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">110</span><span class="font-normal opacity-85">Polisi</span></a>
+                <a href="tel:113" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#FEC700] text-white hover:text-[#052E16] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">113</span><span class="font-normal opacity-85">Damkar</span></a>
+                <a href="tel:119" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/12 hover:bg-[#FEC700] text-white hover:text-[#052E16] text-xs font-bold transition active:scale-[0.97]"><span class="font-mono">119</span><span class="font-normal opacity-85">Medis</span></a>
             </div>
         </div>
     </x-slot:aside>
@@ -64,7 +64,7 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
     @if($kontaks->isEmpty())
-        <div class="bg-white rounded-3xl p-12 text-center shadow-[0_8px_28px_-8px_rgba(7,53,45,0.10)]">
+        <div class="bg-white rounded-3xl p-12 text-center shadow-[0_8px_28px_-8px_rgba(0, 128, 53,0.10)]">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-600 border border-red-100 flex items-center justify-center mb-4">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
@@ -81,10 +81,10 @@
                         role="tab"
                         data-kontak-filter="all"
                         aria-selected="true"
-                        class="group relative pb-3 inline-flex items-center gap-2 text-sm font-bold text-[#07352D] whitespace-nowrap transition cursor-pointer">
+                        class="group relative pb-3 inline-flex items-center gap-2 text-sm font-bold text-[#008035] whitespace-nowrap transition cursor-pointer">
                     <span>Semua</span>
-                    <span data-tab-badge class="text-xs font-mono font-bold text-[#0C4D41] tabular-nums">{{ $kontaks->count() }}</span>
-                    <span data-tab-line class="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#07352D] transition-all duration-200"></span>
+                    <span data-tab-badge class="text-xs font-mono font-bold text-[#006B2C] tabular-nums">{{ $kontaks->count() }}</span>
+                    <span data-tab-line class="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#008035] transition-all duration-200"></span>
                 </button>
                 @foreach($kategoriKeys as $katKey)
                     @php
@@ -95,10 +95,10 @@
                             role="tab"
                             data-kontak-filter="{{ $katKey }}"
                             aria-selected="false"
-                            class="group relative pb-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#07352D] whitespace-nowrap transition cursor-pointer">
+                            class="group relative pb-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[#008035] whitespace-nowrap transition cursor-pointer">
                         <span>{{ $katLabel }}</span>
-                        <span data-tab-badge class="text-xs font-mono font-semibold text-slate-400 group-hover:text-[#0C4D41] tabular-nums">{{ $katCount }}</span>
-                        <span data-tab-line class="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#07352D] opacity-0 scale-x-75 transition-all duration-200"></span>
+                        <span data-tab-badge class="text-xs font-mono font-semibold text-slate-400 group-hover:text-[#006B2C] tabular-nums">{{ $katCount }}</span>
+                        <span data-tab-line class="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#008035] opacity-0 scale-x-75 transition-all duration-200"></span>
                     </button>
                 @endforeach
             </nav>
@@ -222,18 +222,18 @@
             @endforeach
         </div>
 
-        <div id="kontak-empty-state" class="hidden bg-white rounded-2xl p-10 text-center text-sm text-slate-600 shadow-[0_4px_20px_-4px_rgba(7,53,45,0.08)]">
+        <div id="kontak-empty-state" class="hidden bg-white rounded-2xl p-10 text-center text-sm text-slate-600 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)]">
             Tidak ada kontak darurat yang cocok dengan pencarian atau kategori tersebut.
         </div>
 
         {{-- Panduan Singkat Pelaporan Darurat --}}
-        <section aria-labelledby="panduan-cepat-heading" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#04231D] via-[#07352D] to-[#0B4A3E] text-white shadow-[0_20px_50px_-15px_rgba(4,35,29,0.3)]">
-            <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#A5CE58]/10 blur-3xl"></div>
+        <section aria-labelledby="panduan-cepat-heading" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#005A24] via-[#008035] to-[#006B2C] text-white shadow-[0_20px_50px_-15px_rgba(0, 90, 36,0.3)]">
+            <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#FEC700]/10 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-emerald-400/10 blur-3xl"></div>
 
             <div class="relative grid lg:grid-cols-12 gap-8 lg:gap-10 p-6 sm:p-8 lg:p-10 items-start lg:items-center">
                 <div class="lg:col-span-4 space-y-3">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A5CE58]">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FEC700]">
                         Panduan Cepat
                     </p>
                     <h2 id="panduan-cepat-heading" class="pd-display text-2xl sm:text-3xl font-extrabold leading-tight text-white">
@@ -243,7 +243,7 @@
                         Agar petugas dapat bergerak lebih cepat dan tepat ke lokasi kejadian, sampaikan 3 hal berikut:
                     </p>
                     <div class="pt-2 flex items-center gap-2 text-xs text-emerald-200/80">
-                        <span class="w-2 h-2 rounded-full bg-[#A5CE58] flex-shrink-0"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#FEC700] flex-shrink-0"></span>
                         <span>Tetap tenang dan berikan informasi secara ringkas.</span>
                     </div>
                 </div>
@@ -251,8 +251,8 @@
                 <div class="lg:col-span-8 grid sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/10">
                     <div class="sm:pr-6">
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-2xl font-extrabold tracking-tight text-[#A5CE58] tabular-nums">01</span>
-                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#A5CE58]" aria-hidden="true">
+                            <span class="text-2xl font-extrabold tracking-tight text-[#FEC700] tabular-nums">01</span>
+                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#FEC700]" aria-hidden="true">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -267,8 +267,8 @@
 
                     <div class="sm:px-6 pt-5 sm:pt-0 border-t border-white/10 sm:border-t-0">
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-2xl font-extrabold tracking-tight text-[#A5CE58] tabular-nums">02</span>
-                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#A5CE58]" aria-hidden="true">
+                            <span class="text-2xl font-extrabold tracking-tight text-[#FEC700] tabular-nums">02</span>
+                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#FEC700]" aria-hidden="true">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                                 </svg>
@@ -282,8 +282,8 @@
 
                     <div class="sm:pl-6 pt-5 sm:pt-0 border-t border-white/10 sm:border-t-0">
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-2xl font-extrabold tracking-tight text-[#A5CE58] tabular-nums">03</span>
-                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#A5CE58]" aria-hidden="true">
+                            <span class="text-2xl font-extrabold tracking-tight text-[#FEC700] tabular-nums">03</span>
+                            <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#FEC700]" aria-hidden="true">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                                 </svg>
@@ -339,13 +339,13 @@
 
                     b.setAttribute('aria-selected', String(selected));
                     b.classList.toggle('font-bold', selected);
-                    b.classList.toggle('text-[#07352D]', selected);
+                    b.classList.toggle('text-[#008035]', selected);
                     b.classList.toggle('font-semibold', !selected);
                     b.classList.toggle('text-slate-500', !selected);
 
                     if (badge) {
                         badge.classList.toggle('font-bold', selected);
-                        badge.classList.toggle('text-[#0C4D41]', selected);
+                        badge.classList.toggle('text-[#006B2C]', selected);
                         badge.classList.toggle('font-semibold', !selected);
                         badge.classList.toggle('text-slate-400', !selected);
                     }

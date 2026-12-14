@@ -37,14 +37,14 @@
                     surface="dark"
                 />
             </div>
-            <button type="submit" class="h-11 px-6 rounded-lg bg-[#A5CE58] text-[#07352D] font-bold text-sm hover:bg-[#b8de70] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer">Cari</button>
+            <button type="submit" class="h-11 px-6 rounded-lg bg-[#FEC700] text-[#052E16] font-bold text-sm hover:bg-[#FFD426] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer">Cari</button>
         </form>
     </x-slot:bottom>
 </x-portal-page-hero>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     @if($pariwisatas->isEmpty())
-        <div class="bg-white rounded-lg ring-1 ring-inset ring-[#07352D]/12 p-12 text-center text-sm text-slate-600">
+        <div class="bg-white rounded-lg ring-1 ring-inset ring-[#008035]/12 p-12 text-center text-sm text-slate-600">
             Belum ada destinasi pariwisata yang dipublikasikan.
         </div>
     @else

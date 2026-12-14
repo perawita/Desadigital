@@ -112,7 +112,7 @@
                  aria-hidden="true">
                 <div class="overflow-hidden">
                     <div class="bg-yellow-50/95 border-t border-yellow-300/60 border-b border-yellow-200 py-1.5 overflow-hidden flex items-center relative">
-                        <div class="inline-flex items-center gap-1.5 bg-[#A5CE58] text-[#07352D] font-extrabold px-3 sm:px-4 py-1 rounded-r-lg shadow-sm z-10 flex-shrink-0 text-xs uppercase tracking-wider">
+                        <div class="inline-flex items-center gap-1.5 bg-[#FEC700] text-[#052E16] font-extrabold px-3 sm:px-4 py-1 rounded-r-lg shadow-sm z-10 flex-shrink-0 text-xs uppercase tracking-wider">
                             <svg class="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                 <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
                             </svg>
@@ -164,7 +164,7 @@
             ],
         ];
     @endphp
-    <div id="hero-section" class="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-[#04231D] text-white pt-24 pb-20 sm:pt-28 sm:pb-24">
+    <div id="hero-section" class="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-[#005A24] text-white pt-24 pb-20 sm:pt-28 sm:pb-24">
         {{-- Automatic Horizontal Background Slider --}}
         <div id="hero-slider-viewport" class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
             <div id="hero-slider-track" class="flex h-full w-full will-change-transform" style="transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);">
@@ -199,7 +199,7 @@
             @endif
             @if(!auth('web')->check() && !auth('admin')->check())
                 <div class="flex flex-col sm:flex-row gap-4 justify-start">
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 bg-[#A5CE58] text-[#07352D] px-8 py-3.5 rounded-xl font-extrabold text-base sm:text-lg hover:bg-[#b8de70] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition shadow-lg">
+                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 bg-[#FEC700] text-[#052E16] px-8 py-3.5 rounded-xl font-extrabold text-base sm:text-lg hover:bg-[#FFD426] hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white transition shadow-lg">
                         <span>Masuk ke Layanan</span>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                     </a>
@@ -211,7 +211,7 @@
         <button type="button"
                 id="hero-prev-btn"
                 aria-label="Foto latar sebelumnya"
-                class="hidden sm:inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/20 hover:bg-black/45 border border-white/20 text-white/75 hover:text-[#A5CE58] backdrop-blur-sm transition opacity-70 hover:opacity-100 absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 cursor-pointer">
+                class="hidden sm:inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/20 hover:bg-black/45 border border-white/20 text-white/75 hover:text-[#FEC700] backdrop-blur-sm transition opacity-70 hover:opacity-100 absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 cursor-pointer">
             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
             </svg>
@@ -219,7 +219,7 @@
         <button type="button"
                 id="hero-next-btn"
                 aria-label="Foto latar berikutnya"
-                class="hidden sm:inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/20 hover:bg-black/45 border border-white/20 text-white/75 hover:text-[#A5CE58] backdrop-blur-sm transition opacity-70 hover:opacity-100 absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 cursor-pointer">
+                class="hidden sm:inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/20 hover:bg-black/45 border border-white/20 text-white/75 hover:text-[#FEC700] backdrop-blur-sm transition opacity-70 hover:opacity-100 absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 cursor-pointer">
             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
@@ -232,7 +232,7 @@
                         data-hero-dot="{{ $idx }}"
                         aria-label="Tampilkan slide {{ $idx + 1 }}"
                         aria-current="{{ $idx === 0 ? 'true' : 'false' }}"
-                        class="h-2.5 rounded-full transition-all duration-300 cursor-pointer {{ $idx === 0 ? 'w-7 bg-[#A5CE58] shadow-sm' : 'w-2.5 bg-white/45 hover:bg-white/80' }}">
+                        class="h-2.5 rounded-full transition-all duration-300 cursor-pointer {{ $idx === 0 ? 'w-7 bg-[#FEC700] shadow-sm' : 'w-2.5 bg-white/45 hover:bg-white/80' }}">
                 </button>
             @endforeach
         </div>
@@ -254,7 +254,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
                     <div class="lg:col-span-4 space-y-6">
                         <div>
-                            <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02]">
+                            <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#008035] leading-[1.02]">
                                 {{ $portal->tentang_judul ?: 'Tentang Desa' }}
                             </h2>
                             @if($portal->tentang_label)
@@ -266,11 +266,11 @@
                         <div class="border-t border-slate-200 pt-4 divide-y divide-slate-200/80 text-sm">
                             <div class="flex items-center justify-between py-2.5">
                                 <span class="text-slate-500">Luas Wilayah</span>
-                                <span class="font-bold text-[#07352D] tabular-nums">{{ $portal->geografis_luas ?: '-' }}</span>
+                                <span class="font-bold text-[#008035] tabular-nums">{{ $portal->geografis_luas ?: '-' }}</span>
                             </div>
                             <div class="flex items-center justify-between py-2.5">
                                 <span class="text-slate-500">Layanan Surat</span>
-                                <span class="font-bold text-[#07352D] tabular-nums">{{ $layananTemplates->count() }} Jenis</span>
+                                <span class="font-bold text-[#008035] tabular-nums">{{ $layananTemplates->count() }} Jenis</span>
                             </div>
                             @if($portal->geografis_aktif && $portal->geografis_batas_utara)
                                 <div class="flex items-center justify-between py-2.5 gap-4">
@@ -279,9 +279,9 @@
                                 </div>
                             @endif
                             <div class="pt-4">
-                                <a href="{{ route('portal.kontak_darurat') }}" class="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-[#07352D] text-white text-xs sm:text-sm font-bold hover:bg-[#0C4D41] transition">
+                                <a href="{{ route('portal.kontak_darurat') }}" class="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-[#008035] text-white text-xs sm:text-sm font-bold hover:bg-[#006B2C] transition">
                                     <span>Kontak Darurat &amp; Bantuan</span>
-                                    <span class="text-[#A5CE58]" aria-hidden="true">&rarr;</span>
+                                    <span class="text-[#FEC700]" aria-hidden="true">&rarr;</span>
                                 </a>
                             </div>
                         </div>
@@ -289,12 +289,12 @@
 
                     <div class="lg:col-span-8">
                         @if(!empty($portal->tentang_gambar))
-                            <div class="aspect-[16/9] w-full overflow-hidden rounded-2xl bg-slate-100 mb-8 shadow-[0_8px_28px_-8px_rgba(7,53,45,0.12)]">
+                            <div class="aspect-[16/9] w-full overflow-hidden rounded-2xl bg-slate-100 mb-8 shadow-[0_8px_28px_-8px_rgba(0, 128, 53,0.12)]">
                                 <img src="{{ $portal->tentang_gambar_url }}" alt="{{ $portal->tentang_judul ?: 'Tentang Desa' }}" class="w-full h-full object-cover">
                             </div>
                         @endif
                         @if($lead)
-                            <p class="pd-display text-xl sm:text-[26px] font-semibold text-[#07352D] leading-snug max-w-3xl">{{ $lead }}</p>
+                            <p class="pd-display text-xl sm:text-[26px] font-semibold text-[#008035] leading-snug max-w-3xl">{{ $lead }}</p>
                         @endif
                         <div class="mt-8 pt-8 border-t border-slate-200 grid md:grid-cols-2 gap-x-10 gap-y-4 text-slate-600 text-[15px] leading-[1.8]">
                             <div class="space-y-4">
@@ -311,10 +311,10 @@
     @endif
 
     <!-- Terasering Sejarah (tepat di bawah Tentang Desa) -->
-    <section id="sejarah-desa" class="bg-[#F6FBF7] pt-16 sm:pt-24 border-t border-[#07352D]/10">
+    <section id="sejarah-desa" class="bg-[#F6FBF7] pt-16 sm:pt-24 border-t border-[#008035]/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pb-12 sm:pb-16">
-                <h2 class="lg:col-span-5 pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02]">
+                <h2 class="lg:col-span-5 pd-display text-4xl sm:text-5xl font-extrabold text-[#008035] leading-[1.02]">
                     Sejarah {{ $portal->nama_desa }}
                 </h2>
                 <div class="lg:col-span-7 space-y-4 text-[15px] text-slate-600 leading-[1.8] max-w-2xl">
@@ -326,17 +326,17 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <ol class="grid grid-cols-1 md:grid-cols-3 md:items-end">
-                <li class="bg-[#E3EFE6] border-t-4 border-[#0C4D41]/40 p-6 sm:p-8 md:min-h-[200px]">
-                    <h3 class="pd-display text-xl font-bold text-[#07352D]">Fase Awal</h3>
+                <li class="bg-[#E3EFE6] border-t-4 border-[#006B2C]/40 p-6 sm:p-8 md:min-h-[200px]">
+                    <h3 class="pd-display text-xl font-bold text-[#008035]">Fase Awal</h3>
                     <p class="mt-2 text-sm text-slate-600 leading-relaxed">Pembentukan dusun-dusun perintis dan penguatan lembaga adat serta musyawarah desa.</p>
                 </li>
-                <li class="bg-[#0C4D41] border-t-4 border-[#A5CE58]/60 p-6 sm:p-8 md:min-h-[280px]">
+                <li class="bg-[#006B2C] border-t-4 border-[#FEC700]/60 p-6 sm:p-8 md:min-h-[280px]">
                     <h3 class="pd-display text-xl font-bold text-white">Fase Pembangunan</h3>
-                    <p class="mt-2 text-sm text-white/75 leading-relaxed">Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</p>
+                    <p class="mt-2 text-sm text-white/90 leading-relaxed">Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</p>
                 </li>
-                <li class="bg-[#07352D] border-t-4 border-[#A5CE58] p-6 sm:p-8 md:min-h-[360px]">
-                    <h3 class="pd-display text-xl font-bold text-[#A5CE58]">Era Digital</h3>
-                    <p class="mt-2 text-sm text-white/75 leading-relaxed">Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</p>
+                <li class="bg-[#008035] border-t-4 border-[#FEC700] p-6 sm:p-8 md:min-h-[360px]">
+                    <h3 class="pd-display text-xl font-bold text-[#FEC700]">Era Digital</h3>
+                    <p class="mt-2 text-sm text-white/90 leading-relaxed">Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</p>
                 </li>
             </ol>
         </div>
@@ -344,17 +344,17 @@
 
     <!-- Visi & Misi: Blok Emerald Kontras -->
     @if($portal->visi_misi_aktif)
-        <section id="visi-misi-desa" class="bg-[#07352D] py-16 sm:py-24">
+        <section id="visi-misi-desa" class="bg-[#008035] py-16 sm:py-24">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                     <div class="lg:col-span-7">
-                        <h2 class="pd-display text-lg font-bold text-[#A5CE58]">Visi</h2>
+                        <h2 class="pd-display text-lg font-bold text-[#FEC700]">Visi</h2>
                         <blockquote class="pd-display mt-4 text-2xl sm:text-4xl font-bold text-white leading-[1.2] whitespace-pre-line">{{ $portal->visi }}</blockquote>
                     </div>
                     <div class="lg:col-span-5 lg:border-l lg:border-white/15 lg:pl-12">
-                        <h2 class="pd-display text-lg font-bold text-[#A5CE58]">Misi</h2>
+                        <h2 class="pd-display text-lg font-bold text-[#FEC700]">Misi</h2>
                         <div class="mt-4">
-                            @include('partials.rich-text', ['text' => $portal->misi, 'textClass' => 'text-white/80 text-[15px] leading-[1.8]'])
+                            @include('partials.rich-text', ['text' => $portal->misi, 'tone' => 'dark', 'textClass' => 'text-white/95 text-[15px] leading-[1.8]'])
                         </div>
                     </div>
                 </div>
@@ -364,15 +364,15 @@
 
     <!-- Geografis -->
     @if($portal->geografis_aktif)
-        <section id="geografis-desa" class="border-b border-[#07352D]/10 bg-white py-16 sm:py-20 lg:py-24">
+        <section id="geografis-desa" class="border-b border-[#008035]/10 bg-white py-16 sm:py-20 lg:py-24">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 items-end gap-5 lg:gap-12 mb-8 sm:mb-10">
                     <div class="lg:col-span-5">
-                        <p class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#0C4D41]">
-                            <span class="h-px w-7 bg-[#A5CE58]" aria-hidden="true"></span>
+                        <p class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#006B2C]">
+                            <span class="h-px w-7 bg-[#FEC700]" aria-hidden="true"></span>
                             Profil Wilayah
                         </p>
-                        <h2 class="pd-display mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#07352D] leading-[1.05]">
+                        <h2 class="pd-display mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#008035] leading-[1.05]">
                             {{ $portal->geografis_judul ?: 'Geografis Desa' }}
                         </h2>
                     </div>
@@ -385,14 +385,14 @@
                             ])
                         @endif
                         <div class="pt-2">
-                            <a href="{{ route('portal.desa') }}#geografis" class="inline-flex items-center gap-2 text-sm font-bold text-[#07352D] hover:text-[#0C4D41] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C4D41] focus-visible:ring-offset-2 rounded-sm">
+                            <a href="{{ route('portal.desa') }}#geografis" class="inline-flex items-center gap-2 text-sm font-bold text-[#008035] hover:text-[#006B2C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B2C] focus-visible:ring-offset-2 rounded-sm">
                                 <span>Detail Wilayah</span>
                                 <span aria-hidden="true">&rarr;</span>
                             </a>
                         </div>
                     </div>
                 </div>
-                <div class="overflow-hidden rounded-2xl bg-white shadow-[0_12px_36px_-24px_rgba(7,53,45,0.35)] ring-1 ring-[#07352D]/10">
+                <div class="overflow-hidden rounded-2xl bg-white shadow-[0_12px_36px_-24px_rgba(0, 128, 53,0.35)] ring-1 ring-[#008035]/10">
                     @include('partials.geografis-maps', ['mapSuffix' => 'home', 'bleed' => false])
                 </div>
             </div>
@@ -400,12 +400,12 @@
     @endif
 
     <!-- Potensi & Perekonomian + Showcase Pariwisata & UMKM -->
-    <section id="potensi-desa" class="bg-[#F6FBF7] py-16 sm:py-24 border-t border-[#07352D]/10">
+    <section id="potensi-desa" class="bg-[#F6FBF7] py-16 sm:py-24 border-t border-[#008035]/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
             @if($portal->potensi_aktif || $portal->perekonomian_aktif)
                 <div>
                     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                        <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#07352D] leading-[1.02] max-w-xl">
+                        <h2 class="pd-display text-4xl sm:text-5xl font-extrabold text-[#008035] leading-[1.02] max-w-xl">
                             Potensi &amp; Perekonomian Desa
                         </h2>
                         <div class="grid sm:grid-cols-2 gap-3 w-full lg:w-auto lg:min-w-[480px]">
@@ -427,17 +427,17 @@
                         </div>
                     </div>
 
-                    <div class="mt-12 grid grid-cols-1 {{ ($portal->potensi_aktif && $portal->perekonomian_aktif) ? 'md:grid-cols-2 md:divide-x divide-[#07352D]/15' : '' }} gap-12 md:gap-0 border-t-2 border-[#07352D]">
+                    <div class="mt-12 grid grid-cols-1 {{ ($portal->potensi_aktif && $portal->perekonomian_aktif) ? 'md:grid-cols-2 md:divide-x divide-[#008035]/15' : '' }} gap-12 md:gap-0 border-t-2 border-[#008035]">
                         @if($portal->potensi_aktif)
                             <div class="{{ $portal->perekonomian_aktif ? 'md:pr-12' : '' }} pt-8 space-y-4">
-                                <h3 class="pd-display text-2xl font-bold text-[#07352D]">{{ $portal->potensi_judul ?: 'Potensi Desa' }}</h3>
+                                <h3 class="pd-display text-2xl font-bold text-[#008035]">{{ $portal->potensi_judul ?: 'Potensi Desa' }}</h3>
                                 @include('partials.rich-text', ['text' => $portal->potensi_konten, 'textClass' => 'text-slate-600 text-[15px] leading-[1.8]'])
                             </div>
                         @endif
 
                         @if($portal->perekonomian_aktif)
                             <div class="{{ $portal->potensi_aktif ? 'md:pl-12' : '' }} pt-8 space-y-4">
-                                <h3 class="pd-display text-2xl font-bold text-[#07352D]">{{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h3>
+                                <h3 class="pd-display text-2xl font-bold text-[#008035]">{{ $portal->perekonomian_judul ?: 'Perekonomian Desa' }}</h3>
                                 @include('partials.rich-text', ['text' => $portal->perekonomian_konten, 'textClass' => 'text-slate-600 text-[15px] leading-[1.8]'])
                             </div>
                         @endif
@@ -465,8 +465,8 @@
                         <div class="space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                                 <div>
-                                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41] mb-1">Pariwisata Desa</p>
-                                    <h3 class="text-xl sm:text-2xl font-extrabold text-[#07352D] tracking-tight">Destinasi Wisata yang Berperan</h3>
+                                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#006B2C] mb-1">Pariwisata Desa</p>
+                                    <h3 class="text-xl sm:text-2xl font-extrabold text-[#008035] tracking-tight">Destinasi Wisata yang Berperan</h3>
                                     <p class="text-xs sm:text-sm text-slate-600 mt-1">Destinasi wisata aktif yang menjadi daya tarik kunjungan dan penggerak ekonomi warga.</p>
                                 </div>
                                 <x-portal-action-card
@@ -498,7 +498,7 @@
                                         <div class="p-4 flex-1 flex flex-col justify-between">
                                             <div>
                                                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">{{ $wisata->kategori ?: 'Wisata Desa' }}</p>
-                                                <h4 class="font-bold text-sm sm:text-base text-[#07352D] mt-1 leading-snug line-clamp-2 group-hover:underline">{{ $wisata->nama_wisata }}</h4>
+                                                <h4 class="font-bold text-sm sm:text-base text-[#008035] mt-1 leading-snug line-clamp-2 group-hover:underline">{{ $wisata->nama_wisata }}</h4>
                                             </div>
                                             @if(!empty($wisata->lokasi))
                                                 <p class="text-xs text-slate-500 mt-2.5 line-clamp-1">{{ $wisata->lokasi }}</p>
@@ -514,8 +514,8 @@
                         <div class="{{ isset($pariwisataPreview) && $pariwisataPreview->isNotEmpty() ? 'border-t border-slate-200 pt-10 ' : '' }}space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                                 <div>
-                                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0C4D41] mb-1">Ekonomi Produktif</p>
-                                    <h3 class="text-xl sm:text-2xl font-extrabold text-[#07352D] tracking-tight">UMKM yang Berperan</h3>
+                                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#006B2C] mb-1">Ekonomi Produktif</p>
+                                    <h3 class="text-xl sm:text-2xl font-extrabold text-[#008035] tracking-tight">UMKM yang Berperan</h3>
                                     <p class="text-xs sm:text-sm text-slate-600 mt-1">Pelaku usaha mikro, kecil, dan menengah yang menopang ekonomi masyarakat desa.</p>
                                 </div>
                                 <x-portal-action-card
@@ -547,7 +547,7 @@
                                         <div class="p-4 flex-1 flex flex-col justify-between">
                                             <div>
                                                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">{{ $umkm->kategori ?: 'UMKM Desa' }}</p>
-                                                <h4 class="font-bold text-sm sm:text-base text-[#07352D] mt-1 leading-snug line-clamp-2 group-hover:underline">{{ $umkm->nama_usaha }}</h4>
+                                                <h4 class="font-bold text-sm sm:text-base text-[#008035] mt-1 leading-snug line-clamp-2 group-hover:underline">{{ $umkm->nama_usaha }}</h4>
                                             </div>
                                             @if(!empty($umkm->lokasi))
                                                 <p class="text-xs text-slate-500 mt-2.5 line-clamp-1">{{ $umkm->lokasi }}</p>
@@ -586,7 +586,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-slate-200/80 mb-10">
                     <div>
-                        <h3 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#07352D] leading-[1.04]">
+                        <h3 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#008035] leading-[1.04]">
                             {{ $portal->cara_judul ?: 'Cara Pengajuan Surat' }}
                         </h3>
                         <p class="text-sm sm:text-base text-slate-600 mt-3 max-w-2xl leading-relaxed">
@@ -599,7 +599,7 @@
                             Akses Online 24 Jam
                         </span>
                         <a href="{{ auth()->check() ? route('pengajuan.create') : route('login') }}"
-                           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#07352D] hover:bg-[#0B4A3E] text-[#A5CE58] text-xs font-bold transition shadow-xs">
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-bold transition shadow-xs">
                             <span>Mulai Pengajuan</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                         </a>
@@ -608,7 +608,7 @@
 
                 <div class="relative">
                     {{-- Horizontal Process Connector Line (Desktop) --}}
-                    <div class="hidden lg:block absolute top-5 left-6 right-6 h-0.5 bg-[#07352D]/15" aria-hidden="true"></div>
+                    <div class="hidden lg:block absolute top-5 left-6 right-6 h-0.5 bg-[#008035]/15" aria-hidden="true"></div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 relative">
                         @foreach($portal->getCaraLangkahList() as $c)
@@ -618,7 +618,7 @@
                             @endphp
                             <div class="flex flex-col">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <span class="relative z-10 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#07352D] text-[#A5CE58] font-mono font-extrabold text-sm ring-4 ring-white shadow-xs tabular-nums">
+                                    <span class="relative z-10 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#008035] text-[#FEC700] font-mono font-extrabold text-sm ring-4 ring-white shadow-xs tabular-nums">
                                         {{ str_pad((string) $c['step'], 2, '0', STR_PAD_LEFT) }}
                                     </span>
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -629,10 +629,10 @@
 
                                 <x-portal-card variant="soft" :interactive="true" padding="p-5" class="flex-1 flex flex-col justify-between">
                                     <div>
-                                        <h4 class="font-bold text-[#07352D] text-base mb-1.5">{{ $c['title'] }}</h4>
+                                        <h4 class="font-bold text-[#008035] text-base mb-1.5">{{ $c['title'] }}</h4>
                                         <p class="text-slate-600 text-sm leading-relaxed">{{ $c['desc'] }}</p>
                                     </div>
-                                    <div class="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-semibold text-[#07352D]/75">
+                                    <div class="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-semibold text-[#008035]/75">
                                         {{ $hint['note'] }}
                                     </div>
                                 </x-portal-card>
@@ -644,29 +644,29 @@
                 {{-- Clear "Buat Surat Dari Mana Saja" Key Highlights --}}
                 <div class="mt-8 rounded-xl bg-[#F6FBF7] border border-slate-200/80 px-5 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                     <div class="flex items-start gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#07352D] text-[#A5CE58] flex items-center justify-center shrink-0 mt-0.5">
+                        <span class="w-7 h-7 rounded-lg bg-[#008035] text-[#FEC700] flex items-center justify-center shrink-0 mt-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                         </span>
                         <div>
-                            <p class="font-bold text-[#07352D]">Ajukan Dari Rumah</p>
+                            <p class="font-bold text-[#008035]">Ajukan Dari Rumah</p>
                             <p class="text-slate-600 mt-0.5 leading-relaxed">Bisa diakses lewat ponsel atau komputer kapan saja tanpa perlu datang ke kantor desa.</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#07352D] text-[#A5CE58] flex items-center justify-center shrink-0 mt-0.5">
+                        <span class="w-7 h-7 rounded-lg bg-[#008035] text-[#FEC700] flex items-center justify-center shrink-0 mt-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         </span>
                         <div>
-                            <p class="font-bold text-[#07352D]">Data Lengkap Tidak Perlu Berkas Dasar</p>
+                            <p class="font-bold text-[#008035]">Data Lengkap Tidak Perlu Berkas Dasar</p>
                             <p class="text-slate-600 mt-0.5 leading-relaxed">Jika data kependudukan (NIK, KK, &amp; biodata) sudah lengkap di sistem, Anda tidak perlu mengajukan ulang persyaratan dasar tertentu.</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-[#07352D] text-[#A5CE58] flex items-center justify-center shrink-0 mt-0.5">
+                        <span class="w-7 h-7 rounded-lg bg-[#008035] text-[#FEC700] flex items-center justify-center shrink-0 mt-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         </span>
                         <div>
-                            <p class="font-bold text-[#07352D]">Pantau &amp; Unduh Langsung</p>
+                            <p class="font-bold text-[#008035]">Pantau &amp; Unduh Langsung</p>
                             <p class="text-slate-600 mt-0.5 leading-relaxed">Lacak status persetujuan secara real-time dan unduh file PDF surat saat selesai.</p>
                         </div>
                     </div>
@@ -681,7 +681,7 @@
                 {{-- Editorial Header Row --}}
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-slate-200 mb-10">
                     <div>
-                        <h3 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#07352D] leading-[1.04]">
+                        <h3 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#008035] leading-[1.04]">
                             {{ $portal->layanan_judul ?: 'Jenis Layanan Surat' }}
                         </h3>
                         @if($portal->layanan_subjudul)
@@ -698,7 +698,7 @@
                             </span>
                         @endif
                         <a href="{{ auth()->check() ? route('pengajuan.create') : route('login') }}"
-                           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#07352D] hover:bg-[#0B4A3E] text-[#A5CE58] text-xs font-bold transition shadow-xs">
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-bold transition shadow-xs">
                             <span>Ajukan Surat</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                         </a>
@@ -718,14 +718,14 @@
                         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
                             <div class="flex items-start gap-3.5">
-                                <span class="w-9 h-9 rounded-lg bg-[#07352D] text-[#A5CE58] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                                <span class="w-9 h-9 rounded-lg bg-[#008035] text-[#FEC700] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </span>
 
                                 <div class="space-y-1">
                                     <h4
                                         id="catatan-sistem-title"
-                                        class="text-sm font-extrabold text-[#07352D]"
+                                        class="text-sm font-extrabold text-[#008035]"
                                     >
                                         Data Kependudukan Anda Sudah Tersimpan?
                                     </h4>
@@ -735,7 +735,7 @@
                                         biodata warga yang telah lengkap serta terverifikasi
                                         dalam sistem desa dapat digunakan kembali saat
                                         mengajukan surat.
-                                        <strong class="font-semibold text-[#07352D]">
+                                        <strong class="font-semibold text-[#008035]">
                                             Anda tidak perlu mengunggah ulang dokumen tersebut.
                                         </strong>
                                         Cukup lengkapi persyaratan tambahan sesuai jenis surat
@@ -746,7 +746,7 @@
 
                             <a
                                 href="{{ auth()->check() ? route('pengajuan.create') : route('login') }}"
-                                class="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#F6FBF7] px-4 py-2.5 text-xs font-bold text-[#07352D] border border-[#07352D]/20 transition hover:bg-[#E8F3EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#07352D] focus-visible:ring-offset-2"
+                                class="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#F6FBF7] px-4 py-2.5 text-xs font-bold text-[#008035] border border-[#008035]/20 transition hover:bg-[#E8F3EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008035] focus-visible:ring-offset-2"
                             >
                                 <span>{{ auth()->check() ? 'Cek & Ajukan Surat' : 'Masuk Cek Data' }}</span>
                                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor"
@@ -782,7 +782,7 @@
                                            padding="p-5 sm:p-6"
                                            class="{{ $loop->index >= 3 ? 'hidden ' : '' }}group flex flex-col h-full">
                                 <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#07352D]/80">
+                                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#008035]/80">
                                         {{ $kode }}
                                     </span>
                                     <span class="text-[11px] font-medium text-slate-400">
@@ -790,7 +790,7 @@
                                     </span>
                                 </div>
 
-                                <h4 class="font-bold text-[#07352D] mt-3.5 mb-1.5 leading-snug text-base">
+                                <h4 class="font-bold text-[#008035] mt-3.5 mb-1.5 leading-snug text-base">
                                     {{ $nama }}
                                 </h4>
                                 <p class="text-slate-600 text-sm leading-relaxed">{{ $desc }}</p>
@@ -804,7 +804,7 @@
                                         <ul class="space-y-1.5 text-xs text-slate-600">
                                             @foreach($syaratPreview as $syarat)
                                                 <li class="flex items-start gap-2">
-                                                    <svg class="w-3.5 h-3.5 text-[#07352D]/70 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <svg class="w-3.5 h-3.5 text-[#008035]/70 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                                     </svg>
                                                     <span class="line-clamp-1">{{ $syarat }}</span>
@@ -812,7 +812,7 @@
                                             @endforeach
                                         </ul>
                                         @if($syaratExtra > 0)
-                                            <p class="text-[11px] font-semibold text-[#07352D]/75 mt-1.5 pl-5">
+                                            <p class="text-[11px] font-semibold text-[#008035]/75 mt-1.5 pl-5">
                                                 +{{ $syaratExtra }} persyaratan lainnya
                                             </p>
                                         @endif
@@ -830,11 +830,11 @@
                                             data-nama="{{ $nama }}"
                                             data-desc="{{ $rawDesc }}"
                                             data-syarat='@json($syaratItems->all())'
-                                            class="font-semibold text-slate-600 hover:text-[#07352D] underline decoration-slate-300 underline-offset-4 hover:decoration-[#07352D] transition cursor-pointer">
+                                            class="font-semibold text-slate-600 hover:text-[#008035] underline decoration-slate-300 underline-offset-4 hover:decoration-[#008035] transition cursor-pointer">
                                         Detail Persyaratan
                                     </button>
                                     <a href="{{ auth()->check() ? route('pengajuan.create') : route('login') }}"
-                                       class="inline-flex items-center gap-1 font-bold text-[#07352D] hover:text-[#0B4A3E] group-hover:translate-x-0.5 transition">
+                                       class="inline-flex items-center gap-1 font-bold text-[#008035] hover:text-[#006B2C] group-hover:translate-x-0.5 transition">
                                         <span>Buat Surat</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                                     </a>
@@ -850,7 +850,7 @@
                                 id="layanan-toggle-btn"
                                 aria-expanded="false"
                                 aria-controls="layanan-grid"
-                                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 hover:border-[#07352D] bg-white text-[#07352D] text-xs font-bold hover:bg-[#F6FBF7] transition shadow-2xs cursor-pointer"
+                                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 hover:border-[#008035] bg-white text-[#008035] text-xs font-bold hover:bg-[#F6FBF7] transition shadow-2xs cursor-pointer"
                             >
                                 <span id="layanan-toggle-label">Lihat Lebih Banyak (+{{ $layananTemplates->count() - 3 }})</span>
                                 <svg id="layanan-icon-down" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
@@ -876,9 +876,9 @@
             <aside id="layanan-dr-panel"
                    style="width: 440px; max-width: 92vw; min-width: min(320px, 100vw);"
                    class="relative h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-200 translate-x-full">
-                <div class="px-5 py-4 bg-[#07352D] text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="px-5 py-4 bg-[#008035] text-white flex items-center justify-between gap-3 shrink-0">
                     <div class="min-w-0">
-                        <p id="layanan-dr-kode" class="text-[10px] font-mono font-bold uppercase tracking-widest text-[#A5CE58]"></p>
+                        <p id="layanan-dr-kode" class="text-[10px] font-mono font-bold uppercase tracking-widest text-[#FEC700]"></p>
                         <h4 id="layanan-dr-nama" class="font-extrabold text-base leading-snug mt-0.5"></h4>
                     </div>
                     <button type="button"
@@ -892,19 +892,19 @@
                 </div>
 
                 <div class="flex-1 overflow-y-auto p-5 space-y-5 bg-[#F6FBF7]/50">
-                    <div class="rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(7,53,45,0.08)] p-4">
+                    <div class="rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] p-4">
                         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Keterangan Layanan</p>
                         <p id="layanan-dr-desc" class="text-sm text-slate-700 leading-relaxed"></p>
                     </div>
 
                     <div class="rounded-2xl bg-[#EBF5EC] p-3.5 flex items-start gap-2.5 text-xs text-slate-700">
-                        <svg class="w-4 h-4 text-[#07352D] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg class="w-4 h-4 text-[#008035] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <p class="leading-relaxed">
-                            <strong class="text-[#07352D]">Otomatis dari Sistem:</strong> Apabila data Anda (KTP, KK, &amp; biodata) sudah lengkap dan terverifikasi pada sistem, Anda tidak perlu melampirkan ulang persyaratan dasar tersebut.
+                            <strong class="text-[#008035]">Otomatis dari Sistem:</strong> Apabila data Anda (KTP, KK, &amp; biodata) sudah lengkap dan terverifikasi pada sistem, Anda tidak perlu melampirkan ulang persyaratan dasar tersebut.
                         </p>
                     </div>
 
-                    <div class="rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(7,53,45,0.08)] p-4">
+                    <div class="rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] p-4">
                         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-3">Persyaratan yang Perlu Disiapkan</p>
                         <ol id="layanan-dr-list" class="space-y-2.5 text-sm text-slate-700"></ol>
                     </div>
@@ -912,7 +912,7 @@
 
                 <div class="p-4 bg-white border-t border-slate-200 shrink-0">
                     <a href="{{ auth()->check() ? route('pengajuan.create') : route('login') }}"
-                       class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#07352D] hover:bg-[#0B4A3E] text-[#A5CE58] text-xs font-extrabold transition">
+                       class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-extrabold transition">
                         <span>Ajukan Surat Ini Sekarang</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                     </a>
@@ -988,7 +988,7 @@
                             items.forEach((text, idx) => {
                                 const li = document.createElement('li');
                                 li.className = 'flex items-start gap-2.5';
-                                li.innerHTML = '<span class="w-5 h-5 rounded-md bg-[#07352D]/10 text-[#07352D] font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">' + (idx + 1) + '</span><span></span>';
+                                li.innerHTML = '<span class="w-5 h-5 rounded-md bg-[#008035]/10 text-[#008035] font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">' + (idx + 1) + '</span><span></span>';
                                 li.querySelector('span:last-child').textContent = text;
                                 listEl.appendChild(li);
                             });
@@ -1031,7 +1031,7 @@
                 const isNavSolid = scrolledDown || isMobileOpen;
 
                 if (nav) {
-                    nav.classList.toggle('bg-[#07352D]', isNavSolid);
+                    nav.classList.toggle('bg-[#008035]', isNavSolid);
                     nav.classList.toggle('border-green-700/60', isNavSolid);
                     nav.classList.toggle('shadow-sm', isNavSolid);
                     nav.classList.toggle('bg-transparent', !isNavSolid);
@@ -1083,16 +1083,16 @@
                     const parentKey = link.getAttribute('data-dropdown-parent');
 
                     if (parentKey) {
-                        link.classList.toggle('text-[#A5CE58]', isActive);
+                        link.classList.toggle('text-[#FEC700]', isActive);
                         link.classList.toggle('bg-white/10', isActive);
                         link.classList.toggle('text-white/90', !isActive);
                         const dot = link.querySelector('[data-active-dot]');
                         if (dot) dot.classList.toggle('hidden', !isActive);
                         if (isActive) activeParents.add(parentKey);
                     } else {
-                        link.classList.toggle('text-[#A5CE58]', isActive);
+                        link.classList.toggle('text-[#FEC700]', isActive);
                         link.classList.toggle('underline', isActive);
-                        link.classList.toggle('decoration-[#A5CE58]', isActive);
+                        link.classList.toggle('decoration-[#FEC700]', isActive);
                         link.classList.toggle('decoration-2', isActive);
                         link.classList.toggle('underline-offset-8', isActive);
                         link.classList.toggle('text-white/90', !isActive);
@@ -1102,9 +1102,9 @@
                 document.querySelectorAll('[data-nav-dropdown-trigger]').forEach((trigger) => {
                     const key = trigger.getAttribute('data-nav-dropdown-trigger');
                     const parentActive = activeParents.has(key);
-                    trigger.classList.toggle('text-[#A5CE58]', parentActive);
+                    trigger.classList.toggle('text-[#FEC700]', parentActive);
                     trigger.classList.toggle('underline', parentActive);
-                    trigger.classList.toggle('decoration-[#A5CE58]', parentActive);
+                    trigger.classList.toggle('decoration-[#FEC700]', parentActive);
                     trigger.classList.toggle('decoration-2', parentActive);
                     trigger.classList.toggle('underline-offset-8', parentActive);
                     trigger.classList.toggle('text-white/90', !parentActive);
@@ -1113,7 +1113,7 @@
                 document.querySelectorAll('[data-mobile-dropdown-trigger]').forEach((trigger) => {
                     const key = trigger.getAttribute('data-mobile-dropdown-trigger');
                     const parentActive = activeParents.has(key);
-                    trigger.classList.toggle('text-[#A5CE58]', parentActive);
+                    trigger.classList.toggle('text-[#FEC700]', parentActive);
                     trigger.classList.toggle('bg-white/10', parentActive);
                     trigger.classList.toggle('text-white/90', !parentActive);
                 });
@@ -1255,7 +1255,7 @@
                     const active = i === activeIdx;
                     dot.setAttribute('aria-current', String(active));
                     dot.classList.toggle('w-7', active);
-                    dot.classList.toggle('bg-[#A5CE58]', active);
+                    dot.classList.toggle('bg-[#FEC700]', active);
                     dot.classList.toggle('shadow-sm', active);
                     dot.classList.toggle('w-2.5', !active);
                     dot.classList.toggle('bg-white/45', !active);

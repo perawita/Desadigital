@@ -14,7 +14,7 @@
     $sdgs = $stats['sdgs'] ?? ['skor' => '78,4', 'target_tercapai' => '15 / 18 Tujuan', 'prioritas' => 'Desa Layak Air & Ekonomi Merata', 'persen' => 78];
 @endphp
 
-<section id="sambutan-indeks" class="bg-[#F6FBF7] py-16 sm:py-24 border-t border-[#07352D]/10">
+<section id="sambutan-indeks" class="bg-[#F6FBF7] py-16 sm:py-24 border-t border-[#008035]/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         {{-- 1. Kata Sambutan Kepala Desa --}}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -30,13 +30,13 @@
             <div class="lg:col-span-8 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
-                        <h2 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#07352D] leading-[1.04]">
+                        <h2 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#008035] leading-[1.04]">
                             Kata Sambutan Kepala {{ $portal->nama_desa ?? 'Desa' }}
                         </h2>
                     </div>
                 </div>
 
-                <blockquote class="pd-display border-l-4 border-[#A5CE58] pl-4 sm:pl-5 py-1 text-lg sm:text-xl font-bold text-[#07352D] leading-snug">
+                <blockquote class="pd-display border-l-4 border-[#FEC700] pl-4 sm:pl-5 py-1 text-lg sm:text-xl font-bold text-[#008035] leading-snug">
                     &ldquo;Transparansi data, kemudahan layanan administrasi dari rumah, dan penguatan ekonomi warga adalah fondasi utama membangun {{ $portal->nama_desa ?? 'desa' }} yang mandiri dan berdaya saing.&rdquo;
                 </blockquote>
 
@@ -50,7 +50,7 @@
                 </div>
 
                 <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                    <span class="font-extrabold text-sm text-[#07352D]">{{ $kadesNama }}</span>
+                    <span class="font-extrabold text-sm text-[#008035]">{{ $kadesNama }}</span>
                     <span class="text-slate-300" aria-hidden="true">&bull;</span>
                     <span class="font-semibold text-slate-600">{{ $kadesJabatan }} {{ $portal->nama_desa ?? '' }}</span>
                     @if($kadesNipd)
@@ -66,10 +66,10 @@
         <div class="border-t border-slate-200 pt-12 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0C4D41] mb-1.5">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#006B2C] mb-1.5">
                         Transparansi &amp; Capaian
                     </p>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#07352D] tracking-tight">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#008035] tracking-tight">
                         Indeks &amp; Statistik Desa
                     </h2>
                     <p class="text-sm text-slate-600 mt-1 max-w-2xl">
@@ -81,7 +81,7 @@
                         Tahun {{ $apbdes['tahun'] }}
                     </span>
                     <a href="{{ route('portal.transparansi') }}"
-                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#07352D] hover:underline whitespace-nowrap">
+                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#008035] hover:underline whitespace-nowrap">
                         <span>Lihat Laporan Lengkap</span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
@@ -90,109 +90,109 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {{-- 1. Penduduk --}}
-                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#07352D]/40 transition flex flex-col justify-between">
+                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#008035]/40 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0C4D41]">01 &middot; Kependudukan</span>
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B2C]">01 &middot; Kependudukan</span>
                             <span class="text-[11px] font-semibold text-slate-400">Data Terkini</span>
                         </div>
                         <h3 class="text-sm font-bold text-slate-600">Jumlah Penduduk Terdata</h3>
-                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#07352D] mt-1 tabular-nums">
+                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">
                             {{ number_format((int) $penduduk['total'], 0, ',', '.') }} <span class="text-sm font-sans font-semibold text-slate-500">Jiwa</span>
                         </p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
                         <div class="flex items-center justify-between text-slate-600">
                             <span>Kepala Keluarga (KK)</span>
-                            <span class="font-mono font-bold text-[#07352D] tabular-nums">{{ number_format((int) $penduduk['kk'], 0, ',', '.') }} KK</span>
+                            <span class="font-mono font-bold text-[#008035] tabular-nums">{{ number_format((int) $penduduk['kk'], 0, ',', '.') }} KK</span>
                         </div>
                         <div class="flex items-center justify-between text-slate-600">
                             <span>Laki-laki / Perempuan</span>
-                            <span class="font-mono font-bold text-[#07352D] tabular-nums">{{ $penduduk['laki'] }} / {{ $penduduk['perempuan'] }}</span>
+                            <span class="font-mono font-bold text-[#008035] tabular-nums">{{ $penduduk['laki'] }} / {{ $penduduk['perempuan'] }}</span>
                         </div>
                     </div>
                 </div>
 
                 {{-- 2. APBDes --}}
-                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#07352D]/40 transition flex flex-col justify-between">
+                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#008035]/40 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0C4D41]">02 &middot; APBDes {{ $apbdes['tahun'] }}</span>
-                            <span class="text-[11px] font-mono font-bold text-[#07352D]">{{ $apbdes['realisasi'] }}%</span>
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B2C]">02 &middot; APBDes {{ $apbdes['tahun'] }}</span>
+                            <span class="text-[11px] font-mono font-bold text-[#008035]">{{ $apbdes['realisasi'] }}%</span>
                         </div>
                         <h3 class="text-sm font-bold text-slate-600">Anggaran Pendapatan &amp; Belanja</h3>
-                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#07352D] mt-1 tabular-nums">
+                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">
                             {{ $apbdes['pendapatan'] }}
                         </p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
                         <div class="flex items-center justify-between text-slate-600">
                             <span>Realisasi Belanja</span>
-                            <span class="font-mono font-bold text-[#07352D] tabular-nums">{{ $apbdes['belanja'] }}</span>
+                            <span class="font-mono font-bold text-[#008035] tabular-nums">{{ $apbdes['belanja'] }}</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
-                            <div class="h-full rounded-full bg-[#07352D]" style="width: {{ (int) $apbdes['realisasi'] }}%"></div>
+                            <div class="h-full rounded-full bg-[#008035]" style="width: {{ (int) $apbdes['realisasi'] }}%"></div>
                         </div>
                     </div>
                 </div>
 
                 {{-- 3. Stunting --}}
-                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#07352D]/40 transition flex flex-col justify-between">
+                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#008035]/40 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0C4D41]">03 &middot; Stunting</span>
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B2C]">03 &middot; Stunting</span>
                             <span class="text-[11px] font-semibold text-emerald-700">Terkendali</span>
                         </div>
                         <h3 class="text-sm font-bold text-slate-600">Prevalensi Stunting Balita</h3>
-                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#07352D] mt-1 tabular-nums">
+                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">
                             {{ $stunting['prevalensi'] }} <span class="text-sm font-sans font-semibold text-slate-500">({{ $stunting['kasus'] }} anak)</span>
                         </p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
                         <div class="flex items-center justify-between text-slate-600">
                             <span>Balita Dipantau Posyandu</span>
-                            <span class="font-mono font-bold text-[#07352D] tabular-nums">{{ $stunting['balita'] }} Anak</span>
+                            <span class="font-mono font-bold text-[#008035] tabular-nums">{{ $stunting['balita'] }} Anak</span>
                         </div>
                         <div class="flex items-center justify-between text-slate-600">
                             <span>Cakupan Intervensi Gizi</span>
-                            <span class="font-mono font-bold text-[#07352D] tabular-nums">{{ $stunting['cakupan_gizi'] }}%</span>
+                            <span class="font-mono font-bold text-[#008035] tabular-nums">{{ $stunting['cakupan_gizi'] }}%</span>
                         </div>
                     </div>
                 </div>
 
                 {{-- 4. Bansos --}}
-                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#07352D]/40 transition flex flex-col justify-between">
+                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#008035]/40 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0C4D41]">04 &middot; Bansos</span>
-                            <span class="text-[11px] font-mono font-bold text-[#07352D]">{{ $bansos['tersalur'] }}% Tersalur</span>
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B2C]">04 &middot; Bansos</span>
+                            <span class="text-[11px] font-mono font-bold text-[#008035]">{{ $bansos['tersalur'] }}% Tersalur</span>
                         </div>
                         <h3 class="text-sm font-bold text-slate-600">Keluarga Penerima Manfaat</h3>
-                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#07352D] mt-1 tabular-nums">
+                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">
                             {{ $bansos['total_kpm'] }} <span class="text-sm font-sans font-semibold text-slate-500">KPM</span>
                         </p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
                         <div class="flex items-center justify-between text-slate-600">
                             <span>BLT Dana Desa</span>
-                            <span class="font-mono font-bold text-[#07352D] tabular-nums">{{ $bansos['blt_dd'] }} KPM</span>
+                            <span class="font-mono font-bold text-[#008035] tabular-nums">{{ $bansos['blt_dd'] }} KPM</span>
                         </div>
                         <div class="flex items-center justify-between text-slate-600">
                             <span>PKH &amp; BPNT Reguler</span>
-                            <span class="font-mono font-bold text-[#07352D] tabular-nums">{{ $bansos['pkh_bpnt'] }} KPM</span>
+                            <span class="font-mono font-bold text-[#008035] tabular-nums">{{ $bansos['pkh_bpnt'] }} KPM</span>
                         </div>
                     </div>
                 </div>
 
                 {{-- 5. Indeks Desa (IDM) --}}
-                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#07352D]/40 transition flex flex-col justify-between">
+                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#008035]/40 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0C4D41]">05 &middot; Indeks Desa</span>
-                            <span class="text-[11px] font-bold text-[#07352D] bg-[#A5CE58]/30 px-2 py-0.5 rounded-md">{{ $idm['status'] }}</span>
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B2C]">05 &middot; Indeks Desa</span>
+                            <span class="text-[11px] font-bold text-[#052E16] bg-[#FEC700]/35 px-2 py-0.5 rounded-md">{{ $idm['status'] }}</span>
                         </div>
                         <h3 class="text-sm font-bold text-slate-600">Skor Indeks Desa Membangun</h3>
-                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#07352D] mt-1 tabular-nums">
+                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">
                             {{ $idm['skor'] }}
                         </p>
                     </div>
@@ -203,29 +203,29 @@
                             <span>IKL {{ $idm['ikl'] }}</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
-                            <div class="h-full rounded-full bg-[#A5CE58]" style="width: {{ (int) $idm['persen'] }}%"></div>
+                            <div class="h-full rounded-full bg-[#FEC700]" style="width: {{ (int) $idm['persen'] }}%"></div>
                         </div>
                     </div>
                 </div>
 
                 {{-- 6. SDGs Desa --}}
-                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#07352D]/40 transition flex flex-col justify-between">
+                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#008035]/40 transition flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0C4D41]">06 &middot; SDGs Desa</span>
-                            <span class="text-[11px] font-mono font-bold text-[#07352D]">{{ $sdgs['target_tercapai'] }}</span>
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B2C]">06 &middot; SDGs Desa</span>
+                            <span class="text-[11px] font-mono font-bold text-[#008035]">{{ $sdgs['target_tercapai'] }}</span>
                         </div>
                         <h3 class="text-sm font-bold text-slate-600">Skor Pencapaian SDGs Desa</h3>
-                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#07352D] mt-1 tabular-nums">
+                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">
                             {{ $sdgs['skor'] }} <span class="text-sm font-sans font-semibold text-slate-500">/ 100</span>
                         </p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
                         <p class="text-slate-600 truncate" title="{{ $sdgs['prioritas'] }}">
-                            Fokus: <strong class="text-[#07352D]">{{ $sdgs['prioritas'] }}</strong>
+                            Fokus: <strong class="text-[#008035]">{{ $sdgs['prioritas'] }}</strong>
                         </p>
                         <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
-                            <div class="h-full rounded-full bg-[#07352D]" style="width: {{ (int) $sdgs['persen'] }}%"></div>
+                            <div class="h-full rounded-full bg-[#008035]" style="width: {{ (int) $sdgs['persen'] }}%"></div>
                         </div>
                     </div>
                 </div>

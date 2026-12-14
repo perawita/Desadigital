@@ -34,15 +34,15 @@
              data-struktur-kelompok="{{ $kelompokLabel }}"
              aria-label="Lihat detail {{ $displayName ?: $item->jabatan }}"
          @endif
-         class="group rounded-2xl transition duration-200 flex items-stretch gap-3.5 text-left w-full max-w-sm p-4 bg-[#07352D] text-white shadow-[0_16px_32px_-10px_rgba(7,53,45,0.34)] {{ $fotoUrl ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_20px_38px_-10px_rgba(7,53,45,0.44)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A5CE58]' : '' }}">
+         class="group rounded-2xl transition duration-200 flex items-stretch gap-3.5 text-left w-full max-w-sm p-4 bg-[#008035] text-white shadow-[0_16px_32px_-10px_rgba(0, 128, 53,0.34)] {{ $fotoUrl ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_20px_38px_-10px_rgba(0, 128, 53,0.44)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FEC700]' : '' }}">
         @if($fotoUrl)
-            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-[#0B4A3E] ring-1 ring-white/25 group-hover:ring-[#A5CE58]/70 transition">
+            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-[#006B2C] ring-1 ring-white/25 group-hover:ring-[#FEC700]/70 transition">
                 <img src="{{ $fotoUrl }}"
                      alt="{{ $displayName ?: $item->jabatan }}"
                      class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
             </div>
         @else
-            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#0B4A3E] text-[#A5CE58] ring-1 ring-white/20">
+            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#006B2C] text-[#FEC700] ring-1 ring-white/20">
                 {{ $initials ?: 'KD' }}
             </div>
         @endif
@@ -50,7 +50,7 @@
         <div class="min-w-0 flex-1 flex flex-col justify-between">
             <div>
                 @if($eyebrow !== '')
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#A5CE58]">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#FEC700]">
                         {{ $eyebrow }}
                     </p>
                 @endif
@@ -58,7 +58,7 @@
                     {{ $item->jabatan }}
                 </h4>
                 @if($displayName !== '')
-                    <p class="text-sm font-bold mt-0.5 truncate text-[#D9F1A8]">
+                    <p class="text-sm font-bold mt-0.5 truncate text-[#FEC700]">
                         {{ $displayName }}
                     </p>
                 @else
@@ -87,15 +87,15 @@
              data-struktur-kelompok="{{ $kelompokLabel }}"
              aria-label="Lihat detail {{ $displayName ?: $item->jabatan }}"
          @endif
-         class="group rounded-2xl transition duration-200 flex items-stretch gap-3.5 text-left w-full max-w-sm p-4 bg-white text-slate-900 shadow-[0_6px_22px_-6px_rgba(7,53,45,0.12)] {{ $fotoUrl ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-10px_rgba(7,53,45,0.20)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#07352D]' : '' }}">
+         class="group rounded-2xl transition duration-200 flex items-stretch gap-3.5 text-left w-full max-w-sm p-4 bg-white text-slate-900 shadow-[0_6px_22px_-6px_rgba(0, 128, 53,0.12)] {{ $fotoUrl ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-10px_rgba(0, 128, 53,0.20)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008035]' : '' }}">
         @if($fotoUrl)
-            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200 group-hover:ring-[#07352D]/40 transition">
+            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200 group-hover:ring-[#008035]/40 transition">
                 <img src="{{ $fotoUrl }}"
                      alt="{{ $displayName ?: $item->jabatan }}"
                      class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
             </div>
         @else
-            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#F6FBF7] text-[#07352D] ring-1 ring-slate-200">
+            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#F6FBF7] text-[#008035] ring-1 ring-slate-200">
                 {{ $initials ?: 'SD' }}
             </div>
         @endif
@@ -107,7 +107,7 @@
                         {{ $eyebrow }}
                     </p>
                 @endif
-                <h4 class="font-bold text-sm leading-snug mt-0.5 text-[#07352D]">
+                <h4 class="font-bold text-sm leading-snug mt-0.5 text-[#008035]">
                     {{ $item->jabatan }}
                 </h4>
                 @if($displayName !== '')
@@ -140,15 +140,15 @@
              data-struktur-kelompok="{{ $kelompokLabel }}"
              aria-label="Lihat detail {{ $displayName ?: $item->jabatan }}"
          @endif
-         class="group rounded-2xl transition duration-200 flex items-start gap-3.5 text-left p-4 bg-white shadow-[0_4px_20px_-4px_rgba(7,53,45,0.08)] h-full {{ $fotoUrl ? 'cursor-pointer hover:shadow-[0_16px_32px_-10px_rgba(7,53,45,0.16)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#07352D]' : '' }}">
+         class="group rounded-2xl transition duration-200 flex items-start gap-3.5 text-left p-4 bg-white shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] h-full {{ $fotoUrl ? 'cursor-pointer hover:shadow-[0_16px_32px_-10px_rgba(0, 128, 53,0.16)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008035]' : '' }}">
         @if($fotoUrl)
-            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200/80 group-hover:ring-[#07352D]/40 transition">
+            <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200/80 group-hover:ring-[#008035]/40 transition">
                 <img src="{{ $fotoUrl }}"
                      alt="{{ $displayName ?: $item->jabatan }}"
                      class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
             </div>
         @else
-            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#F6FBF7] text-[#07352D] border border-slate-200">
+            <div class="w-14 h-[70px] rounded-lg flex items-center justify-center shrink-0 font-bold text-sm tracking-tight bg-[#F6FBF7] text-[#008035] border border-slate-200">
                 {{ $initials ?: 'PD' }}
             </div>
         @endif
@@ -160,7 +160,7 @@
                 </p>
             @endif
 
-            <h4 class="font-bold text-sm text-[#07352D] leading-snug mt-0.5 line-clamp-2">
+            <h4 class="font-bold text-sm text-[#008035] leading-snug mt-0.5 line-clamp-2">
                 {{ $item->jabatan }}
             </h4>
 

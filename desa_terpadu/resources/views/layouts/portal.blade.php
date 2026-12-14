@@ -15,11 +15,11 @@
             letter-spacing: -0.02em;
         }
         :root {
-            --portal-forest: #07352D;
-            --portal-forest-mid: #0C4D41;
-            --portal-lime: #A5CE58;
+            --portal-forest: #008035;
+            --portal-forest-mid: #006B2C;
+            --portal-lime: #FEC700;
             --portal-mint: #F4FBF6;
-            --portal-border: rgba(7, 53, 45, 0.10);
+            --portal-border: rgba(0, 128, 53, 0.10);
         }
         html {
             overflow-x: clip;
@@ -28,7 +28,7 @@
         body {
             font-family: 'Poppins', system-ui, -apple-system, sans-serif;
             background-color: #F6FBF7;
-            color: #0F2420;
+            color: #1E293B;
         }
         @keyframes marquee {
             0% { transform: translateX(0); }
@@ -49,7 +49,7 @@
             background: #ffffff;
             border: 1px solid var(--portal-border);
             border-radius: 1.25rem;
-            box-shadow: 0 2px 12px -4px rgba(7, 53, 45, 0.06);
+            box-shadow: 0 2px 12px -4px rgba(0, 128, 53, 0.06);
         }
         .org-vline {
             width: 2px;
@@ -77,8 +77,8 @@
         .org-h-right { left: 0; right: 50%; }
     </style>
 </head>
-<body class="bg-[#F6FBF7] text-[#0F2420] flex flex-col min-h-screen antialiased">
-    <header class="sticky top-0 z-50 w-full bg-[#07352D]/95 backdrop-blur-md text-white shadow-sm border-b border-white/10">
+<body class="bg-[#F6FBF7] text-[#1E293B] flex flex-col min-h-screen antialiased">
+    <header class="sticky top-0 z-50 w-full bg-[#008035]/95 backdrop-blur-md text-white shadow-sm border-b border-white/10">
         @include('partials.portal-navbar', ['isHome' => false])
 
         @php

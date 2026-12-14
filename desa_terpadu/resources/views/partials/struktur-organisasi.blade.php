@@ -23,10 +23,10 @@
 @endphp
 
 <section id="struktur-organisasi"
-         class="relative overflow-hidden py-24 sm:py-28 bg-[linear-gradient(180deg,#E2EFE7_0%,#EEF6F1_18%,#F8FCF9_50%,#EEF6F1_82%,#E2EFE7_100%)] shadow-[inset_0_28px_52px_-24px_rgba(7,53,45,0.18),inset_0_-28px_52px_-24px_rgba(7,53,45,0.16)]">
+         class="relative overflow-hidden py-24 sm:py-28 bg-[linear-gradient(180deg,#E2EFE7_0%,#EEF6F1_18%,#F8FCF9_50%,#EEF6F1_82%,#E2EFE7_100%)] shadow-[inset_0_28px_52px_-24px_rgba(0, 128, 53,0.18),inset_0_-28px_52px_-24px_rgba(0, 128, 53,0.16)]">
     {{-- Subtle 3D spatial depth dot-matrix plane --}}
     <div class="pointer-events-none absolute inset-0 opacity-45"
-         style="background-image: radial-gradient(rgba(7,53,45,0.10) 1px, transparent 1px); background-size: 24px 24px; mask-image: linear-gradient(180deg, transparent 0%, black 20%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 20%, black 80%, transparent 100%);"
+         style="background-image: radial-gradient(rgba(0, 128, 53,0.10) 1px, transparent 1px); background-size: 24px 24px; mask-image: linear-gradient(180deg, transparent 0%, black 20%, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 20%, black 80%, transparent 100%);"
          aria-hidden="true"></div>
 
     {{-- Top Natural Gradient 3D Wave Break --}}
@@ -43,7 +43,7 @@
         </svg>
     </div>
     <div class="pointer-events-none absolute inset-x-0 top-0 z-[12] leading-none" aria-hidden="true">
-        <svg viewBox="0 0 1440 84" preserveAspectRatio="none" class="w-full h-10 sm:h-14 text-white drop-shadow-[0_12px_24px_rgba(7,53,45,0.14)]">
+        <svg viewBox="0 0 1440 84" preserveAspectRatio="none" class="w-full h-10 sm:h-14 text-white drop-shadow-[0_12px_24px_rgba(0, 128, 53,0.14)]">
             <path fill="currentColor" d="M0,0 L1440,0 L1440,28 C1220,72 960,14 720,48 C480,80 220,16 0,48 Z"></path>
         </svg>
     </div>
@@ -62,7 +62,7 @@
         </svg>
     </div>
     <div class="pointer-events-none absolute inset-x-0 bottom-0 z-[12] leading-none" aria-hidden="true">
-        <svg viewBox="0 0 1440 84" preserveAspectRatio="none" class="w-full h-10 sm:h-14 text-white drop-shadow-[0_-12px_24px_rgba(7,53,45,0.12)]">
+        <svg viewBox="0 0 1440 84" preserveAspectRatio="none" class="w-full h-10 sm:h-14 text-white drop-shadow-[0_-12px_24px_rgba(0, 128, 53,0.12)]">
             <path fill="currentColor" d="M0,84 L1440,84 L1440,56 C1210,12 950,68 720,34 C480,2 220,62 0,34 Z"></path>
         </svg>
     </div>
@@ -73,10 +73,10 @@
     <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Editorial Section Header --}}
         <div class="{{ $showControls ? 'mb-6' : 'border-b border-slate-200 pb-6 mb-10' }}">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#07352D]/65 mb-2">
+            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#008035]/65 mb-2">
                 {{ $portal->struktur_label ?: 'Tata Kelola Pemerintahan' }}
             </p>
-            <h3 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#07352D] leading-[1.04]">
+            <h3 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#008035] leading-[1.04]">
                 {{ $portal->struktur_judul ?: 'Struktur Organisasi Pemerintah Desa' }}
             </h3>
             @if($portal->struktur_subjudul)
@@ -92,20 +92,20 @@
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-x-6" role="tablist" aria-label="Filter kelompok perangkat desa">
                     <button type="button"
                             data-struktur-filter="all"
-                            class="relative pb-2 lg:pb-3 text-xs sm:text-sm font-bold text-[#07352D] border-b-2 border-[#07352D] whitespace-nowrap transition cursor-pointer">
+                            class="relative pb-2 lg:pb-3 text-xs sm:text-sm font-bold text-[#008035] border-b-2 border-[#008035] whitespace-nowrap transition cursor-pointer">
                         Semua <span class="ml-1 text-[11px] font-mono text-slate-500">{{ $totalPerangkat }}</span>
                     </button>
                     @if($pimpinan || $sekretaris || $urusan->isNotEmpty())
                         <button type="button"
                                 data-struktur-filter="pimpinan-sekretariat"
-                                class="relative pb-2 lg:pb-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-[#07352D] border-b-2 border-transparent whitespace-nowrap transition cursor-pointer">
+                                class="relative pb-2 lg:pb-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-[#008035] border-b-2 border-transparent whitespace-nowrap transition cursor-pointer">
                             Pimpinan &amp; Sekretariat <span class="ml-1 text-[11px] font-mono text-slate-500">{{ ($pimpinan ? 1 : 0) + ($sekretaris ? 1 : 0) + $urusan->count() }}</span>
                         </button>
                     @endif
                     @if($stafList->isNotEmpty())
                         <button type="button"
                                 data-struktur-filter="staf"
-                                class="relative pb-2 lg:pb-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-[#07352D] border-b-2 border-transparent whitespace-nowrap transition cursor-pointer">
+                                class="relative pb-2 lg:pb-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-[#008035] border-b-2 border-transparent whitespace-nowrap transition cursor-pointer">
                             Pelaksana &amp; Kewilayahan <span class="ml-1 text-[11px] font-mono text-slate-500">{{ $stafList->count() }}</span>
                         </button>
                     @endif
@@ -140,9 +140,9 @@
 
                     @if($pimpinan && $sekretaris)
                         <div class="flex flex-col items-center" aria-hidden="true">
-                            <div class="w-0.5 h-6 bg-[#07352D]/20"></div>
-                            <span class="w-2 h-2 rounded-full bg-[#07352D] ring-2 ring-[#F6FBF7] -my-0.5"></span>
-                            <div class="w-0.5 h-4 bg-[#07352D]/20"></div>
+                            <div class="w-0.5 h-6 bg-[#008035]/20"></div>
+                            <span class="w-2 h-2 rounded-full bg-[#008035] ring-2 ring-[#F6FBF7] -my-0.5"></span>
+                            <div class="w-0.5 h-4 bg-[#008035]/20"></div>
                         </div>
                     @endif
 
@@ -164,31 +164,31 @@
             {{-- Tier 3: Unsur Sekretariat / Kepala Urusan --}}
             @if($urusan->isNotEmpty())
                 <div data-struktur-section="pimpinan-sekretariat" class="flex flex-col items-center">
-                    <div class="w-0.5 h-7 bg-[#07352D]/20" aria-hidden="true"></div>
+                    <div class="w-0.5 h-7 bg-[#008035]/20" aria-hidden="true"></div>
 
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-white border border-slate-300/90 text-[#07352D] text-[11px] font-extrabold uppercase tracking-widest shadow-2xs">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-white border border-slate-300/90 text-[#008035] text-[11px] font-extrabold uppercase tracking-widest shadow-2xs">
                         <span>Sekretariat &amp; Kepala Urusan</span>
                         <span class="font-mono text-slate-500">{{ $urusan->count() }}</span>
                     </div>
 
                     @if($urusan->count() === 1)
-                        <div class="w-0.5 h-5 bg-[#07352D]/20" aria-hidden="true"></div>
+                        <div class="w-0.5 h-5 bg-[#008035]/20" aria-hidden="true"></div>
                     @elseif($urusan->count() === 2)
-                        <div class="w-0.5 h-4 bg-[#07352D]/20 sm:hidden" aria-hidden="true"></div>
+                        <div class="w-0.5 h-4 bg-[#008035]/20 sm:hidden" aria-hidden="true"></div>
                         <div class="hidden sm:block relative w-full max-w-3xl h-6" aria-hidden="true">
-                            <div class="absolute left-1/2 -translate-x-1/2 top-0 h-3 w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 left-1/4 right-1/4 h-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 left-1/4 w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 right-1/4 w-0.5 bg-[#07352D]/20"></div>
+                            <div class="absolute left-1/2 -translate-x-1/2 top-0 h-3 w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 left-1/4 right-1/4 h-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 left-1/4 w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 right-1/4 w-0.5 bg-[#008035]/20"></div>
                         </div>
                     @else
-                        <div class="w-0.5 h-4 bg-[#07352D]/20 lg:hidden" aria-hidden="true"></div>
+                        <div class="w-0.5 h-4 bg-[#008035]/20 lg:hidden" aria-hidden="true"></div>
                         <div class="hidden lg:block relative w-full h-6" aria-hidden="true">
-                            <div class="absolute left-1/2 -translate-x-1/2 top-0 h-3 w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 left-[16.666%] right-[16.666%] h-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 left-[16.666%] w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 right-[16.666%] w-0.5 bg-[#07352D]/20"></div>
+                            <div class="absolute left-1/2 -translate-x-1/2 top-0 h-3 w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 left-[16.666%] right-[16.666%] h-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 left-[16.666%] w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 right-[16.666%] w-0.5 bg-[#008035]/20"></div>
                         </div>
                     @endif
 
@@ -202,9 +202,9 @@
                                  class="flex flex-col {{ $index >= $urusanPreviewLimit ? 'hidden' : '' }}">
                                 <div class="hidden lg:flex flex-col items-center" aria-hidden="true">
                                     @if($index >= 3)
-                                        <div class="w-0.5 h-3 bg-[#07352D]/15"></div>
+                                        <div class="w-0.5 h-3 bg-[#008035]/15"></div>
                                     @endif
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#07352D]/35 -mb-0.5"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#008035]/35 -mb-0.5"></span>
                                 </div>
                                 <div class="flex-1">
                                     @include('partials.struktur-card', [
@@ -223,7 +223,7 @@
                                     data-expand-group="urusan"
                                     data-more-label="Tampilkan Semua Urusan (+{{ $urusan->count() - $urusanPreviewLimit }} lainnya)"
                                     data-less-label="Tampilkan Lebih Sedikit"
-                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-300 hover:border-[#07352D] text-xs font-bold text-[#07352D] transition cursor-pointer">
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-300 hover:border-[#008035] text-xs font-bold text-[#008035] transition cursor-pointer">
                                 <span>Tampilkan Semua Urusan (+{{ $urusan->count() - $urusanPreviewLimit }} lainnya)</span>
                             </button>
                         </div>
@@ -234,31 +234,31 @@
             {{-- Tier 4: Pelaksana Teknis, Kewilayahan (Kadus) & Staf Desa --}}
             @if($stafList->isNotEmpty())
                 <div data-struktur-section="staf" class="flex flex-col items-center">
-                    <div class="w-0.5 h-8 bg-[#07352D]/20" aria-hidden="true"></div>
+                    <div class="w-0.5 h-8 bg-[#008035]/20" aria-hidden="true"></div>
 
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-white border border-slate-300/90 text-[#07352D] text-[11px] font-extrabold uppercase tracking-widest shadow-2xs">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-white border border-slate-300/90 text-[#008035] text-[11px] font-extrabold uppercase tracking-widest shadow-2xs">
                         <span>Pelaksana Teknis, Kewilayahan &amp; Staf</span>
                         <span class="font-mono text-slate-500">{{ $stafList->count() }}</span>
                     </div>
 
                     @if($stafList->count() === 1)
-                        <div class="w-0.5 h-5 bg-[#07352D]/20" aria-hidden="true"></div>
+                        <div class="w-0.5 h-5 bg-[#008035]/20" aria-hidden="true"></div>
                     @elseif($stafList->count() === 2)
-                        <div class="w-0.5 h-4 bg-[#07352D]/20 sm:hidden" aria-hidden="true"></div>
+                        <div class="w-0.5 h-4 bg-[#008035]/20 sm:hidden" aria-hidden="true"></div>
                         <div class="hidden sm:block relative w-full max-w-3xl h-6" aria-hidden="true">
-                            <div class="absolute left-1/2 -translate-x-1/2 top-0 h-3 w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 left-1/4 right-1/4 h-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 left-1/4 w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 right-1/4 w-0.5 bg-[#07352D]/20"></div>
+                            <div class="absolute left-1/2 -translate-x-1/2 top-0 h-3 w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 left-1/4 right-1/4 h-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 left-1/4 w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 right-1/4 w-0.5 bg-[#008035]/20"></div>
                         </div>
                     @else
-                        <div class="w-0.5 h-4 bg-[#07352D]/20 lg:hidden" aria-hidden="true"></div>
+                        <div class="w-0.5 h-4 bg-[#008035]/20 lg:hidden" aria-hidden="true"></div>
                         <div class="hidden lg:block relative w-full h-6" aria-hidden="true">
-                            <div class="absolute left-1/2 -translate-x-1/2 top-0 h-3 w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 left-[16.666%] right-[16.666%] h-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 left-[16.666%] w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-[#07352D]/20"></div>
-                            <div class="absolute top-3 bottom-0 right-[16.666%] w-0.5 bg-[#07352D]/20"></div>
+                            <div class="absolute left-1/2 -translate-x-1/2 top-0 h-3 w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 left-[16.666%] right-[16.666%] h-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 left-[16.666%] w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-[#008035]/20"></div>
+                            <div class="absolute top-3 bottom-0 right-[16.666%] w-0.5 bg-[#008035]/20"></div>
                         </div>
                     @endif
 
@@ -278,9 +278,9 @@
                                  class="flex flex-col {{ $index >= $stafPreviewLimit ? 'hidden' : '' }}">
                                 <div class="hidden lg:flex flex-col items-center" aria-hidden="true">
                                     @if($index >= 3)
-                                        <div class="w-0.5 h-3 bg-[#07352D]/15"></div>
+                                        <div class="w-0.5 h-3 bg-[#008035]/15"></div>
                                     @endif
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#07352D]/35 -mb-0.5"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#008035]/35 -mb-0.5"></span>
                                 </div>
                                 <div class="flex-1">
                                     @include('partials.struktur-card', [
@@ -299,7 +299,7 @@
                                     data-expand-group="staf"
                                     data-more-label="Tampilkan Semua Perangkat (+{{ $stafList->count() - $stafPreviewLimit }} lainnya)"
                                     data-less-label="Tampilkan Lebih Sedikit"
-                                    class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-white border border-slate-300 hover:border-[#07352D] text-xs font-bold text-[#07352D] transition cursor-pointer">
+                                    class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-white border border-slate-300 hover:border-[#008035] text-xs font-bold text-[#008035] transition cursor-pointer">
                                 <span>Tampilkan Semua Perangkat (+{{ $stafList->count() - $stafPreviewLimit }} lainnya)</span>
                             </button>
                         </div>
@@ -328,19 +328,19 @@
              title="Seret ke kiri/kanan untuk mengubah lebar"
              style="touch-action: none;"
              class="hidden sm:flex group absolute inset-y-0 -left-5 w-7 cursor-ew-resize items-center justify-end z-30 select-none">
-            <div class="w-1 h-full bg-transparent group-hover:bg-[#A5CE58] transition-colors"></div>
-            <div class="absolute right-1.5 flex items-center justify-center w-6 h-16 rounded-l-xl bg-[#07352D] border border-r-0 border-[#A5CE58] shadow-lg group-hover:bg-[#0B4A3E] group-active:scale-95 transition">
+            <div class="w-1 h-full bg-transparent group-hover:bg-[#FEC700] transition-colors"></div>
+            <div class="absolute right-1.5 flex items-center justify-center w-6 h-16 rounded-l-xl bg-[#008035] border border-r-0 border-[#FEC700] shadow-lg group-hover:bg-[#006B2C] group-active:scale-95 transition">
                 <div class="flex gap-1" aria-hidden="true">
-                    <span class="w-0.5 h-6 rounded-full bg-[#A5CE58]"></span>
-                    <span class="w-0.5 h-6 rounded-full bg-[#A5CE58]/75"></span>
+                    <span class="w-0.5 h-6 rounded-full bg-[#FEC700]"></span>
+                    <span class="w-0.5 h-6 rounded-full bg-[#FEC700]/75"></span>
                 </div>
             </div>
         </div>
 
         {{-- Drawer Header --}}
-        <div class="px-5 py-4 bg-[#07352D] text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="px-5 py-4 bg-[#008035] text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
-                <p id="struktur-dr-kelompok" class="text-[10px] font-bold uppercase tracking-widest text-[#A5CE58] truncate"></p>
+                <p id="struktur-dr-kelompok" class="text-[10px] font-bold uppercase tracking-widest text-[#FEC700] truncate"></p>
                 <h4 id="struktur-dr-nama" class="font-extrabold text-base truncate mt-0.5"></h4>
                 <p id="struktur-dr-jabatan" class="text-xs text-white/80 truncate"></p>
             </div>
@@ -363,7 +363,7 @@
             <div class="rounded-xl bg-white border border-slate-200/90 divide-y divide-slate-100 text-xs">
                 <div class="px-4 py-3 flex items-center justify-between gap-3">
                     <span class="text-slate-500 font-medium shrink-0">Jabatan</span>
-                    <span id="struktur-dr-detail-jabatan" class="font-bold text-[#07352D] text-right"></span>
+                    <span id="struktur-dr-detail-jabatan" class="font-bold text-[#008035] text-right"></span>
                 </div>
                 <div class="px-4 py-3 flex items-center justify-between gap-3">
                     <span class="text-slate-500 font-medium shrink-0">Kelompok</span>
@@ -614,8 +614,8 @@
                 filterBtns.forEach((b) => {
                     const isActive = b === btn;
                     b.classList.toggle('font-bold', isActive);
-                    b.classList.toggle('text-[#07352D]', isActive);
-                    b.classList.toggle('border-[#07352D]', isActive);
+                    b.classList.toggle('text-[#008035]', isActive);
+                    b.classList.toggle('border-[#008035]', isActive);
                     b.classList.toggle('font-semibold', !isActive);
                     b.classList.toggle('text-slate-500', !isActive);
                     b.classList.toggle('border-transparent', !isActive);

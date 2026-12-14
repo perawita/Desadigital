@@ -11,15 +11,15 @@
     $isInteractive = $interactive || !empty($href);
 
     $surfaceClass = match ($variant) {
-        'tinted' => 'bg-[#E3EFE6] ring-1 ring-inset ring-[#07352D]/10',
-        'soft' => 'bg-[#F6FBF7] ring-1 ring-inset ring-[#07352D]/10',
-        default => 'bg-white ring-1 ring-inset ring-[#07352D]/12',
+        'tinted' => 'bg-[#E3EFE6] ring-1 ring-inset ring-[#008035]/10',
+        'soft' => 'bg-[#F6FBF7] ring-1 ring-inset ring-[#008035]/10',
+        default => 'bg-white ring-1 ring-inset ring-[#008035]/12',
     };
 
     $hoverClass = $isInteractive
         ? ($variant === 'soft'
-            ? 'hover:bg-white hover:ring-[#07352D]/25'
-            : 'hover:bg-[#F6FBF7] hover:ring-[#07352D]/25')
+            ? 'hover:bg-white hover:ring-[#008035]/25'
+            : 'hover:bg-[#F6FBF7] hover:ring-[#008035]/25')
         : '';
 
     $baseClass = trim(implode(' ', array_filter([
