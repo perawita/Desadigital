@@ -339,38 +339,104 @@ class PortalSetting extends Model
                 'laki' => $hasPenduduk ? Penduduk::where('jenis_kelamin', 'Laki-laki')->count() : 0,
                 'perempuan' => $hasPenduduk ? Penduduk::where('jenis_kelamin', 'Perempuan')->count() : 0,
             ],
-            'apbdes' => [
-                'tahun' => date('Y'),
-                'pendapatan' => 'Rp 2,45 M',
-                'belanja' => 'Rp 2,11 M',
-                'realisasi' => 86,
-            ],
-            'stunting' => [
-                'balita' => 142,
-                'kasus' => 4,
-                'prevalensi' => '2,8%',
-                'cakupan_gizi' => 98,
-            ],
-            'bansos' => [
-                'total_kpm' => 128,
-                'blt_dd' => 42,
-                'pkh_bpnt' => 86,
-                'tersalur' => 94,
-            ],
-            'idm' => [
-                'skor' => '0,8420',
-                'status' => 'Desa Mandiri',
-                'iks' => '0,89',
-                'ike' => '0,82',
-                'ikl' => '0,81',
-                'persen' => 84,
-            ],
-            'sdgs' => [
-                'skor' => '78,4',
-                'target_tercapai' => '15 / 18 Tujuan',
-                'prioritas' => 'Desa Layak Air & Ekonomi Merata',
-                'persen' => 78,
-            ],
+            'apbdes' => (function () {
+                $tahun = (int) date('Y');
+                if (Schema::hasTable('apbdes_anggarans')) {
+                    $pagu = (float) ApbdesAnggaran::where('tahun', $tahun)->sum('pagu_anggaran');
+                    $realisasi = (float) ApbdesAnggaran::where('tahun', $tahun)->sum('realisasi_anggaran');
+                    if ($pagu > 0) {
+                        $fmt = static fn (float $v): string => $v >= 1_000_000_000
+                            ? 'Rp ' . number_format($v / 1_000_000_000, 2, ',', '.') . ' M'
+                            : 'Rp ' . number_format($v / 1_000_000, 1, ',', '.') . ' jt';
+                        return [
+                            'tahun'      => $tahun,
+                            'pendapatan' => $fmt($pagu),
+                            'belanja'    => $fmt($realisasi),
+                            'realisasi'  => (int) min(100, round(($realisasi / $pagu) * 100)),
+                        ];
+                    }
+                }
+                return [
+                    'tahun'      => $tahun,
+                    'pendapatan' => 'Rp 2,45 M',
+                    'belanja'    => 'Rp 2,11 M',
+                    'realisasi'  => 86,
+                ];
+            })(),
+            'stunting' => (function () {
+                if (Schema::hasTable('desa_indeks_stats')) {
+                    $st = DesaIndeksStat::current();
+                    return [
+                        'balita'       => (int) $st->stunting_balita,
+                        'kasus'        => (int) $st->stunting_kasus,
+                        'prevalensi'   => $st->stunting_prevalensi,
+                        'cakupan_gizi' => (int) $st->stunting_cakupan_gizi,
+                    ];
+                }
+                return [
+                    'balita'       => 142,
+                    'kasus'        => 4,
+                    'prevalensi'   => '2,8%',
+                    'cakupan_gizi' => 98,
+                ];
+            })(),
+            'bansos' => (function () {
+                if (Schema::hasTable('desa_indeks_stats')) {
+                    $st = DesaIndeksStat::current();
+                    return [
+                        'total_kpm' => $st->total_kpm,
+                        'blt_dd'    => (int) $st->bansos_blt_dd,
+                        'pkh_bpnt'  => (int) $st->bansos_pkh_bpnt,
+                        'tersalur'  => (int) $st->bansos_tersalur,
+                    ];
+                }
+                return [
+                    'total_kpm' => 128,
+                    'blt_dd'    => 42,
+                    'pkh_bpnt'  => 86,
+                    'tersalur'  => 94,
+                ];
+            })(),
+            'idm' => (function () {
+                if (Schema::hasTable('desa_indeks_stats')) {
+                    $st = DesaIndeksStat::current();
+                    $skorFloat = (float) $st->idm_skor;
+                    return [
+                        'skor'   => number_format($skorFloat, 4, ',', '.'),
+                        'status' => $st->idm_status ?: 'Desa Mandiri',
+                        'iks'    => number_format((float) $st->idm_iks, 2, ',', '.'),
+                        'ike'    => number_format((float) $st->idm_ike, 2, ',', '.'),
+                        'ikl'    => number_format((float) $st->idm_ikl, 2, ',', '.'),
+                        'persen' => (int) min(100, round($skorFloat * 100)),
+                    ];
+                }
+                return [
+                    'skor'   => '0,8420',
+                    'status' => 'Desa Mandiri',
+                    'iks'    => '0,89',
+                    'ike'    => '0,82',
+                    'ikl'    => '0,81',
+                    'persen' => 84,
+                ];
+            })(),
+            'sdgs' => (function () {
+                if (Schema::hasTable('desa_indeks_stats')) {
+                    $st = DesaIndeksStat::current();
+                    $skorFloat = (float) $st->sdgs_skor;
+                    return [
+                        'skor'            => number_format($skorFloat, 1, ',', '.'),
+                        'target_tercapai' => "{$st->sdgs_target_tercapai} / {$st->sdgs_total_target} Tujuan",
+                        'prioritas'       => $st->sdgs_prioritas ?: 'Desa Layak Air & Ekonomi Merata',
+                        'persen'          => (int) min(100, round($skorFloat)),
+                    ];
+                }
+                return [
+                    'skor'            => '78,4',
+                    'target_tercapai' => '15 / 18 Tujuan',
+                    'prioritas'       => 'Desa Layak Air & Ekonomi Merata',
+                    'persen'          => 78,
+                ];
+            })(),
         ];
     }
 

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Sekdes;
 
 use App\Http\Controllers\Controller;
+use App\Models\KeuanganLpj;
+use App\Models\KeuanganSpp;
 use App\Models\MadingDesa;
 use App\Models\Penduduk;
 use App\Models\PengajuanSurat;
@@ -26,6 +28,9 @@ class DashboardController extends Controller
             'total_warga'    => Schema::hasTable('penduduks') ? Penduduk::count() : 0,
             'total_staf'     => Schema::hasTable('perangkat_desas') ? PerangkatDesa::where('aktif', true)->count() : 0,
             'total_mading'   => Schema::hasTable('mading_desas') ? MadingDesa::published()->count() : 0,
+            'spp_sekdes'     => Schema::hasTable('keuangan_spps') ? KeuanganSpp::where('status', KeuanganSpp::STATUS_MENUNGGU_SEKDES)->count() : 0,
+            'spp_siap_cair'  => Schema::hasTable('keuangan_spps') ? KeuanganSpp::where('status', KeuanganSpp::STATUS_DISETUJUI)->count() : 0,
+            'lpj_menunggu'   => Schema::hasTable('keuangan_lpjs') ? KeuanganLpj::where('status', KeuanganLpj::STATUS_MENUNGGU_CEK)->count() : 0,
         ];
 
         $recentPengajuan = PengajuanSurat::with(['user', 'user.penduduk', 'penduduk', 'jenisSurat'])

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\KepalaDesa;
 
 use App\Http\Controllers\Controller;
 use App\Models\ChatSession;
+use App\Models\KeuanganSpp;
 use App\Models\MadingDesa;
 use App\Models\Pariwisata;
 use App\Models\Penduduk;
@@ -33,6 +34,7 @@ class DashboardController extends Controller
             'total_mading' => Schema::hasTable('mading_desas') ? MadingDesa::published()->count() : 0,
             'total_chat'   => Schema::hasTable('chat_sessions') ? ChatSession::count() : 0,
             'total_staf'   => Schema::hasTable('perangkat_desas') ? PerangkatDesa::where('aktif', true)->count() : 0,
+            'spp_menunggu_kades' => Schema::hasTable('keuangan_spps') ? KeuanganSpp::where('status', KeuanganSpp::STATUS_MENUNGGU_KADES)->count() : 0,
         ];
 
         $recentPengajuan = PengajuanSurat::with(['user.penduduk', 'penduduk', 'jenisSurat'])

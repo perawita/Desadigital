@@ -115,6 +115,14 @@ class AuthenticatedSessionController extends Controller
             ])->withInput(['identifier' => $email]);
         }
 
+        if ($user->is_active === false) {
+            RateLimiter::hit($throttleKey);
+            app(ControlSyncService::class)->logActivity('DESA_LOGIN_BLOCKED_INACTIVE', "Percobaan login akun nonaktif: {$email}");
+            return back()->withErrors([
+                'identifier' => 'Akun Anda sedang dinonaktifkan. Hubungi Administrator Desa.',
+            ])->withInput(['identifier' => $email]);
+        }
+
         RateLimiter::clear($throttleKey);
 
         if (Auth::guard('admin')->check()) {

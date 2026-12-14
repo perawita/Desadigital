@@ -92,8 +92,8 @@
                 <a href="{{ route('kades.keuangan.index') }}" class="bento-card p-5" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:12px">
                     <div>
                         <div style="font-size:.72rem;font-weight:700;color:#0C4D41">Keuangan &amp; Aset</div>
-                        <div style="font-size:1rem;font-weight:800;color:#07352D;margin-top:4px">APBDes &amp; BUMDes</div>
-                        <p style="font-size:.78rem;color:#64748b;margin-top:4px;line-height:1.5">Realisasi anggaran {{ $apbdes['tahun'] }} ({{ $apbdes['realisasi'] }}%), pencairan dana, dan aset desa.</p>
+                        <div style="font-size:1rem;font-weight:800;color:#07352D;margin-top:4px">APBDes &amp; Persetujuan SPP</div>
+                        <p style="font-size:.78rem;color:#64748b;margin-top:4px;line-height:1.5">Realisasi anggaran {{ $apbdes['tahun'] }} ({{ $apbdes['realisasi'] }}%), <strong>{{ $stats['spp_menunggu_kades'] ?? 0 }} SPP</strong> menunggu persetujuan.</p>
                     </div>
                     <div style="font-size:.76rem;font-weight:700;color:#07352D;display:flex;justify-content:space-between">
                         <span>{{ $apbdes['belanja'] }}</span>

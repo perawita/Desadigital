@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DesaIndeksStat;
 use App\Models\MadingDesa;
 use App\Models\Pariwisata;
 use App\Models\PerangkatDesa;
@@ -56,6 +57,9 @@ class PortalSettingController extends Controller
             : collect();
         $indeksDesa = PortalSetting::getIndeksDesaStats();
         $controlSummary = app(ControlSyncService::class)->statusSummary();
+        $indeksStat = \Illuminate\Support\Facades\Schema::hasTable('desa_indeks_stats')
+            ? DesaIndeksStat::current()
+            : null;
 
         return view('admin.portal_setting.edit', compact(
             'portal',
@@ -72,7 +76,8 @@ class PortalSettingController extends Controller
             'madingCount',
             'madingPreview',
             'indeksDesa',
-            'controlSummary'
+            'controlSummary',
+            'indeksStat'
         ));
     }
 
@@ -747,6 +752,39 @@ class PortalSettingController extends Controller
 
         return redirect()->route('admin.portal_setting.edit', ['tab' => $activeTab ?: 'beranda'])
             ->with('success', 'Konfigurasi tampilan portal berhasil diperbarui.');
+    }
+
+    public function updateIndeks(Request $request)
+    {
+        $validated = $request->validate([
+            'stunting_balita'       => 'required|integer|min:0',
+            'stunting_kasus'        => 'required|integer|min:0',
+            'stunting_cakupan_gizi' => 'required|integer|min:0|max:100',
+            'bansos_blt_dd'         => 'required|integer|min:0',
+            'bansos_pkh_bpnt'       => 'required|integer|min:0',
+            'bansos_tersalur'       => 'required|integer|min:0|max:100',
+            'idm_skor'              => 'required|numeric|min:0|max:1',
+            'idm_status'            => 'required|string|max:60',
+            'idm_iks'               => 'required|numeric|min:0|max:1',
+            'idm_ike'               => 'required|numeric|min:0|max:1',
+            'idm_ikl'               => 'required|numeric|min:0|max:1',
+            'sdgs_skor'             => 'required|numeric|min:0|max:100',
+            'sdgs_target_tercapai'  => 'required|integer|min:0|max:18',
+            'sdgs_total_target'     => 'required|integer|min:1|max:18',
+            'sdgs_prioritas'        => 'nullable|string|max:150',
+        ]);
+
+        $stat = DesaIndeksStat::current();
+        $stat->update($validated);
+
+        app(ControlSyncService::class)->logActivity(
+            'DESA_UPDATE_INDEKS',
+            "Memperbarui agregat Transparansi & Indeks Desa tahun {$stat->tahun}"
+        );
+
+        return redirect()
+            ->route('admin.portal_setting.edit', ['tab' => 'modul'])
+            ->with('success', "Data agregat Transparansi & Indeks Desa tahun {$stat->tahun} berhasil diperbarui.");
     }
 
     public function storePerangkat(Request $request)

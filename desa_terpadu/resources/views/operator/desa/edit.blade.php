@@ -578,6 +578,7 @@
             </div>
 
             @if($isAdminPortal)
+                @include('admin.portal_setting._indeks_form', ['indeksStat' => $indeksStat ?? null])
                 @include('admin.portal_setting._perangkat_crud', ['perangkatList' => $perangkatList])
             @endif
         </section>

@@ -102,7 +102,7 @@
                     <div>
                         <div style="font-size:.72rem;font-weight:700;color:#0C4D41">Koordinator PPKD</div>
                         <div style="font-size:1rem;font-weight:800;color:#07352D;margin-top:4px">Verifikasi SPP &amp; LPJ</div>
-                        <p style="font-size:.78rem;color:#64748b;margin-top:4px;line-height:1.5">Pemeriksaan kelengkapan pengajuan dana (SPP) dan bukti kuitansi (LPJ).</p>
+                        <p style="font-size:.78rem;color:#64748b;margin-top:4px;line-height:1.5"><strong>{{ $stats['spp_sekdes'] ?? 0 }} SPP</strong> verifikasi · <strong>{{ $stats['spp_siap_cair'] ?? 0 }}</strong> siap cair · <strong>{{ $stats['lpj_menunggu'] ?? 0 }} LPJ</strong> cek bukti.</p>
                     </div>
                     <div style="font-size:.76rem;font-weight:700;color:#07352D;display:flex;justify-content:space-between">
                         <span>Realisasi {{ $apbdes['realisasi'] }}%</span>

@@ -33,6 +33,7 @@ class PerangkatDesa extends Model
 
     protected $fillable = [
         'kelompok',
+        'id_jabatan',
         'jabatan',
         'wilayah',
         'nama_pegawai',
@@ -47,6 +48,18 @@ class PerangkatDesa extends Model
         'urutan' => 'integer',
         'aktif' => 'boolean',
     ];
+
+    public function jabatanMaster(): BelongsTo
+    {
+        return $this->belongsTo(Jabatan::class, 'id_jabatan', 'id');
+    }
+
+    public function jabatanHistories(): HasMany
+    {
+        return $this->hasMany(PerangkatJabatanHistory::class, 'id_perangkat', 'id_perangkat')
+            ->orderByDesc('is_current')
+            ->orderByDesc('mulai_tanggal');
+    }
 
     public function parent(): BelongsTo
     {

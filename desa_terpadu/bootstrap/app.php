@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role'     => \App\Http\Middleware\RoleMiddleware::class,
             'sekdes'   => \App\Http\Middleware\EnsureSekdes::class,
             'perm'     => \App\Http\Middleware\CheckStaffPermission::class,
+            'jperm'    => \App\Http\Middleware\EnsureJabatanPermission::class,
             'operator' => \App\Http\Middleware\OperatorPermissionMiddleware::class,
         ]);
 

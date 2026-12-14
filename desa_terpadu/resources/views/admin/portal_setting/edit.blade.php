@@ -1437,4 +1437,7 @@
     </script>
     @endpush
     </div>
+    <div style="margin-top:24px">
+        @include('admin.portal_setting._indeks_form', ['indeksStat' => $indeksStat ?? null])
+    </div>
 </x-app-layout>

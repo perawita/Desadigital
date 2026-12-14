@@ -3,14 +3,22 @@
 namespace App\Http\Controllers\KepalaDesa;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApbdesAnggaran;
+use App\Models\AsetDesa;
 use App\Models\ChatSession;
+use App\Models\KeuanganApproval;
+use App\Models\KeuanganSpp;
+use App\Models\KeuanganTransaction;
 use App\Models\MadingDesa;
 use App\Models\Pariwisata;
 use App\Models\Penduduk;
 use App\Models\PerangkatDesa;
 use App\Models\PortalSetting;
 use App\Models\Umkm;
+use App\Services\KeuanganService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use InvalidArgumentException;
 
 class KadesMvpController extends Controller
 {
@@ -27,38 +35,25 @@ class KadesMvpController extends Controller
             ? Pariwisata::orderByDesc('id_pariwisata')->limit(6)->get()
             : collect();
 
-        $pencairanQueue = [
-            [
-                'kode' => 'SPP-2026-014',
-                'kegiatan' => 'Pembangunan Saluran Irigasi Dusun Krajan',
-                'pengaju' => 'Kaur Keuangan / TPK',
-                'nominal' => 'Rp 48.500.000',
-                'sumber' => 'Dana Desa (DD)',
-                'status' => 'Menunggu Persetujuan',
-            ],
-            [
-                'kode' => 'SPP-2026-015',
-                'kegiatan' => 'Honorarium Kader Posyandu & PMT Balita',
-                'pengaju' => 'Kasi Kesejahteraan',
-                'nominal' => 'Rp 12.750.000',
-                'sumber' => 'Alokasi Dana Desa (ADD)',
-                'status' => 'Menunggu Persetujuan',
-            ],
-            [
-                'kode' => 'SPP-2026-013',
-                'kegiatan' => 'Pemeliharaan Lampu Jalan Umum RT 01–04',
-                'pengaju' => 'Kaur Umum & Perencanaan',
-                'nominal' => 'Rp 9.200.000',
-                'sumber' => 'PADes / BUMDes',
-                'status' => 'Disetujui',
-            ],
-        ];
+        $anggarans = ApbdesAnggaran::orderBy('kode_rekening')->get();
+        $spps = KeuanganSpp::with(['anggaran', 'verifierSekdes', 'approverKades', 'transactions'])
+            ->orderByRaw("CASE status WHEN 'menunggu_kades' THEN 1 WHEN 'disetujui' THEN 2 WHEN 'menunggu_sekdes' THEN 3 WHEN 'dicairkan' THEN 4 ELSE 5 END")
+            ->latest('id')
+            ->get();
+        $asetDesa = AsetDesa::orderBy('kode_aset')->get();
+        $transactions = KeuanganTransaction::with(['anggaran', 'spp'])
+            ->latest('tanggal_transaksi')
+            ->latest('id')
+            ->limit(10)
+            ->get();
+        $approvals = KeuanganApproval::latest('acted_at')->limit(10)->get();
 
-        $asetDesa = [
-            ['nama' => 'Tanah Kas Desa (Sawah Produktif)', 'luas' => '4,2 Ha', 'status' => 'Disewa Aktif', 'nilai' => 'Rp 185 jt/thn'],
-            ['nama' => 'Gedung Balai & Kantor Desa', 'luas' => '420 m²', 'status' => 'Baik', 'nilai' => 'Aset Tetap'],
-            ['nama' => 'Unit Usaha Wisata Tirta (BUMDes)', 'luas' => '1,8 Ha', 'status' => 'Beroperasi', 'nilai' => 'Profit Positif'],
-            ['nama' => 'Kendaraan Operasional & Ambulans', 'luas' => '2 Unit', 'status' => 'Siaga', 'nilai' => 'Baik'],
+        $summary = [
+            'total_pagu'      => (float) $anggarans->sum('pagu_anggaran'),
+            'total_realisasi' => (float) $anggarans->sum('realisasi_anggaran'),
+            'menunggu_kades'  => $spps->where('status', KeuanganSpp::STATUS_MENUNGGU_KADES)->count(),
+            'siap_cair'       => $spps->where('status', KeuanganSpp::STATUS_DISETUJUI)->count(),
+            'dicairkan'       => $spps->where('status', KeuanganSpp::STATUS_DICAIRKAN)->count(),
         ];
 
         return view('kades.keuangan.index', compact(
@@ -66,9 +61,34 @@ class KadesMvpController extends Controller
             'indeks',
             'umkms',
             'pariwisatas',
-            'pencairanQueue',
-            'asetDesa'
+            'anggarans',
+            'spps',
+            'asetDesa',
+            'transactions',
+            'approvals',
+            'summary'
         ));
+    }
+
+    public function sppDecision(Request $request, int $id, KeuanganService $keuangan)
+    {
+        $spp = KeuanganSpp::findOrFail($id);
+        $validated = $request->validate([
+            'decision'      => 'required|in:disetujui,revisi,ditolak',
+            'catatan_kades' => 'nullable|string|max:1000',
+        ]);
+
+        try {
+            $updated = $keuangan->approveSppByKades($spp, $validated['decision'], $validated['catatan_kades'] ?? null, auth()->user());
+            $msg = match ($validated['decision']) {
+                'disetujui' => "SPP {$updated->kode_spp} disetujui dan siap diproses pencairan oleh bendahara/PPKD.",
+                'revisi'    => "SPP {$updated->kode_spp} dikembalikan untuk revisi.",
+                default     => "SPP {$updated->kode_spp} ditolak.",
+            };
+            return redirect()->route('kades.keuangan.index')->with('success', $msg);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('kades.keuangan.index')->with('error', $e->getMessage());
+        }
     }
 
     public function pembangunan()

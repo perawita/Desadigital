@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\KopSuratController;
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\PengajuanSuratController;
 use App\Http\Controllers\Admin\PortalSettingController;
+use App\Http\Controllers\Admin\RbacController;
 use App\Http\Controllers\Admin\TandaTanganController;
 use App\Http\Controllers\Admin\TemplateSuratController;
 use App\Http\Controllers\Admin\UserController;
@@ -229,6 +230,8 @@ Route::middleware(['auth:web,admin', 'role:kepala_desa'])->prefix('kepala-desa')
 
     // MVP Modul Tugas Kepala Desa
     Route::get('/keuangan', [KadesMvpController::class, 'keuangan'])->name('keuangan.index');
+    Route::patch('/keuangan/spp/{id}/decision', [KadesMvpController::class, 'sppDecision'])
+        ->whereNumber('id')->middleware('jperm:keuangan.spp.approve')->name('keuangan.spp.decision');
     Route::get('/pembangunan', [KadesMvpController::class, 'pembangunan'])->name('pembangunan.index');
     Route::get('/bansos-gis', [KadesMvpController::class, 'bansos'])->name('bansos.index');
     Route::get('/komunikasi', [KadesMvpController::class, 'komunikasi'])->name('komunikasi.index');
@@ -286,8 +289,23 @@ Route::middleware(['auth:web,admin', 'role:staf_desa'])->prefix('sekdes')->name(
         ->middleware('perm:verifikasi_surat.view')
         ->name('perencanaan.index');
     Route::get('/ppkd', [SekdesMvpController::class, 'ppkd'])
-        ->middleware('perm:verifikasi_surat.view')
+        ->middleware('jperm:keuangan.view')
         ->name('ppkd.index');
+    Route::post('/ppkd/spp', [SekdesMvpController::class, 'storeSpp'])
+        ->middleware('jperm:keuangan.spp.create')
+        ->name('ppkd.spp.store');
+    Route::patch('/ppkd/spp/{id}/verify', [SekdesMvpController::class, 'verifySpp'])
+        ->whereNumber('id')->middleware('jperm:keuangan.spp.verify')
+        ->name('ppkd.spp.verify');
+    Route::post('/ppkd/spp/{id}/cairkan', [SekdesMvpController::class, 'disburseSpp'])
+        ->whereNumber('id')->middleware('jperm:keuangan.spp.disburse')
+        ->name('ppkd.spp.cairkan');
+    Route::post('/ppkd/lpj', [SekdesMvpController::class, 'storeLpj'])
+        ->middleware('jperm:keuangan.lpj.create')
+        ->name('ppkd.lpj.store');
+    Route::patch('/ppkd/lpj/{id}/verify', [SekdesMvpController::class, 'verifyLpj'])
+        ->whereNumber('id')->middleware('jperm:keuangan.lpj.verify')
+        ->name('ppkd.lpj.verify');
     Route::get('/kepegawaian', [SekdesMvpController::class, 'kepegawaian'])
         ->middleware('perm:verifikasi_surat.view')
         ->name('kepegawaian.index');
@@ -407,9 +425,31 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
 
     Route::get('/portal_setting', [PortalSettingController::class, 'edit'])->name('portal_setting.edit');
     Route::patch('/portal_setting', [PortalSettingController::class, 'update'])->name('portal_setting.update');
+    Route::patch('/portal_setting/indeks', [PortalSettingController::class, 'updateIndeks'])->name('portal_setting.indeks.update');
     Route::post('/portal_setting/perangkat', [PortalSettingController::class, 'storePerangkat'])->name('portal_setting.perangkat.store');
     Route::patch('/portal_setting/perangkat/{id}', [PortalSettingController::class, 'updatePerangkat'])->name('portal_setting.perangkat.update');
     Route::delete('/portal_setting/perangkat/{id}', [PortalSettingController::class, 'destroyPerangkat'])->name('portal_setting.perangkat.destroy');
+
+    // ── Manajemen Akun Perangkat Desa & RBAC ──
+    Route::prefix('rbac')->name('rbac.')->group(function () {
+        Route::get('/akun', [RbacController::class, 'accounts'])->name('accounts.index');
+        Route::post('/akun', [RbacController::class, 'storeAccount'])->name('accounts.store');
+        Route::get('/akun/{id}', [RbacController::class, 'showAccount'])->whereNumber('id')->name('accounts.show');
+        Route::patch('/akun/{id}', [RbacController::class, 'updateAccount'])->whereNumber('id')->name('accounts.update');
+        Route::patch('/akun/{id}/toggle', [RbacController::class, 'toggleAccount'])->whereNumber('id')->name('accounts.toggle');
+        Route::patch('/akun/{id}/reset-password', [RbacController::class, 'resetPassword'])->whereNumber('id')->name('accounts.reset_password');
+        Route::post('/akun/{id}/override', [RbacController::class, 'saveOverride'])->whereNumber('id')->name('accounts.override.save');
+        Route::delete('/akun/{id}/override/{overrideId}', [RbacController::class, 'deleteOverride'])->whereNumber(['id', 'overrideId'])->name('accounts.override.delete');
+
+        Route::get('/jabatan', [RbacController::class, 'jabatans'])->name('jabatans.index');
+        Route::post('/jabatan', [RbacController::class, 'storeJabatan'])->name('jabatans.store');
+        Route::patch('/jabatan/{id}', [RbacController::class, 'updateJabatan'])->whereNumber('id')->name('jabatans.update');
+        Route::get('/jabatan/{id}/permissions', [RbacController::class, 'jabatanPermissions'])->whereNumber('id')->name('jabatans.permissions');
+        Route::put('/jabatan/{id}/permissions', [RbacController::class, 'updateJabatanPermissions'])->whereNumber('id')->name('jabatans.permissions.update');
+
+        Route::get('/penempatan', [RbacController::class, 'penempatan'])->name('penempatan.index');
+        Route::post('/penempatan', [RbacController::class, 'assignJabatan'])->name('penempatan.assign');
+    });
 
     Route::get('/template_surat', [TemplateSuratController::class, 'index'])->name('template_surat.index');
     Route::get('/template_surat/{id}', [TemplateSuratController::class, 'show'])->name('template_surat.show');

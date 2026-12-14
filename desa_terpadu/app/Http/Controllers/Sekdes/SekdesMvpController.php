@@ -3,6 +3,12 @@
 namespace App\Http\Controllers\Sekdes;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApbdesAnggaran;
+use App\Models\KeuanganApproval;
+use App\Models\KeuanganAuditLog;
+use App\Models\KeuanganLpj;
+use App\Models\KeuanganSpp;
+use App\Models\KeuanganTransaction;
 use App\Models\MadingDesa;
 use App\Models\Pariwisata;
 use App\Models\Penduduk;
@@ -10,7 +16,10 @@ use App\Models\PengajuanSurat;
 use App\Models\PerangkatDesa;
 use App\Models\PortalSetting;
 use App\Models\Umkm;
+use App\Services\KeuanganService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use InvalidArgumentException;
 
 class SekdesMvpController extends Controller
 {
@@ -97,18 +106,150 @@ class SekdesMvpController extends Controller
         $portal = PortalSetting::getSettings();
         $indeks = PortalSetting::getIndeksDesaStats();
 
-        $verifikasiSpp = [
-            ['kode' => 'SPP-2026-014', 'kegiatan' => 'Pembangunan Saluran Irigasi Dusun Krajan', 'pengaju' => 'TPK / Kasi Kesra', 'nominal' => 'Rp 48.500.000', 'dokumen' => 'RAB, Kwitansi, Foto 0%', 'status' => 'Perlu Verifikasi Sekdes'],
-            ['kode' => 'SPP-2026-015', 'kegiatan' => 'Honorarium Kader Posyandu & PMT Balita', 'pengaju' => 'Kasi Kesejahteraan', 'nominal' => 'Rp 12.750.000', 'dokumen' => 'Daftar Hadir, SK Kader', 'status' => 'Diteruskan ke Kades'],
-            ['kode' => 'SPP-2026-013', 'kegiatan' => 'Pemeliharaan Lampu Jalan Umum RT 01–04', 'pengaju' => 'Kaur Umum', 'nominal' => 'Rp 9.200.000', 'dokumen' => 'Nota Toko, Berita Acara', 'status' => 'Terverifikasi'],
+        $anggarans = ApbdesAnggaran::orderBy('kode_rekening')->get();
+        $spps = KeuanganSpp::with(['anggaran', 'verifierSekdes', 'approverKades', 'lpj', 'transactions', 'attachments'])
+            ->latest('id')
+            ->get();
+        $lpjs = KeuanganLpj::with(['spp.anggaran', 'verifier', 'attachments'])
+            ->latest('id')
+            ->get();
+        $transactions = KeuanganTransaction::with(['anggaran', 'spp', 'recorder'])
+            ->latest('tanggal_transaksi')
+            ->latest('id')
+            ->limit(15)
+            ->get();
+        $approvals = KeuanganApproval::latest('acted_at')->limit(15)->get();
+        $auditLogs = KeuanganAuditLog::latest('id')->limit(15)->get();
+
+        $summary = [
+            'total_pagu'      => (float) $anggarans->sum('pagu_anggaran'),
+            'total_realisasi' => (float) $anggarans->sum('realisasi_anggaran'),
+            'spp_sekdes'      => $spps->where('status', KeuanganSpp::STATUS_MENUNGGU_SEKDES)->count(),
+            'spp_kades'       => $spps->where('status', KeuanganSpp::STATUS_MENUNGGU_KADES)->count(),
+            'spp_siap_cair'   => $spps->where('status', KeuanganSpp::STATUS_DISETUJUI)->count(),
+            'lpj_menunggu'    => $lpjs->where('status', KeuanganLpj::STATUS_MENUNGGU_CEK)->count(),
         ];
 
-        $verifikasiLpj = [
-            ['kode' => 'LPJ-2026-011', 'kegiatan' => 'Normalisasi Saluran Irigasi Sekunder', 'realisasi' => 'Rp 91.850.000', 'pagu' => 'Rp 92.400.000', 'status' => 'Menunggu Cek Bukti'],
-            ['kode' => 'LPJ-2026-010', 'kegiatan' => 'Operasional Posyandu Balita & Lansia Triwulan III', 'realisasi' => 'Rp 14.200.000', 'pagu' => 'Rp 14.500.000', 'status' => 'Sesuai & Arsip'],
-        ];
+        $sppsForLpj = $spps->where('status', KeuanganSpp::STATUS_DICAIRKAN)->filter(fn ($s) => !$s->lpj);
 
-        return view('sekdes.ppkd.index', compact('portal', 'indeks', 'verifikasiSpp', 'verifikasiLpj'));
+        return view('sekdes.ppkd.index', compact(
+            'portal',
+            'indeks',
+            'anggarans',
+            'spps',
+            'lpjs',
+            'transactions',
+            'approvals',
+            'auditLogs',
+            'summary',
+            'sppsForLpj'
+        ));
+    }
+
+    public function storeSpp(Request $request, KeuanganService $keuangan)
+    {
+        $validated = $request->validate([
+            'apbdes_anggaran_id' => 'required|exists:apbdes_anggarans,id',
+            'judul_kegiatan'     => 'required|string|max:255',
+            'pengaju_label'      => 'nullable|string|max:150',
+            'nominal'            => 'required|numeric|min:1000',
+            'uraian_dokumen'     => 'nullable|string|max:500',
+            'keterangan'         => 'nullable|string|max:1000',
+            'lampiran'           => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
+        ]);
+
+        try {
+            $spp = $keuangan->createSpp($validated, auth()->user(), $request->file('lampiran'));
+            return redirect()->route('sekdes.ppkd.index')
+                ->with('success', "SPP {$spp->kode_spp} berhasil dibuat dan menunggu verifikasi Sekdes.");
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('sekdes.ppkd.index')->with('error', $e->getMessage());
+        }
+    }
+
+    public function verifySpp(Request $request, int $id, KeuanganService $keuangan)
+    {
+        $spp = KeuanganSpp::findOrFail($id);
+        $validated = $request->validate([
+            'decision'       => 'required|in:terverifikasi,revisi',
+            'catatan_sekdes' => 'nullable|string|max:1000',
+        ]);
+
+        try {
+            $updated = $keuangan->verifySppBySekdes($spp, $validated['decision'], $validated['catatan_sekdes'] ?? null, auth()->user());
+            $msg = $validated['decision'] === 'terverifikasi'
+                ? "SPP {$updated->kode_spp} terverifikasi dan diteruskan ke Kepala Desa."
+                : "SPP {$updated->kode_spp} dikembalikan untuk revisi.";
+            return redirect()->route('sekdes.ppkd.index')->with('success', $msg);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('sekdes.ppkd.index')->with('error', $e->getMessage());
+        }
+    }
+
+    public function disburseSpp(Request $request, int $id, KeuanganService $keuangan)
+    {
+        $spp = KeuanganSpp::findOrFail($id);
+        $validated = $request->validate([
+            'tanggal_transaksi' => 'required|date',
+            'metode'            => 'required|in:transfer,tunai',
+            'referensi_bukti'   => 'nullable|string|max:120',
+            'keterangan'        => 'nullable|string|max:1000',
+            'bukti_file'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
+        ]);
+
+        try {
+            $trx = $keuangan->disburseSpp(
+                $spp,
+                $validated['tanggal_transaksi'],
+                $validated['metode'],
+                $validated['referensi_bukti'] ?? null,
+                $validated['keterangan'] ?? null,
+                auth()->user(),
+                $request->file('bukti_file')
+            );
+            return redirect()->route('sekdes.ppkd.index')
+                ->with('success', "Pencairan {$spp->kode_spp} dicatat ({$trx->nomor_transaksi}) dan realisasi APBDes diperbarui.");
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('sekdes.ppkd.index')->with('error', $e->getMessage());
+        }
+    }
+
+    public function storeLpj(Request $request, KeuanganService $keuangan)
+    {
+        $validated = $request->validate([
+            'keuangan_spp_id'   => 'required|exists:keuangan_spps,id',
+            'nominal_realisasi' => 'required|numeric|min:0',
+            'ringkasan'         => 'nullable|string|max:1500',
+            'bukti_file'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
+        ]);
+
+        $spp = KeuanganSpp::findOrFail($validated['keuangan_spp_id']);
+        try {
+            $lpj = $keuangan->submitLpj($spp, $validated, auth()->user(), $request->file('bukti_file'));
+            return redirect()->route('sekdes.ppkd.index')
+                ->with('success', "LPJ {$lpj->kode_lpj} berhasil diajukan untuk pemeriksaan bukti.");
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('sekdes.ppkd.index')->with('error', $e->getMessage());
+        }
+    }
+
+    public function verifyLpj(Request $request, int $id, KeuanganService $keuangan)
+    {
+        $lpj = KeuanganLpj::findOrFail($id);
+        $validated = $request->validate([
+            'decision'       => 'required|in:sesuai,revisi',
+            'catatan_sekdes' => 'nullable|string|max:1000',
+        ]);
+
+        try {
+            $updated = $keuangan->verifyLpjBySekdes($lpj, $validated['decision'], $validated['catatan_sekdes'] ?? null, auth()->user());
+            $msg = $validated['decision'] === 'sesuai'
+                ? "LPJ {$updated->kode_lpj} dinyatakan sesuai dan diarsipkan."
+                : "LPJ {$updated->kode_lpj} dikembalikan untuk perbaikan.";
+            return redirect()->route('sekdes.ppkd.index')->with('success', $msg);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('sekdes.ppkd.index')->with('error', $e->getMessage());
+        }
     }
 
     public function kepegawaian()

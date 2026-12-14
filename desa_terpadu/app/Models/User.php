@@ -127,6 +127,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_active',
         'id_penduduk',
         'id_perangkat',
         'permissions',
@@ -142,6 +143,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password'          => 'hashed',
+            'is_active'         => 'boolean',
             'permissions'       => 'array',
         ];
     }
@@ -154,6 +156,45 @@ class User extends Authenticatable
     public function perangkat()
     {
         return $this->belongsTo(PerangkatDesa::class, 'id_perangkat', 'id_perangkat');
+    }
+
+    public function permissionOverrides()
+    {
+        return $this->hasMany(UserPermissionOverride::class, 'user_id', 'id_user');
+    }
+
+    public function jabatanResmi(): ?Jabatan
+    {
+        $this->loadMissing('perangkat.jabatanMaster');
+        return $this->perangkat?->jabatanMaster;
+    }
+
+    /**
+     * Cek permission granular berbasis Role + Jabatan + Override per user.
+     * - User nonaktif (is_active === false) selalu ditolak.
+     * - Override per user (user_permission_overrides) memiliki prioritas tertinggi.
+     * - Default mengikuti permission milik Jabatan resmi perangkat.
+     */
+    public function hasJabatanPermission(string $permissionKode): bool
+    {
+        if ($this->is_active === false) {
+            return false;
+        }
+
+        $this->loadMissing(['permissionOverrides.permission', 'perangkat.jabatanMaster.permissions']);
+
+        $override = $this->permissionOverrides
+            ->first(fn ($ov) => $ov->permission?->kode === $permissionKode);
+        if ($override !== null) {
+            return (bool) $override->granted;
+        }
+
+        $jabatan = $this->perangkat?->jabatanMaster;
+        if ($jabatan && $jabatan->is_active) {
+            return $jabatan->permissions->contains('kode', $permissionKode);
+        }
+
+        return false;
     }
 
     public function pengajuanSurats()
