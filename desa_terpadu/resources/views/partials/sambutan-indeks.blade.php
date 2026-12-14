@@ -3,6 +3,9 @@
     $kadesNama = trim((string) ($kades?->nama_pegawai ?? '')) ?: 'Kepala Desa ' . ($portal->nama_desa ?? '');
     $kadesJabatan = $kades?->jabatan ?: 'Kepala Desa';
     $kadesFoto = $kades?->display_foto_url ?: asset('images/perangkat/kades.jpg');
+    if (!empty($portal->sambutan_foto) && \Illuminate\Support\Facades\Storage::disk('public')->exists($portal->sambutan_foto)) {
+        $kadesFoto = asset('storage/' . ltrim($portal->sambutan_foto, '/'));
+    }
     $kadesNipd = $kades?->nipd ?? null;
 
     $stats = $indeksDesa ?? [];
@@ -12,8 +15,18 @@
     $bansos = $stats['bansos'] ?? ['total_kpm' => 128, 'blt_dd' => 42, 'pkh_bpnt' => 86, 'tersalur' => 94];
     $idm = $stats['idm'] ?? ['skor' => '0,8420', 'status' => 'Desa Mandiri', 'iks' => '0,89', 'ike' => '0,82', 'ikl' => '0,81', 'persen' => 84];
     $sdgs = $stats['sdgs'] ?? ['skor' => '78,4', 'target_tercapai' => '15 / 18 Tujuan', 'prioritas' => 'Desa Layak Air & Ekonomi Merata', 'persen' => 78];
+    $sambutanAktif = $portal->sambutan_aktif ?? true;
+    $sambutanJudul = $portal->sambutan_judul ?: ('Kata Sambutan Kepala ' . ($portal->nama_desa ?? 'Desa'));
+    $sambutanKutipan = $portal->sambutan_kutipan ?: ('Transparansi data, kemudahan layanan administrasi dari rumah, dan penguatan ekonomi warga adalah fondasi utama membangun ' . ($portal->nama_desa ?? 'desa') . ' yang mandiri dan berdaya saing.');
+    $sambutanParagraf = !empty(trim((string) ($portal->sambutan_isi ?? '')))
+        ? array_values(array_filter(array_map('trim', preg_split("/\r?\n\r?\n/", (string) $portal->sambutan_isi))))
+        : [
+            'Selamat datang di Portal Resmi ' . ($portal->nama_desa ?? 'Desa') . '. Kehadiran portal digital terpadu ini merupakan komitmen Pemerintah Desa untuk menghadirkan pelayanan publik yang cepat, terbuka, dan dapat diakses warga kapan saja tanpa harus mengantre di kantor desa.',
+            'Melalui portal ini, masyarakat dapat memantau informasi kependudukan, realisasi APBDes, program penurunan stunting, penyaluran bantuan sosial, capaian Indeks Desa dan SDGs, hingga mengajukan surat keterangan secara daring serta mempromosikan UMKM dan potensi wisata desa.',
+        ];
 @endphp
 
+@if($sambutanAktif)
 <section id="sambutan-indeks" class="bg-[#F6FBF7] py-16 sm:py-24 border-t border-[#008035]/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         {{-- 1. Kata Sambutan Kepala Desa --}}
@@ -31,22 +44,19 @@
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
                         <h2 class="pd-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#008035] leading-[1.04]">
-                            Kata Sambutan Kepala {{ $portal->nama_desa ?? 'Desa' }}
+                            {{ $sambutanJudul }}
                         </h2>
                     </div>
                 </div>
 
                 <blockquote class="pd-display border-l-4 border-[#FEC700] pl-4 sm:pl-5 py-1 text-lg sm:text-xl font-bold text-[#008035] leading-snug">
-                    &ldquo;Transparansi data, kemudahan layanan administrasi dari rumah, dan penguatan ekonomi warga adalah fondasi utama membangun {{ $portal->nama_desa ?? 'desa' }} yang mandiri dan berdaya saing.&rdquo;
+                    &ldquo;{{ $sambutanKutipan }}&rdquo;
                 </blockquote>
 
                 <div class="space-y-3 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                    <p>
-                        Selamat datang di Portal Resmi {{ $portal->nama_desa ?? 'Desa' }}. Kehadiran portal digital terpadu ini merupakan komitmen Pemerintah Desa untuk menghadirkan pelayanan publik yang cepat, terbuka, dan dapat diakses warga kapan saja tanpa harus mengantre di kantor desa.
-                    </p>
-                    <p>
-                        Melalui portal ini, masyarakat dapat memantau informasi kependudukan, realisasi APBDes, program penurunan stunting, penyaluran bantuan sosial, capaian Indeks Desa dan SDGs, hingga mengajukan surat keterangan secara daring serta mempromosikan UMKM dan potensi wisata desa.
-                    </p>
+                    @foreach($sambutanParagraf as $sp)
+                        <p>{{ $sp }}</p>
+                    @endforeach
                 </div>
 
                 <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
@@ -234,3 +244,4 @@
         @endif
     </div>
 </section>
+@endif

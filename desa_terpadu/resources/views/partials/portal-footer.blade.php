@@ -34,10 +34,14 @@
                         </div>
                     @endif
 
-                    @if(!empty($portal?->jam_operasional_hari) || !empty($portal?->jam_operasional_waktu))
+                    @php
+                        $jamHari = $portal?->jam_operasional_hari ?: $portal?->pengumuman_hari;
+                        $jamWaktu = $portal?->jam_operasional_waktu ?: $portal?->pengumuman_waktu;
+                    @endphp
+                    @if(!empty($jamHari) || !empty($jamWaktu))
                         <div class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-lg bg-[#005A24] border border-white/10 text-xs text-white/80">
                             <span class="font-bold text-[#FEC700]">Jam Layanan:</span>
-                            <span>{{ trim(($portal->jam_operasional_hari ?? '') . ' ' . ($portal->jam_operasional_waktu ?? '')) }}</span>
+                            <span>{{ trim(($jamHari ?? '') . ' ' . ($jamWaktu ?? '')) }}</span>
                         </div>
                     @endif
                 </div>

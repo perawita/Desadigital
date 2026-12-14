@@ -1,5 +1,9 @@
 @php
     $redirectTarget = $redirectTo ?? route('operator.desa.edit');
+    $sectionsFormAction = $formAction ?? route('operator.desa.update');
+    $sectionsFormMethod = $formMethod ?? 'PUT';
+    $sejarahFaseList = $portal->getSejarahFaseList();
+    $sejarahPreviewParagraf = $portal->getSejarahParagraphs();
 @endphp
 
 <div id="profil-desa" class="space-y-5 w-full">
@@ -12,7 +16,7 @@
                 <div class="g-card-header">
                     <div>
                         <h3>1. Seksi Tentang Desa</h3>
-                        <p>{{ $portal->tentang_judul ?: 'Profil singkat dan narasi pengenalan desa' }}</p>
+                        <p>{{ $portal->tentang_judul ?: 'Profil singkat dan narasi pengenalan desa' }} · <a href="{{ route('portal') }}#tentang-desa" target="_blank" style="color:#A5CE58;font-weight:600;text-decoration:underline">Tampil di Beranda &amp; Profil ↗</a></p>
                     </div>
                     <div class="hdr-action-group">
                         @if($portal->tentang_aktif)
@@ -52,7 +56,7 @@
                 <div class="g-card-header">
                     <div>
                         <h3>2. Geografis Desa</h3>
-                        <p>Luas wilayah, deskripsi, dan batas administratif</p>
+                        <p>Luas wilayah, deskripsi, dan batas administratif · <a href="{{ route('portal') }}#geografis-desa" target="_blank" style="color:#A5CE58;font-weight:600;text-decoration:underline">Tampil di Peta Beranda &amp; Profil ↗</a></p>
                     </div>
                     <div class="hdr-action-group">
                         @if($portal->geografis_aktif)
@@ -107,7 +111,7 @@
                 <div class="g-card-header">
                     <div>
                         <h3>3. Potensi Desa</h3>
-                        <p>Sumber daya alam, pertanian, kerajinan, dan unggulan lokal</p>
+                        <p>Sumber daya alam, pertanian, kerajinan, dan unggulan lokal · <a href="{{ route('portal') }}#potensi-desa" target="_blank" style="color:#A5CE58;font-weight:600;text-decoration:underline">Tampil di Beranda &amp; Profil ↗</a></p>
                     </div>
                     <div class="hdr-action-group">
                         @if($portal->potensi_aktif)
@@ -261,6 +265,45 @@
                     </div>
                 </div>
             </div>
+
+            {{-- 7. Sejarah Desa --}}
+            <div class="g-card">
+                <div class="g-card-header">
+                    <div>
+                        <h3>7. Sejarah Desa</h3>
+                        <p>Narasi perjalanan sejarah &amp; 3 fase terasering · <a href="{{ route('portal') }}#sejarah-desa" target="_blank" style="color:#A5CE58;font-weight:600;text-decoration:underline">Tampil di Beranda &amp; Profil ↗</a></p>
+                    </div>
+                    <div class="hdr-action-group">
+                        @if($portal->sejarah_aktif ?? true)
+                            <span class="hdr-status-pill"><span class="hdr-dot"></span>Publik</span>
+                        @else
+                            <span class="hdr-status-pill is-hidden"><span class="hdr-dot"></span>Tersembunyi</span>
+                        @endif
+                        <button type="button" onclick="openDesaSection('sejarah', 'Edit Sejarah Desa')" class="hdr-edit-btn">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            Edit
+                        </button>
+                    </div>
+                </div>
+                <div class="p-5 space-y-3 text-sm">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Judul Sejarah</p>
+                        <p class="font-bold text-slate-900 mt-1">{{ $portal->sejarah_judul ?: ('Sejarah ' . $portal->nama_desa) }}</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ringkasan Narasi</p>
+                        <p class="text-slate-700 mt-1 leading-relaxed">{{ \Illuminate\Support\Str::limit(implode(' ', $sejarahPreviewParagraf), 180) }}</p>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-2">
+                        @foreach($sejarahFaseList as $fase)
+                            <div class="p-2.5 rounded-xl bg-green-50/70 border border-green-200">
+                                <p class="text-[11px] font-bold text-green-800">{{ $fase['title'] }}</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5 line-clamp-2">{{ $fase['desc'] }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -278,8 +321,10 @@
             <button type="button" onclick="closeDesaSection()" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)">Tutup</button>
         </div>
 
-        <form method="POST" action="{{ route('operator.desa.update') }}" enctype="multipart/form-data" novalidate class="p-6 flex-1 flex flex-col justify-between gap-6">
-            @csrf @method('PUT')
+        <form method="POST" action="{{ $sectionsFormAction }}" enctype="multipart/form-data" novalidate class="p-6 flex-1 flex flex-col justify-between gap-6">
+            @csrf @method($sectionsFormMethod)
+            <input type="hidden" name="_section" value="profil">
+            <input type="hidden" name="_tab" value="profil">
             <input type="hidden" name="_redirect_to" value="{{ $redirectTarget }}">
 
             <div class="space-y-5">
@@ -423,6 +468,32 @@
                     <div>
                         <label class="f-label">Konten Perekonomian Desa</label>
                         <textarea name="perekonomian_konten" rows="5" class="f-input">{{ old('perekonomian_konten', $portal->perekonomian_konten) }}</textarea>
+                    </div>
+                </div>
+
+                {{-- Section: Sejarah Desa --}}
+                <div class="desa-drawer-section space-y-4" data-section="sejarah" style="display:none">
+                    <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="sejarah_aktif" value="1" class="accent-green-700 w-4 h-4" @checked(old('sejarah_aktif', $portal->sejarah_aktif ?? true))>
+                        Tampilkan seksi Sejarah di Beranda &amp; Profil Desa
+                    </label>
+                    <div>
+                        <label class="f-label">Judul Seksi Sejarah</label>
+                        <input type="text" name="sejarah_judul" value="{{ old('sejarah_judul', $portal->sejarah_judul) }}" class="f-input" placeholder="Sejarah {{ $portal->nama_desa }}">
+                    </div>
+                    <div>
+                        <label class="f-label">Narasi Sejarah <span style="text-transform:none;font-weight:500;color:#64748b">(pisahkan paragraf dengan Enter 2x)</span></label>
+                        <textarea name="sejarah_konten" rows="5" class="f-input" placeholder="Tulis paragraf sejarah singkat desa...">{{ old('sejarah_konten', $portal->sejarah_konten) }}</textarea>
+                    </div>
+                    <div class="space-y-3 pt-2 border-t border-slate-200">
+                        <p class="text-xs font-bold text-slate-600 uppercase tracking-wider">3 Fase Terasering Sejarah</p>
+                        @foreach($sejarahFaseList as $idx => $fase)
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                <span class="badge-green">Fase {{ $idx + 1 }}</span>
+                                <input type="text" name="sejarah_fase[{{ $idx }}][title]" value="{{ old("sejarah_fase.{$idx}.title", $fase['title']) }}" class="f-input" placeholder="Judul fase">
+                                <textarea name="sejarah_fase[{{ $idx }}][desc]" rows="2" class="f-input" placeholder="Deskripsi singkat fase">{{ old("sejarah_fase.{$idx}.desc", $fase['desc']) }}</textarea>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>

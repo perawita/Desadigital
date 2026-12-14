@@ -149,20 +149,7 @@
 
     <!-- Hero Section -->
     @php
-        $heroSlides = [
-            [
-                'src' => asset('images/hero/kantor-desa-eksterior.jpg'),
-                'alt' => 'Eksterior Bangunan Kantor ' . $portal->nama_desa,
-            ],
-            [
-                'src' => asset('images/hero/pelayanan-kantor.jpg'),
-                'alt' => 'Suasana Pelayanan Administrasi Kantor ' . $portal->nama_desa,
-            ],
-            [
-                'src' => asset('images/galeri/gotong-royong.jpg'),
-                'alt' => 'Aktivitas Masyarakat ' . $portal->nama_desa,
-            ],
-        ];
+        $heroSlides = $portal->getHeroSlides();
     @endphp
     <div id="hero-section" class="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-[#005A24] text-white pt-24 pb-20 sm:pt-28 sm:pb-24">
         {{-- Automatic Horizontal Background Slider --}}
@@ -311,36 +298,44 @@
     @endif
 
     <!-- Terasering Sejarah (tepat di bawah Tentang Desa) -->
-    <section id="sejarah-desa" class="bg-[#F6FBF7] pt-16 sm:pt-24 border-t border-[#008035]/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pb-12 sm:pb-16">
-                <h2 class="lg:col-span-5 pd-display text-4xl sm:text-5xl font-extrabold text-[#008035] leading-[1.02]">
-                    Sejarah {{ $portal->nama_desa }}
-                </h2>
-                <div class="lg:col-span-7 space-y-4 text-[15px] text-slate-600 leading-[1.8] max-w-2xl">
-                    <p>{{ $portal->nama_desa }} bermula dari permukiman agraris masyarakat yang tumbuh di kawasan subur lereng perbukitan dan persawahan. Nilai gotong royong, musyawarah, serta kearifan lokal menjadi fondasi utama kehidupan sosial warga sejak awal berdirinya desa.</p>
-                    <p>Seiring perkembangan wilayah, masyarakat mulai mengembangkan sektor pertanian terpadu, perkebunan, perikanan, serta kerajinan dan wisata desa yang menjadi penggerak ekonomi keluarga.</p>
+    @if($portal->sejarah_aktif ?? true)
+        @php
+            $sejarahJudul = $portal->sejarah_judul ?: ('Sejarah ' . $portal->nama_desa);
+            $sejarahParagraf = $portal->getSejarahParagraphs();
+            $sejarahFase = $portal->getSejarahFaseList();
+            $faseStyles = [
+                ['li' => 'bg-[#E3EFE6] border-t-4 border-[#006B2C]/40 p-6 sm:p-8 md:min-h-[200px]', 'h3' => 'pd-display text-xl font-bold text-[#008035]', 'p' => 'mt-2 text-sm text-slate-600 leading-relaxed'],
+                ['li' => 'bg-[#006B2C] border-t-4 border-[#FEC700]/60 p-6 sm:p-8 md:min-h-[280px]', 'h3' => 'pd-display text-xl font-bold text-white', 'p' => 'mt-2 text-sm text-white/90 leading-relaxed'],
+                ['li' => 'bg-[#008035] border-t-4 border-[#FEC700] p-6 sm:p-8 md:min-h-[360px]', 'h3' => 'pd-display text-xl font-bold text-[#FEC700]', 'p' => 'mt-2 text-sm text-white/90 leading-relaxed'],
+            ];
+        @endphp
+        <section id="sejarah-desa" class="bg-[#F6FBF7] pt-16 sm:pt-24 border-t border-[#008035]/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 pb-12 sm:pb-16">
+                    <h2 class="lg:col-span-5 pd-display text-4xl sm:text-5xl font-extrabold text-[#008035] leading-[1.02]">
+                        {{ $sejarahJudul }}
+                    </h2>
+                    <div class="lg:col-span-7 space-y-4 text-[15px] text-slate-600 leading-[1.8] max-w-2xl">
+                        @foreach($sejarahParagraf as $p)
+                            <p>{{ $p }}</p>
+                        @endforeach
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <ol class="grid grid-cols-1 md:grid-cols-3 md:items-end">
-                <li class="bg-[#E3EFE6] border-t-4 border-[#006B2C]/40 p-6 sm:p-8 md:min-h-[200px]">
-                    <h3 class="pd-display text-xl font-bold text-[#008035]">Fase Awal</h3>
-                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">Pembentukan dusun-dusun perintis dan penguatan lembaga adat serta musyawarah desa.</p>
-                </li>
-                <li class="bg-[#006B2C] border-t-4 border-[#FEC700]/60 p-6 sm:p-8 md:min-h-[280px]">
-                    <h3 class="pd-display text-xl font-bold text-white">Fase Pembangunan</h3>
-                    <p class="mt-2 text-sm text-white/90 leading-relaxed">Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.</p>
-                </li>
-                <li class="bg-[#008035] border-t-4 border-[#FEC700] p-6 sm:p-8 md:min-h-[360px]">
-                    <h3 class="pd-display text-xl font-bold text-[#FEC700]">Era Digital</h3>
-                    <p class="mt-2 text-sm text-white/90 leading-relaxed">Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.</p>
-                </li>
-            </ol>
-        </div>
-    </section>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <ol class="grid grid-cols-1 md:grid-cols-3 md:items-end">
+                    @foreach($sejarahFase as $idx => $fase)
+                        @php $st = $faseStyles[$idx] ?? $faseStyles[2]; @endphp
+                        <li class="{{ $st['li'] }}">
+                            <h3 class="{{ $st['h3'] }}">{{ $fase['title'] }}</h3>
+                            <p class="{{ $st['p'] }}">{{ $fase['desc'] }}</p>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        </section>
+    @endif
 
     <!-- Visi & Misi: Blok Emerald Kontras -->
     @if($portal->visi_misi_aktif)

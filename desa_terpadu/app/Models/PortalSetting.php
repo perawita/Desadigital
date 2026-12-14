@@ -16,12 +16,22 @@ class PortalSetting extends Model
         'nama_desa',
         'hero_judul',
         'hero_deskripsi',
+        'hero_images',
+        'sambutan_aktif',
+        'sambutan_judul',
+        'sambutan_kutipan',
+        'sambutan_isi',
+        'sambutan_foto',
         'tentang_aktif',
         'tentang_label',
         'tentang_judul',
         'tentang_konten_kiri',
         'tentang_konten_kanan',
         'tentang_gambar',
+        'sejarah_aktif',
+        'sejarah_judul',
+        'sejarah_konten',
+        'sejarah_fase',
         'geografis_aktif',
         'geografis_judul',
         'geografis_konten',
@@ -62,7 +72,11 @@ class PortalSetting extends Model
     ];
 
     protected $casts = [
+        'hero_images'        => 'array',
+        'sambutan_aktif'     => 'boolean',
         'tentang_aktif'      => 'boolean',
+        'sejarah_aktif'      => 'boolean',
+        'sejarah_fase'       => 'array',
         'geografis_aktif'    => 'boolean',
         'visi_misi_aktif'    => 'boolean',
         'potensi_aktif'      => 'boolean',
@@ -87,6 +101,14 @@ class PortalSetting extends Model
             'tentang_konten_kiri'  => "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Curabitur pretium tincidunt lacus, nulla gravida orci a odio, et tempor incididunt tortor dignissim.\n\nInteger in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit, et tempor orci consequat. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Proin pharetra nonummy pede, mauris et orci nec augue.",
             'tentang_konten_kanan' => "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.\n\nNemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt.",
             'tentang_gambar'       => null,
+            'sejarah_aktif'        => true,
+            'sejarah_judul'        => null,
+            'sejarah_konten'       => null,
+            'sejarah_fase'         => [
+                ['title' => 'Fase Awal', 'desc' => 'Pembentukan dusun-dusun perintis dan penguatan lembaga adat serta musyawarah desa.'],
+                ['title' => 'Fase Pembangunan', 'desc' => 'Penataan infrastruktur jalan desa, irigasi pertanian, dan fasilitas pelayanan warga.'],
+                ['title' => 'Era Digital', 'desc' => 'Transformasi pelayanan surat online, katalog UMKM, pariwisata, dan informasi publik terpadu.'],
+            ],
             'geografis_aktif'      => true,
             'geografis_judul'      => 'Geografis Desa',
             'geografis_konten'     => 'Wilayah desa terdiri dari kawasan permukiman, pertanian, dan perbukitan yang strategis dengan akses jalan utama desa.',
@@ -235,6 +257,94 @@ class PortalSetting extends Model
                 'target_tercapai' => '15 / 18 Tujuan',
                 'prioritas' => 'Desa Layak Air & Ekonomi Merata',
                 'persen' => 78,
+            ],
+        ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getSejarahParagraphs(): array
+    {
+        $raw = trim((string) ($this->sejarah_konten ?? ''));
+        if ($raw === '') {
+            $nama = $this->nama_desa ?: 'Desa';
+            return [
+                "{$nama} bermula dari permukiman agraris masyarakat yang tumbuh di kawasan subur lereng perbukitan dan persawahan. Nilai gotong royong, musyawarah, serta kearifan lokal menjadi fondasi utama kehidupan sosial warga sejak awal berdirinya desa.",
+                "Seiring perkembangan wilayah, masyarakat mulai mengembangkan sektor pertanian terpadu, perkebunan, perikanan, serta kerajinan dan wisata desa yang menjadi penggerak ekonomi keluarga.",
+            ];
+        }
+
+        $parts = preg_split('/\R{2,}/', $raw) ?: [];
+        return array_values(array_filter(array_map('trim', $parts), fn (string $p) => $p !== ''));
+    }
+
+    /**
+     * @return array<int, array{title: string, desc: string}>
+     */
+    public function getSejarahFaseList(): array
+    {
+        $defaults = self::defaults()['sejarah_fase'];
+        $raw = is_array($this->sejarah_fase) ? array_values($this->sejarah_fase) : [];
+
+        $result = [];
+        for ($i = 0; $i < 3; $i++) {
+            $title = trim((string) ($raw[$i]['title'] ?? ''));
+            $desc = trim((string) ($raw[$i]['desc'] ?? ''));
+            $result[] = [
+                'title' => $title !== '' ? $title : $defaults[$i]['title'],
+                'desc'  => $desc !== '' ? $desc : $defaults[$i]['desc'],
+            ];
+        }
+
+        return $result;
+    }
+
+    public function getHeroSlides(): array
+    {
+        $namaDesa = $this->nama_desa ?: 'Desa';
+        $custom = is_array($this->hero_images) ? array_values(array_filter($this->hero_images)) : [];
+
+        if (!empty($custom)) {
+            $slides = [];
+            foreach ($custom as $idx => $path) {
+                if (Str::startsWith($path, ['http://', 'https://', '/'])) {
+                    $src = $path;
+                } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+                    $src = asset('storage/' . ltrim($path, '/'));
+                } else {
+                    continue;
+                }
+                $slides[] = [
+                    'path'   => $path,
+                    'src'    => $src,
+                    'alt'    => 'Foto Hero ' . ($idx + 1) . ' ' . $namaDesa,
+                    'custom' => true,
+                ];
+            }
+            if (!empty($slides)) {
+                return $slides;
+            }
+        }
+
+        return [
+            [
+                'path'   => null,
+                'src'    => asset('images/hero/kantor-desa-eksterior.jpg'),
+                'alt'    => 'Eksterior Bangunan Kantor ' . $namaDesa,
+                'custom' => false,
+            ],
+            [
+                'path'   => null,
+                'src'    => asset('images/hero/pelayanan-kantor.jpg'),
+                'alt'    => 'Suasana Pelayanan Administrasi Kantor ' . $namaDesa,
+                'custom' => false,
+            ],
+            [
+                'path'   => null,
+                'src'    => asset('images/galeri/gotong-royong.jpg'),
+                'alt'    => 'Aktivitas Masyarakat ' . $namaDesa,
+                'custom' => false,
             ],
         ];
     }

@@ -23,6 +23,7 @@ use App\Http\Controllers\KepalaDesa\KadesMvpController;
 use App\Http\Controllers\KepalaDesa\LaporanController as KadesLaporanController;
 use App\Http\Controllers\KepalaDesa\PendudukController as KadesPendudukController;
 use App\Http\Controllers\KepalaDesa\PersetujuanController as KadesPersetujuanController;
+use App\Http\Controllers\KepalaDesa\TandaTanganController as KadesTandaTanganController;
 use App\Http\Controllers\KepalaDesa\TemplateSuratController as KadesTemplateSuratController;
 use App\Http\Controllers\Masyarakat\InfoDesaController;
 use App\Http\Controllers\Masyarakat\PariwisataSayaController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Operator\UmkmController as OperatorUmkmController;
 use App\Http\Controllers\Portal\PublicChatController;
 use App\Http\Controllers\Portal\PublicPortalController;
 use App\Http\Controllers\Sekdes\DashboardController as SekdesDashboardController;
+use App\Http\Controllers\Sekdes\SekdesMvpController;
 use App\Http\Controllers\StorageFileController;
 use App\Http\Controllers\VerifikasiSuratController;
 use App\Models\MadingDesa;
@@ -220,6 +222,10 @@ Route::middleware(['auth:web,admin', 'role:kepala_desa'])->prefix('kepala-desa')
     Route::get('/template-surat', [KadesTemplateSuratController::class, 'index'])->name('template_surat.index');
     Route::get('/template-surat/{id}', [KadesTemplateSuratController::class, 'show'])->name('template_surat.show');
 
+    // Pengaturan Tanda Tangan Elektronik (TTE) oleh Kepala Desa
+    Route::get('/tanda-tangan', [KadesTandaTanganController::class, 'edit'])->name('tanda_tangan.edit');
+    Route::patch('/tanda-tangan', [KadesTandaTanganController::class, 'update'])->name('tanda_tangan.update');
+
     // MVP Modul Tugas Kepala Desa
     Route::get('/keuangan', [KadesMvpController::class, 'keuangan'])->name('keuangan.index');
     Route::get('/pembangunan', [KadesMvpController::class, 'pembangunan'])->name('pembangunan.index');
@@ -270,6 +276,23 @@ Route::middleware(['auth:web,admin', 'role:staf_desa'])->prefix('sekdes')->name(
     Route::get('/template-surat/{id}', [KadesTemplateSuratController::class, 'show'])
         ->middleware('perm:template_surat.view')
         ->name('template_surat.show');
+
+    // MVP Modul Tugas Sekretaris Desa
+    Route::get('/e-office', [SekdesMvpController::class, 'eOffice'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('eoffice.index');
+    Route::get('/perencanaan', [SekdesMvpController::class, 'perencanaan'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('perencanaan.index');
+    Route::get('/ppkd', [SekdesMvpController::class, 'ppkd'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('ppkd.index');
+    Route::get('/kepegawaian', [SekdesMvpController::class, 'kepegawaian'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('kepegawaian.index');
+    Route::get('/laporan-berkala', [SekdesMvpController::class, 'laporanBerkala'])
+        ->middleware('perm:verifikasi_surat.view')
+        ->name('laporan_berkala.index');
 });
 
 // ── Panel Staf Desa (Hak Akses Halaman & Aksi Diatur oleh Admin) ──
