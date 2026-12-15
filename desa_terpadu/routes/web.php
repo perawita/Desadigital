@@ -29,6 +29,7 @@ use App\Http\Controllers\KepalaDesa\TemplateSuratController as KadesTemplateSura
 use App\Http\Controllers\Masyarakat\InfoDesaController;
 use App\Http\Controllers\Masyarakat\PariwisataSayaController;
 use App\Http\Controllers\Masyarakat\PengajuanController;
+use App\Http\Controllers\Masyarakat\ProfilWargaController;
 use App\Http\Controllers\Masyarakat\UmkmSayaController;
 use App\Http\Controllers\Operator\ChatController as OperatorChatController;
 use App\Http\Controllers\Operator\DesaInfoController as OperatorDesaInfoController;
@@ -168,14 +169,25 @@ Route::get('/dashboard', function () {
     }
 
     Auth::shouldUse('web');
+    $user = Auth::guard('web')->user();
     $userId = Auth::guard('web')->id();
     $stats = [
         'total'     => PengajuanSurat::where('id_user', $userId)->count(),
         'disetujui' => PengajuanSurat::where('id_user', $userId)->where('status', 'Disetujui')->count(),
         'menunggu'  => PengajuanSurat::where('id_user', $userId)->where('status', 'Menunggu')->count(),
+        'umkm'      => Umkm::ownedByUser($user)->count(),
     ];
+    $recentApplications = PengajuanSurat::with('jenisSurat')
+        ->where('id_user', $userId)
+        ->latest('tanggal_pengajuan')
+        ->take(4)
+        ->get();
+    $latestAnnouncement = MadingDesa::published()
+        ->orderByDesc('tanggal_terbit')
+        ->orderByDesc('id_mading')
+        ->first();
 
-    return view('dashboard', compact('stats'));
+    return view('dashboard', compact('stats', 'recentApplications', 'latestAnnouncement'));
 })->middleware('auth:web,admin')->name('dashboard');
 
 Route::middleware(['auth:web,admin', 'role:masyarakat'])->prefix('pengajuan')->name('pengajuan.')->group(function () {
@@ -191,14 +203,20 @@ Route::middleware(['auth:web,admin', 'role:masyarakat'])->prefix('pengajuan')->n
 
 Route::middleware(['auth:web,admin', 'role:masyarakat'])->prefix('warga')->name('warga.')->group(function () {
     Route::get('/info-desa', [InfoDesaController::class, 'index'])->name('info-desa');
+    Route::get('/profil', [ProfilWargaController::class, 'index'])->name('profil.index');
+    Route::post('/profil/pelengkapan', [ProfilWargaController::class, 'storePelengkapan'])->name('profil.pelengkapan.store');
 
     // UMKM milik masyarakat (berdasarkan nama & NIK)
     Route::get('/umkm-saya', [UmkmSayaController::class, 'index'])->name('umkm.index');
+    Route::get('/umkm-saya/create', [UmkmSayaController::class, 'create'])->name('umkm.create');
+    Route::post('/umkm-saya', [UmkmSayaController::class, 'store'])->name('umkm.store');
     Route::get('/umkm-saya/{id}/edit', [UmkmSayaController::class, 'edit'])->whereNumber('id')->name('umkm.edit');
     Route::put('/umkm-saya/{id}', [UmkmSayaController::class, 'update'])->whereNumber('id')->name('umkm.update');
 
     // Pariwisata yang dikelola masyarakat (berdasarkan nama & NIK)
     Route::get('/pariwisata-saya', [PariwisataSayaController::class, 'index'])->name('pariwisata.index');
+    Route::get('/pariwisata-saya/create', [PariwisataSayaController::class, 'create'])->name('pariwisata.create');
+    Route::post('/pariwisata-saya', [PariwisataSayaController::class, 'store'])->name('pariwisata.store');
     Route::get('/pariwisata-saya/{id}/edit', [PariwisataSayaController::class, 'edit'])->whereNumber('id')->name('pariwisata.edit');
     Route::put('/pariwisata-saya/{id}', [PariwisataSayaController::class, 'update'])->whereNumber('id')->name('pariwisata.update');
 });

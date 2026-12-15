@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\AdminUser;
 use App\Models\JenisSurat;
+use App\Models\LaporanDataKurang;
 use App\Models\Penduduk;
 use App\Models\PengajuanSurat;
 use App\Models\PerangkatDesa;
 use App\Models\TemplateSurat;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\MockDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -55,6 +57,102 @@ class PortalDanPengajuanTest extends TestCase
         $this->get('/dashboard')->assertRedirect(route('login'));
         $this->get('/pengajuan')->assertRedirect(route('login'));
         $this->get('/admin/dashboard')->assertRedirect(route('login'));
+    }
+
+    public function test_pengajuan_summary_hierarchy_and_demo_family_data_render(): void
+    {
+        $this->seed(MockDemoSeeder::class);
+
+        $resident = Penduduk::where('no_nik', '3201010101900001')->firstOrFail();
+
+        $this->actingAs($resident->user)
+            ->get('/pengajuan/create')
+            ->assertOk()
+            ->assertSee('Ringkasan Data Warga')
+            ->assertSee('Data Diri & Keluarga Lengkap')
+            ->assertSee('Anggota Keluarga')
+            ->assertSee('4 Orang')
+            ->assertSee('Nabila Pratama')
+            ->assertSee('Raka Pratama')
+            ->assertSee('3. Lampiran dan kirim');
+
+        $this->get(route('warga.profil.index'))
+            ->assertOk()
+            ->assertSee('Profil Saya')
+            ->assertSee('Informasi Keluarga (KK)')
+            ->assertSee('Ananda Pratama')
+            ->assertSee('Daftar Anggota Keluarga')
+            ->assertSee('Laporkan data yang salah')
+            ->assertSee('Ajukan Perbaikan Data');
+
+        $application = PengajuanSurat::where('id_user', $resident->user->id_user)
+            ->where('keperluan', 'like', '[DEMO]%')
+            ->firstOrFail();
+
+        $this->get(route('pengajuan.show', $application->id_pengajuan_surat))
+            ->assertOk()
+            ->assertSee('Detail Pengajuan Surat')
+            ->assertSee('Informasi Pengajuan')
+            ->assertSee('Proses Pengajuan')
+            ->assertSee('Timeline Pengajuan')
+            ->assertSee('Dokumen Lampiran')
+            ->assertSee('Data lengkap pemohon dan persyaratan surat');
+
+        $indexResponse = $this->get(route('pengajuan.index'))
+            ->assertOk()
+            ->assertSee('Ajukan Surat Baru')
+            ->assertSee('Data diri warga')
+            ->assertSee($resident->no_nik)
+            ->assertSee($resident->no_kk)
+            ->assertSee('Dokumen tambahan sesuai jenis surat')
+            ->assertDontSee('surat-preview-button')
+            ->assertSee('surat-preview-inline')
+            ->assertSee('surat-preview-paper')
+            ->assertSee('surat-requirements-list')
+            ->assertSee('Riwayat Pengajuan Anda')
+            ->assertSee('Status Pengajuan')
+            ->assertSee('Lihat semua');
+        $indexHtml = $indexResponse->getContent();
+        $this->assertLessThan(
+            strpos($indexHtml, 'id="surat-preview-inline"'),
+            strpos($indexHtml, 'id="application-status-title"')
+        );
+
+        $jenisSurat = JenisSurat::where('kode_surat', 'SKD')->firstOrFail();
+        $templateResponse = $this->get(route('pengajuan.template', ['jenisSuratId' => $jenisSurat->id_jenis_surat]))
+            ->assertOk()
+            ->assertJsonPath('found', true)
+            ->assertJsonPath('kode_surat', 'SKD')
+            ->assertJsonPath('persyaratan', '3. Surat pengantar dari RT/RW setempat');
+        $this->assertStringContainsString('{$nama}', $templateResponse->json('isi_surat'));
+
+        $this->get(route('pengajuan.create', ['jenis_surat_id' => $jenisSurat->id_jenis_surat]))
+            ->assertOk()
+            ->assertSee(
+                'value="' . $jenisSurat->id_jenis_surat . '" data-kode="' . strtoupper($jenisSurat->kode_surat) . '" selected',
+                false
+            );
+    }
+
+    public function test_profile_page_handles_unlinked_citizen_accounts(): void
+    {
+        $user = User::create([
+            'name'     => 'Warga Belum Tertaut',
+            'email'    => 'warga.belum.tertaut@desa.com',
+            'password' => Hash::make('password123'),
+            'role'     => 'masyarakat',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('warga.profil.index'))
+            ->assertOk()
+            ->assertSee('Data warga belum tertaut')
+            ->assertSee('Hubungi Admin Desa');
+
+        $this->get(route('pengajuan.index'))
+            ->assertOk()
+            ->assertSee('Akun belum tertaut dengan data warga')
+            ->assertDontSee('Data diri warga');
     }
 
     public function test_citizen_pin_verification_creation_and_login_flow(): void
@@ -120,7 +218,10 @@ class PortalDanPengajuanTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Selamat Datang, Siti Aminah!')
             ->assertSee('5201020304050001')
-            ->assertSee('Ajukan Surat Baru');
+            ->assertSee('Ajukan Surat Baru')
+            ->assertSee('Aktivitas Pengajuan')
+            ->assertSee('Pengumuman Desa')
+            ->assertSee('Akses Layanan');
     }
 
     public function test_pindah_resident_and_wrong_pin_lockout_are_blocked(): void
@@ -170,6 +271,7 @@ class PortalDanPengajuanTest extends TestCase
 
         $penduduk = Penduduk::create([
             'no_nik'            => '5201020304050004',
+            'no_kk'             => '5201020304050001',
             'nama'              => 'Ahmad Fauzi',
             'tempat_lahir'      => 'Dompu',
             'tgl_lahir'         => '1992-05-10',
@@ -197,6 +299,54 @@ class PortalDanPengajuanTest extends TestCase
 
         $this->actingAs($user);
 
+        $this->get('/pengajuan/create')
+            ->assertOk()
+            ->assertSee('Preview Data Diri')
+            ->assertSee('Data Diri (KTP)')
+            ->assertSee('Kartu Keluarga')
+            ->assertSee('preview-panel-kk', false)
+            ->assertSee('Bukan Dokumen Resmi')
+            ->assertSee('Anggota Keluarga')
+            ->assertSee('Gol. Darah')
+            ->assertSee('Dusun')
+            ->assertSee('Karombo Barat')
+            ->assertSee('Kecamatan')
+            ->assertSee('Pekat')
+            ->assertSee('preview-data-nama', false)
+            ->assertSee('preview-data-no-kk', false)
+            ->assertSee('upload-image-preview-dialog', false)
+            ->assertSee('upload-image-preview-close', false)
+            ->assertSee('5201020304050001')
+            ->assertSee('Ahmad Fauzi');
+
+        $storedKtp = UploadedFile::fake()->image('ktp.jpg')->store('pelengkapan-data', 'public');
+        LaporanDataKurang::create([
+            'id_user'           => $user->id_user,
+            'id_penduduk'       => $penduduk->id_penduduk,
+            'dokumen_pendukung' => [$storedKtp],
+            'catatan_warga'     => 'Dokumen KTP untuk pelengkapan data.',
+        ]);
+
+        $uploadPage = $this->get('/pengajuan/create')
+            ->assertOk()
+            ->assertSee('Preview Dokumen Tersimpan')
+            ->assertSee('selected-documents-section', false)
+            ->assertSee('Dokumen yang dipilih', false)
+            ->assertSee('id="data-fields" disabled', false)
+            ->assertSee('id="submit-fields" disabled', false)
+            ->assertSee('role="button" tabindex="-1" aria-disabled="true"', false)
+            ->assertSee('data-existing-image-preview', false)
+            ->assertSee(Storage::disk('public')->url($storedKtp), false);
+        $uploadMarkup = $uploadPage->getContent();
+        self::assertLessThan(
+            strpos($uploadMarkup, 'id="upload-area"'),
+            strpos($uploadMarkup, 'Preview Dokumen Tersimpan')
+        );
+        self::assertLessThan(
+            strpos($uploadMarkup, 'id="upload-area"'),
+            strpos($uploadMarkup, 'id="jenis-surat-select"')
+        );
+
         // Check SKD valid (address derived from dusun/desa/kecamatan fallback)
         $this->getJson("/pengajuan/check/{$skd->id_jenis_surat}")
             ->assertStatus(200)
@@ -208,25 +358,39 @@ class PortalDanPengajuanTest extends TestCase
             ->assertJson(['valid' => false, 'kode_surat' => 'SKBK']);
 
         // Check template endpoint when active template exists
-        TemplateSurat::create([
-            'id_jenis_surat' => $skd->id_jenis_surat,
+        TemplateSurat::where('id_jenis_surat', $skd->id_jenis_surat)
+            ->where('status', 'Aktif')
+            ->firstOrFail()
+            ->update([
             'judul_surat'    => 'SURAT KETERANGAN DOMISILI',
             'isi_pembuka'    => 'Yang bertanda tangan di bawah ini menerangkan bahwa {$nama} ...',
             'isi_penutup'    => 'Demikian untuk {$keperluan}.',
-            'persyaratan'    => "Fotokopi KTP\nFotokopi KK",
-            'status'         => 'Aktif',
+            'persyaratan'    => "Fotokopi KTP dan KK\nSurat pengantar RT",
         ]);
 
         $this->getJson("/pengajuan/template/{$skd->id_jenis_surat}")
             ->assertStatus(200)
-            ->assertJson(['found' => true, 'judul_surat' => 'SURAT KETERANGAN DOMISILI']);
+            ->assertJson([
+                'found'       => true,
+                'judul_surat' => 'SURAT KETERANGAN DOMISILI',
+                'persyaratan' => 'Surat pengantar RT',
+            ]);
 
         // Server-side block on ineligible SKBK submit
         $this->post('/pengajuan', [
             'id_jenis_surat'   => $skbk->id_jenis_surat,
             'keperluan'        => 'Keperluan nikah',
+            'nik'              => '5201020304050004',
+            'no_kk'            => '5201020304050001',
             'file_persyaratan' => [UploadedFile::fake()->create('ktp.pdf', 100, 'application/pdf')],
         ])->assertRedirect()->assertSessionHas('error');
+
+        $this->post('/pengajuan', [
+            'id_jenis_surat' => $skd->id_jenis_surat,
+            'keperluan'      => 'Persyaratan melamar kerja',
+            'nik'            => '5201020304050004',
+            'no_kk'          => '5201020304050001',
+        ])->assertSessionHasErrors('file_persyaratan');
 
         // Store valid single-file SKD submission
         $this->post('/pengajuan', [
@@ -234,6 +398,7 @@ class PortalDanPengajuanTest extends TestCase
             'keperluan'        => 'Persyaratan melamar kerja di Dompu',
             'nama'             => 'Ahmad Fauzi',
             'nik'              => '5201020304050004',
+            'no_kk'            => '5201020304050001',
             'file_persyaratan' => [UploadedFile::fake()->create('ktp.pdf', 100, 'application/pdf')],
         ])->assertRedirect(route('pengajuan.index'));
 
@@ -242,12 +407,22 @@ class PortalDanPengajuanTest extends TestCase
         $this->assertSame('Menunggu', $pengajuan->status);
         Storage::disk('public')->assertExists($pengajuan->file_persyaratan);
 
+        TemplateSurat::where('id_jenis_surat', $skd->id_jenis_surat)
+            ->update(['persyaratan' => "Fotokopi KTP\nFotokopi KK"]);
+        $this->post('/pengajuan', [
+            'id_jenis_surat' => $skd->id_jenis_surat,
+            'keperluan'      => 'Pembaruan data domisili',
+            'nik'            => '5201020304050004',
+            'no_kk'          => '5201020304050001',
+        ])->assertRedirect(route('pengajuan.index'));
+
         // Multi-file SKM bundles into .zip and records death + reporter metadata
         $this->post('/pengajuan', [
             'id_jenis_surat'    => $skm->id_jenis_surat,
             'keperluan'         => 'Urus akta kematian keluarga',
             'nama'              => 'Almarhum Budi',
             'nik'               => '5201020304050099',
+            'no_kk'             => '5201020304050001',
             'kematian_hari'     => 'Senin',
             'kematian_tanggal'  => '2026-01-12',
             'kematian_tempat'   => 'RSUD Dompu',

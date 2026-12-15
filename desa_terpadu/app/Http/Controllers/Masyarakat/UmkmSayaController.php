@@ -18,6 +18,80 @@ class UmkmSayaController extends Controller
         return view('masyarakat.umkm.index', compact('umkms'));
     }
 
+    public function create()
+    {
+        $user = Auth::guard('web')->user();
+        if (!$user->penduduk) {
+            return redirect()->route('warga.umkm.index')
+                ->with('error', 'Akun Anda belum tertaut dengan data NIK penduduk. Hubungi Operator/Admin Desa.');
+        }
+
+        return view('masyarakat.umkm.create', ['penduduk' => $user->penduduk]);
+    }
+
+    public function store(Request $request)
+    {
+        $user = Auth::guard('web')->user();
+        $penduduk = $user->penduduk;
+        if (!$penduduk) {
+            return redirect()->route('warga.umkm.index')
+                ->with('error', 'Akun Anda belum tertaut dengan data NIK penduduk.');
+        }
+
+        $validated = $request->validate([
+            'nama_usaha'          => 'required|string|max:150',
+            'kategori'            => 'nullable|string|max:80',
+            'lokasi'              => 'required|string|max:255',
+            'kontak_penjual'      => 'required|string|max:100',
+            'deskripsi'           => 'nullable|string|max:3000',
+            'produk_nama'         => 'nullable|array',
+            'produk_nama.*'       => 'nullable|string|max:150',
+            'produk_harga'        => 'nullable|array',
+            'produk_harga.*'      => 'nullable|string|max:80',
+            'produk_deskripsi'    => 'nullable|array',
+            'produk_deskripsi.*'  => 'nullable|string|max:300',
+            'galeri_baru'         => 'nullable|array',
+            'galeri_baru.*'       => 'image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $produkList = [];
+        foreach ($request->input('produk_nama', []) as $idx => $namaProduk) {
+            $nama = trim((string) $namaProduk);
+            if ($nama === '') {
+                continue;
+            }
+            $produkList[] = [
+                'nama'      => $nama,
+                'harga'     => trim((string) ($request->input('produk_harga.' . $idx) ?? '')),
+                'deskripsi' => trim((string) ($request->input('produk_deskripsi.' . $idx) ?? '')),
+            ];
+        }
+
+        $galeri = [];
+        if ($request->hasFile('galeri_baru')) {
+            foreach ($request->file('galeri_baru') as $file) {
+                $galeri[] = $file->store('umkm/galeri', 'public');
+            }
+        }
+
+        Umkm::create([
+            'id_penduduk'    => $penduduk->id_penduduk,
+            'nama_usaha'     => $validated['nama_usaha'],
+            'kategori'       => $validated['kategori'] ?? null,
+            'pemilik_nama'   => $penduduk->nama,
+            'pemilik_nik'    => $penduduk->no_nik,
+            'lokasi'         => $validated['lokasi'],
+            'kontak_penjual' => $validated['kontak_penjual'],
+            'deskripsi'      => $validated['deskripsi'] ?? null,
+            'produk'         => $produkList,
+            'galeri'         => $galeri,
+            'is_published'   => false,
+        ]);
+
+        return redirect()->route('warga.umkm.index')
+            ->with('success', 'Pengajuan UMKM baru berhasil dikirim dan menunggu verifikasi Operator Desa untuk dipublikasikan.');
+    }
+
     public function edit(int $id)
     {
         $user = Auth::guard('web')->user();

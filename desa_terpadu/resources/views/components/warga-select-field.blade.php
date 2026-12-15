@@ -7,6 +7,7 @@
     'customPlaceholder' => 'Ketik nilai sendiri...',
     'class' => 'f-input',
     'required' => false,
+    'labelId' => null,
 ])
 
 @php
@@ -31,6 +32,7 @@
 
     <select id="{{ $fieldId }}_select"
             class="{{ $class }}"
+            @if($labelId) aria-labelledby="{{ $labelId }}" @else aria-label="{{ $placeholder }}" @endif
             onchange="window.onWargaComboSelect('{{ $fieldId }}', this.value)">
         <option value="">-- {{ $placeholder }} --</option>
         @foreach($options as $opt)
@@ -42,6 +44,7 @@
     <input type="text"
            id="{{ $fieldId }}_custom"
            class="{{ $class }}"
+           @if($labelId) aria-labelledby="{{ $labelId }}" @else aria-label="{{ $customPlaceholder }}" @endif
            value="{{ $isCustom ? $val : '' }}"
            placeholder="{{ $customPlaceholder }}"
            style="margin-top:6px;display:{{ $isCustom ? 'block' : 'none' }}"

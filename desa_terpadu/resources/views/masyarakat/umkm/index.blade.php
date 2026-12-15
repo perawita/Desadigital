@@ -5,13 +5,17 @@
     @if(session('success'))
         <div class="alert-success">{{ session('success') }}</div>
     @endif
+    @if(session('error'))
+        <div class="alert-error">{{ session('error') }}</div>
+    @endif
 
     <div class="g-card">
         <div class="g-card-header">
             <div>
                 <h3>UMKM Milik Saya</h3>
-                <p>Anda dapat mengelola informasi usaha, lokasi, kontak, produk, dan galeri untuk UMKM yang terdaftar atas nama &amp; NIK Anda.</p>
+                <p>Anda dapat mengajukan UMKM baru serta mengelola informasi usaha, lokasi, kontak, produk, dan galeri Anda.</p>
             </div>
+            <a href="{{ route('warga.umkm.create') }}" class="btn btn-yellow btn-sm">+ Ajukan UMKM Baru</a>
         </div>
 
         <div class="table-responsive">

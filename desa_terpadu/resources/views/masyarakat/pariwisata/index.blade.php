@@ -5,13 +5,17 @@
     @if(session('success'))
         <div class="alert-success">{{ session('success') }}</div>
     @endif
+    @if(session('error'))
+        <div class="alert-error">{{ session('error') }}</div>
+    @endif
 
     <div class="g-card">
         <div class="g-card-header">
             <div>
                 <h3>Pariwisata yang Saya Kelola</h3>
-                <p>Anda dapat mengelola destinasi pariwisata yang terdaftar atas nama &amp; NIK Anda sebagai pengelola.</p>
+                <p>Anda dapat mengajukan destinasi pariwisata baru dan mengelola destinasi yang terdaftar atas nama &amp; NIK Anda.</p>
             </div>
+            <a href="{{ route('warga.pariwisata.create') }}" class="btn btn-yellow btn-sm">+ Ajukan Pariwisata Baru</a>
         </div>
 
         <div class="table-responsive">
