@@ -15,17 +15,35 @@ class PariwisataController extends Controller
     {
         $portal = PortalSetting::getSettings();
         $search = trim((string) $request->query('q', ''));
-        $pariwisatas = Pariwisata::when($search !== '', function ($q) use ($search) {
+        $kategori = trim((string) $request->query('kategori', ''));
+        $sort = trim((string) $request->query('sort', 'terbaru'));
+
+        $query = Pariwisata::when($search !== '', function ($q) use ($search) {
             $q->where(function ($sub) use ($search) {
                 $sub->where('nama_wisata', 'like', "%{$search}%")
                     ->orWhere('pengelola_nama', 'like', "%{$search}%")
                     ->orWhere('lokasi', 'like', "%{$search}%");
             });
-        })->latest('id_pariwisata')->paginate(15)->withQueryString();
+        })->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori));
+
+        match ($sort) {
+            'nama'    => $query->orderBy('nama_wisata'),
+            'terlama' => $query->oldest('id_pariwisata'),
+            default   => $query->latest('id_pariwisata'),
+        };
+
+        $pariwisatas = $query->paginate(15)->withQueryString();
+        $heroDestinations = Pariwisata::latest('id_pariwisata')->get()->map(fn (Pariwisata $w) => $w->toShowcasePayload());
+
+        $kategoris = Pariwisata::whereNotNull('kategori')
+            ->where('kategori', '!=', '')
+            ->distinct()
+            ->orderBy('kategori')
+            ->pluck('kategori');
 
         $penduduks = Penduduk::orderBy('nama')->get(['id_penduduk', 'nama', 'no_nik']);
 
-        return view('operator.pariwisata.index', compact('portal', 'pariwisatas', 'search', 'penduduks'));
+        return view('operator.pariwisata.index', compact('portal', 'pariwisatas', 'heroDestinations', 'kategoris', 'search', 'kategori', 'sort', 'penduduks'));
     }
 
     public function create()
@@ -47,19 +65,33 @@ class PariwisataController extends Controller
             }
         }
 
+        $videoPath = null;
+        if ($request->hasFile('video_file')) {
+            $videoPath = $request->file('video_file')->store('pariwisata/video', 'public');
+        } elseif (!empty($validated['video_url'])) {
+            $videoPath = trim((string) $validated['video_url']);
+        }
+
         Pariwisata::create([
-            'id_penduduk'      => $penduduk?->id_penduduk,
-            'nama_wisata'      => $validated['nama_wisata'],
-            'kategori'         => $validated['kategori'] ?? null,
-            'pengelola_nama'   => $penduduk?->nama ?? $validated['pengelola_nama'],
-            'pengelola_nik'    => $penduduk?->no_nik ?? $validated['pengelola_nik'],
-            'lokasi'           => $validated['lokasi'],
-            'kontak_pengelola' => $validated['kontak_pengelola'] ?? null,
-            'jam_buka'         => $validated['jam_buka'] ?? null,
-            'harga_tiket'      => $validated['harga_tiket'] ?? null,
-            'deskripsi'        => $validated['deskripsi'] ?? null,
-            'galeri'           => $galeri,
-            'is_published'     => $request->boolean('is_published', true),
+            'id_penduduk'       => $penduduk?->id_penduduk,
+            'nama_wisata'       => $validated['nama_wisata'],
+            'kategori'          => $validated['kategori'] ?? null,
+            'pengelola_nama'    => $penduduk?->nama ?? $validated['pengelola_nama'],
+            'pengelola_nik'     => $penduduk?->no_nik ?? $validated['pengelola_nik'],
+            'lokasi'            => $validated['lokasi'],
+            'kontak_pengelola'  => $validated['kontak_pengelola'] ?? null,
+            'jam_buka'          => $validated['jam_buka'] ?? null,
+            'harga_tiket'       => $validated['harga_tiket'] ?? null,
+            'deskripsi_singkat' => $validated['deskripsi_singkat'] ?? null,
+            'deskripsi'         => $validated['deskripsi'] ?? null,
+            'sejarah'           => $validated['sejarah'] ?? null,
+            'daya_tarik'        => $validated['daya_tarik'] ?? null,
+            'fasilitas'         => $validated['fasilitas'] ?? null,
+            'galeri'            => $galeri,
+            'video_url'         => $videoPath,
+            'latitude'          => $validated['latitude'] ?? null,
+            'longitude'         => $validated['longitude'] ?? null,
+            'is_published'      => $request->boolean('is_published', true),
         ]);
 
         return redirect()->route('operator.pariwisata.index')
@@ -98,19 +130,41 @@ class PariwisataController extends Controller
             }
         }
 
+        $videoPath = $pariwisata->video_url;
+        if ($request->boolean('hapus_video') && $videoPath && !str_starts_with($videoPath, 'http')) {
+            Storage::disk('public')->delete($videoPath);
+            $videoPath = null;
+        }
+        if ($request->hasFile('video_file')) {
+            if ($videoPath && !str_starts_with($videoPath, 'http')) {
+                Storage::disk('public')->delete($videoPath);
+            }
+            $videoPath = $request->file('video_file')->store('pariwisata/video', 'public');
+        } elseif ($request->has('video_url')) {
+            $trimmedVideo = trim((string) ($validated['video_url'] ?? ''));
+            $videoPath = $trimmedVideo !== '' ? $trimmedVideo : ($request->boolean('hapus_video') ? null : $videoPath);
+        }
+
         $pariwisata->update([
-            'id_penduduk'      => $penduduk?->id_penduduk,
-            'nama_wisata'      => $validated['nama_wisata'],
-            'kategori'         => $validated['kategori'] ?? null,
-            'pengelola_nama'   => $penduduk?->nama ?? $validated['pengelola_nama'],
-            'pengelola_nik'    => $penduduk?->no_nik ?? $validated['pengelola_nik'],
-            'lokasi'           => $validated['lokasi'],
-            'kontak_pengelola' => $validated['kontak_pengelola'] ?? null,
-            'jam_buka'         => $validated['jam_buka'] ?? null,
-            'harga_tiket'      => $validated['harga_tiket'] ?? null,
-            'deskripsi'        => $validated['deskripsi'] ?? null,
-            'galeri'           => $galeri,
-            'is_published'     => $request->boolean('is_published'),
+            'id_penduduk'       => $penduduk?->id_penduduk,
+            'nama_wisata'       => $validated['nama_wisata'],
+            'kategori'          => $validated['kategori'] ?? null,
+            'pengelola_nama'    => $penduduk?->nama ?? $validated['pengelola_nama'],
+            'pengelola_nik'     => $penduduk?->no_nik ?? $validated['pengelola_nik'],
+            'lokasi'            => $validated['lokasi'],
+            'kontak_pengelola'  => $validated['kontak_pengelola'] ?? null,
+            'jam_buka'          => $validated['jam_buka'] ?? null,
+            'harga_tiket'       => $validated['harga_tiket'] ?? null,
+            'deskripsi_singkat' => $validated['deskripsi_singkat'] ?? null,
+            'deskripsi'         => $validated['deskripsi'] ?? null,
+            'sejarah'           => $validated['sejarah'] ?? null,
+            'daya_tarik'        => $validated['daya_tarik'] ?? null,
+            'fasilitas'         => $validated['fasilitas'] ?? null,
+            'galeri'            => $galeri,
+            'video_url'         => $videoPath,
+            'latitude'          => $validated['latitude'] ?? null,
+            'longitude'         => $validated['longitude'] ?? null,
+            'is_published'      => $request->boolean('is_published'),
         ]);
 
         return redirect()->route('operator.pariwisata.index')
@@ -140,19 +194,27 @@ class PariwisataController extends Controller
     private function validatePariwisata(Request $request): array
     {
         return $request->validate([
-            'id_penduduk'      => 'nullable|integer',
-            'nama_wisata'      => 'required|string|max:150',
-            'kategori'         => 'nullable|string|max:80',
-            'pengelola_nama'   => 'required|string|max:150',
-            'pengelola_nik'    => 'required|string|max:32',
-            'lokasi'           => 'required|string|max:255',
-            'kontak_pengelola' => 'nullable|string|max:100',
-            'jam_buka'         => 'nullable|string|max:100',
-            'harga_tiket'      => 'nullable|string|max:100',
-            'deskripsi'        => 'nullable|string|max:3000',
-            'galeri_baru'      => 'nullable|array',
-            'galeri_baru.*'    => 'image|mimes:jpg,jpeg,png,webp|max:2048',
-            'hapus_galeri'     => 'nullable|array',
+            'id_penduduk'       => 'nullable|integer',
+            'nama_wisata'       => 'required|string|max:150',
+            'kategori'          => 'nullable|string|max:80',
+            'pengelola_nama'    => 'required|string|max:150',
+            'pengelola_nik'     => 'required|string|max:32',
+            'lokasi'            => 'required|string|max:255',
+            'kontak_pengelola'  => 'nullable|string|max:100',
+            'jam_buka'          => 'nullable|string|max:100',
+            'harga_tiket'       => 'nullable|string|max:100',
+            'deskripsi_singkat' => 'nullable|string|max:400',
+            'deskripsi'         => 'nullable|string|max:5000',
+            'sejarah'           => 'nullable|string|max:4000',
+            'daya_tarik'        => 'nullable|string|max:3000',
+            'fasilitas'         => 'nullable|string|max:2000',
+            'video_url'         => 'nullable|string|max:500',
+            'video_file'        => 'nullable|file|mimetypes:video/mp4,video/webm|max:20480',
+            'latitude'          => 'nullable|numeric|between:-90,90',
+            'longitude'         => 'nullable|numeric|between:-180,180',
+            'galeri_baru'       => 'nullable|array',
+            'galeri_baru.*'     => 'image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hapus_galeri'      => 'nullable|array',
         ]);
     }
 

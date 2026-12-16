@@ -16,34 +16,47 @@ class UmkmController extends Controller
         $portal = PortalSetting::getSettings();
         $search = trim((string) $request->query('q', ''));
         $kategori = trim((string) $request->query('kategori', ''));
+        $sort = trim((string) $request->query('sort', 'terbaru'));
 
-        $umkms = Umkm::when($search !== '', function ($q) use ($search) {
+        $query = Umkm::when($search !== '', function ($q) use ($search) {
             $q->where(function ($sub) use ($search) {
                 $sub->where('nama_usaha', 'like', "%{$search}%")
                     ->orWhere('pemilik_nama', 'like', "%{$search}%")
-                    ->orWhere('lokasi', 'like', "%{$search}%");
+                    ->orWhere('lokasi', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%")
+                    ->orWhere('produk', 'like', "%{$search}%");
             });
-        })
-            ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori))
-            ->latest('id_umkm')
-            ->paginate(15)
-            ->withQueryString();
+        })->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori));
+
+        match ($sort) {
+            'nama'    => $query->orderBy('nama_usaha'),
+            'terlama' => $query->oldest('id_umkm'),
+            default   => $query->latest('id_umkm'),
+        };
+
+        $umkms = $query->paginate(15)->withQueryString();
+        $featuredUmkms = $umkms->getCollection()->values()->map(function (Umkm $u, int $idx) {
+            $payload = $u->toShowcasePayload($idx);
+            $payload['model'] = $u;
+            return $payload;
+        });
 
         $kategoris = Umkm::whereNotNull('kategori')
             ->where('kategori', '!=', '')
             ->distinct()
+            ->orderBy('kategori')
             ->pluck('kategori');
 
         $penduduks = Penduduk::orderBy('nama')->get(['id_penduduk', 'nama', 'no_nik']);
 
-        return view('operator.umkm.index', compact('portal', 'umkms', 'search', 'kategori', 'kategoris', 'penduduks'));
+        return view('operator.umkm.index', compact('portal', 'umkms', 'featuredUmkms', 'search', 'kategori', 'sort', 'kategoris', 'penduduks'));
     }
 
     public function create()
     {
         $penduduks = Penduduk::orderBy('nama')->get(['id_penduduk', 'nama', 'no_nik']);
 
-        return view('operator.umkm.form', ['umkm' => new Umkm(['is_published' => true]), 'penduduks' => $penduduks]);
+        return view('operator.umkm.form', ['umkm' => new Umkm(['is_published' => true, 'is_unggulan' => true]), 'penduduks' => $penduduks]);
     }
 
     public function store(Request $request)
@@ -70,6 +83,7 @@ class UmkmController extends Controller
             'produk'         => $this->extractProduk($request),
             'galeri'         => $galeri,
             'is_published'   => $request->boolean('is_published', true),
+            'is_unggulan'    => $request->boolean('is_unggulan'),
         ]);
 
         return redirect()->route('operator.umkm.index')
@@ -120,6 +134,7 @@ class UmkmController extends Controller
             'produk'         => $this->extractProduk($request),
             'galeri'         => $galeri,
             'is_published'   => $request->boolean('is_published'),
+            'is_unggulan'    => $request->boolean('is_unggulan'),
         ]);
 
         return redirect()->route('operator.umkm.index')

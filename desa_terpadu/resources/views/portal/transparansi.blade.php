@@ -6,7 +6,9 @@
 @php
     $stats = $indeksDesa ?? [];
     $penduduk = $stats['penduduk'] ?? ['total' => 0, 'kk' => 0, 'laki' => 0, 'perempuan' => 0];
-    $apbdes = $stats['apbdes'] ?? ['tahun' => date('Y'), 'pendapatan' => 'Rp 2,45 M', 'belanja' => 'Rp 2,11 M', 'realisasi' => 86];
+    $apbdes = $stats['apbdes'] ?? ['tahun' => (int) date('Y'), 'pendapatan' => 'Rp 2,45 M', 'belanja' => 'Rp 2,11 M', 'realisasi' => 86];
+    $apbdesPerTahun = $stats['apbdes_per_tahun'] ?? [$apbdes['tahun'] => $apbdes];
+    $activeApbdesYear = (int) ($apbdes['tahun'] ?? array_key_first($apbdesPerTahun));
     $stunting = $stats['stunting'] ?? ['balita' => 142, 'kasus' => 4, 'prevalensi' => '2,8%', 'cakupan_gizi' => 98];
     $bansos = $stats['bansos'] ?? ['total_kpm' => 128, 'blt_dd' => 42, 'pkh_bpnt' => 86, 'tersalur' => 94];
     $idm = $stats['idm'] ?? ['skor' => '0,8420', 'status' => 'Desa Mandiri', 'iks' => '0,89', 'ike' => '0,82', 'ikl' => '0,81', 'persen' => 84];
@@ -29,14 +31,14 @@
     $bltPct = round(($bltCount / $kpmTotal) * 100);
     $pkhPct = 100 - $bltPct;
 
-    $apbdesPendapatanItems = [
+    $defaultPendapatanItems = [
         ['label' => 'Dana Desa (APBN)', 'ringkas' => 'Rp 1,18 M', 'nominal' => 'Rp 1.180.000.000', 'persen' => 48, 'color' => 'bg-[#008035]'],
         ['label' => 'Alokasi Dana Desa (ADD)', 'ringkas' => 'Rp 640 Jt', 'nominal' => 'Rp 640.000.000', 'persen' => 26, 'color' => 'bg-[#006B2C]'],
         ['label' => 'Pendapatan Asli Desa (BUMDes)', 'ringkas' => 'Rp 450 Jt', 'nominal' => 'Rp 450.000.000', 'persen' => 18, 'color' => 'bg-[#FEC700]'],
-        ['label' => 'Bagi Hasil Pajak & Retribusi', 'ringkas' => 'Rp 180 Jt', 'nominal' => 'Rp 180.000.000', 'persen' => 8, 'color' => 'bg-[#FEC700]'],
+        ['label' => 'Bagi Hasil Pajak & Retribusi', 'ringkas' => 'Rp 180 Jt', 'nominal' => 'Rp 180.000.000', 'persen' => 8, 'color' => 'bg-amber-300'],
     ];
 
-    $apbdesBelanjaItems = [
+    $defaultBelanjaItems = [
         ['label' => 'Pembangunan Infrastruktur & Fasilitas Desa', 'ringkas' => 'Rp 920 Jt', 'persen' => 89],
         ['label' => 'Penyelenggaraan Pemerintahan & Layanan', 'ringkas' => 'Rp 610 Jt', 'persen' => 88],
         ['label' => 'Pemberdayaan Ekonomi & UMKM Warga', 'ringkas' => 'Rp 360 Jt', 'persen' => 82],
@@ -74,14 +76,6 @@
     ]"
     :flush-bottom="true"
 >
-    <x-slot:aside>
-        <div class="inline-flex flex-col lg:items-end rounded-2xl bg-white/[0.08] backdrop-blur-md px-5 py-3.5 lg:text-right shadow-[0_10px_28px_-8px_rgba(0,0,0,0.28)]">
-            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FEC700]/90">Status Kemajuan Desa</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mt-0.5">{{ $idm['status'] }}</p>
-            <p class="text-xs font-mono text-white/75 mt-0.5">Skor IDM {{ $idm['skor'] }} &middot; SDGs {{ $sdgs['skor'] }}</p>
-        </div>
-    </x-slot:aside>
-
     <x-slot:bottom>
         <nav data-transparansi-nav aria-label="Navigasi bagian transparansi" class="py-3.5 border-t border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
             @foreach([
@@ -120,13 +114,13 @@
 
             <div class="rounded-2xl bg-white p-5 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)]">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-slate-500">Serapan APBDes {{ $apbdes['tahun'] }}</span>
+                    <span class="text-xs font-bold text-slate-500">Serapan APBDes <span data-apbdes-card-year>{{ $apbdes['tahun'] }}</span></span>
                     <span class="text-[11px] font-semibold text-[#006B2C] bg-[#F6FBF7] px-2 py-0.5 rounded-md border border-slate-200/80">Berjalan Baik</span>
                 </div>
-                <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-2 tabular-nums">
+                <p data-apbdes-card-pct class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-2 tabular-nums">
                     {{ $apbdes['realisasi'] }}%
                 </p>
-                <p class="text-xs text-slate-500 mt-1">{{ $apbdes['belanja'] }} terpakai dari {{ $apbdes['pendapatan'] }}</p>
+                <p data-apbdes-card-summary class="text-xs text-slate-500 mt-1">{{ $apbdes['belanja'] }} terpakai dari {{ $apbdes['pendapatan'] }}</p>
             </div>
 
             <div class="rounded-2xl bg-white p-5 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)]">
@@ -229,82 +223,136 @@
             @endif
         </section>
 
-        {{-- 02. APBDes --}}
-        <section id="apbdes" class="scroll-mt-24 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-slate-200">
+        {{-- 02. APBDes (Kategori Per Tahun) --}}
+        <section id="apbdes" class="scroll-mt-24 space-y-5" data-apbdes-root>
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-200">
                 <div>
                     <p class="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#006B2C]">02 &middot; Keuangan Desa</p>
-                    <h2 class="pd-display text-2xl sm:text-3xl font-extrabold text-[#008035] mt-0.5">Transparansi Anggaran (APBDes {{ $apbdes['tahun'] }})</h2>
-                    <p class="text-sm text-slate-600 mt-1">Sumber dana yang diterima desa dan alokasi penggunaannya untuk pembangunan serta pelayanan masyarakat.</p>
+                    <h2 class="pd-display text-2xl sm:text-3xl font-extrabold text-[#008035] mt-0.5">
+                        Transparansi Anggaran (APBDes <span data-apbdes-heading-year>{{ $activeApbdesYear }}</span>)
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-1">Sumber dana yang diterima desa dan alokasi penggunaannya untuk pembangunan serta pelayanan masyarakat per tahun anggaran.</p>
                 </div>
-                <span class="text-xs font-mono font-bold text-[#008035] shrink-0">Realisasi Belanja: {{ $apbdes['realisasi'] }}%</span>
-            </div>
-
-            {{-- Visual Stacked Bar: Proporsi Sumber Dana --}}
-            <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] space-y-4">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-[#008035] uppercase tracking-wider">Komposisi Sumber Dana Desa</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Total anggaran pendapatan tahun {{ $apbdes['tahun'] }} sebesar <strong class="text-[#008035]">{{ $apbdes['pendapatan'] }}</strong>.</p>
-                    </div>
-                </div>
-                <div class="w-full h-4 rounded-full overflow-hidden flex gap-0.5 bg-slate-100">
-                    @foreach($apbdesPendapatanItems as $item)
-                        <div class="h-full {{ $item['color'] }}" style="width: {{ $item['persen'] }}%" title="{{ $item['label'] }} ({{ $item['persen'] }}%)"></div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0" role="tablist" aria-label="Kategori tahun anggaran APBDes">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Kategori Tahun:</span>
+                    @foreach($apbdesPerTahun as $yr => $yrData)
+                        @php $isYearActive = ((int) $yr === $activeApbdesYear); @endphp
+                        <button type="button"
+                                role="tab"
+                                aria-selected="{{ $isYearActive ? 'true' : 'false' }}"
+                                data-apbdes-year-tab="{{ $yr }}"
+                                data-pendapatan="{{ $yrData['pendapatan'] }}"
+                                data-belanja="{{ $yrData['belanja'] }}"
+                                data-realisasi="{{ $yrData['realisasi'] }}"
+                                class="px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border {{ $isYearActive ? 'bg-[#008035] text-[#FEC700] border-[#008035] shadow-sm' : 'bg-white text-[#006B2C] border-slate-200 hover:border-[#008035]/40 hover:bg-[#F6FBF7]' }}">
+                            Tahun {{ $yr }}
+                        </button>
                     @endforeach
                 </div>
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1 text-xs">
-                    @foreach($apbdesPendapatanItems as $item)
-                        <div class="flex items-start gap-2">
-                            <span class="w-2.5 h-2.5 rounded-sm {{ $item['color'] }} shrink-0 mt-1"></span>
+            </div>
+
+            @foreach($apbdesPerTahun as $yr => $yrData)
+                @php
+                    $isYearActive = ((int) $yr === $activeApbdesYear);
+                    $yrPendapatanItems = $yrData['pendapatan_items'] ?? $defaultPendapatanItems;
+                    $yrBelanjaItems = $yrData['belanja_items'] ?? $defaultBelanjaItems;
+                @endphp
+                <div data-apbdes-year-panel="{{ $yr }}" class="space-y-5 {{ $isYearActive ? '' : 'hidden' }}">
+                    {{-- Ringkasan Singkat Tahun Anggaran --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="rounded-2xl bg-white p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,128,53,0.08)] flex items-center justify-between gap-3">
                             <div>
-                                <p class="font-semibold text-slate-700 leading-snug">{{ $item['label'] }}</p>
-                                <p class="font-mono font-bold text-[#008035] mt-0.5">{{ $item['ringkas'] }} <span class="text-slate-400 font-normal">({{ $item['persen'] }}%)</span></p>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Pagu {{ $yr }}</p>
+                                <p class="text-xl sm:text-2xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">{{ $yrData['pendapatan'] }}</p>
+                            </div>
+                            <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-[#F6FBF7] text-[#006B2C] border border-slate-200/80">APBDES {{ $yr }}</span>
+                        </div>
+                        <div class="rounded-2xl bg-white p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,128,53,0.08)] flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Realisasi Belanja {{ $yr }}</p>
+                                <p class="text-xl sm:text-2xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">{{ $yrData['belanja'] }}</p>
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FEC700]/30 text-[#052E16]">Terserap</span>
+                        </div>
+                        <div class="rounded-2xl bg-white p-4 sm:p-5 shadow-[0_4px_20px_-4px_rgba(0,128,53,0.08)] flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Persentase Serapan</p>
+                                <p class="text-xl sm:text-2xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">{{ $yrData['realisasi'] }}%</p>
+                            </div>
+                            <div class="w-20 h-2.5 rounded-full bg-slate-100 overflow-hidden shrink-0">
+                                <div class="h-full rounded-full bg-[#008035]" style="width: {{ (int) $yrData['realisasi'] }}%"></div>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-            </div>
+                    </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] space-y-4">
-                    <div class="flex items-baseline justify-between border-b border-slate-100 pb-3">
-                        <h3 class="text-sm font-extrabold text-[#008035] uppercase tracking-wider">Rincian Pendapatan</h3>
-                        <span class="font-mono font-extrabold text-base text-[#008035]">{{ $apbdes['pendapatan'] }}</span>
-                    </div>
-                    <div class="space-y-3">
-                        @foreach($apbdesPendapatanItems as $item)
-                            <div class="flex items-center justify-between gap-3 text-xs py-1">
-                                <div>
-                                    <p class="font-semibold text-slate-700">{{ $item['label'] }}</p>
-                                    <p class="text-[11px] font-mono text-slate-400">{{ $item['nominal'] }}</p>
-                                </div>
-                                <span class="font-mono font-bold text-[#008035] shrink-0">{{ $item['persen'] }}%</span>
+                    {{-- Visual Stacked Bar: Proporsi Sumber Dana --}}
+                    <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] space-y-4">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-[#008035] uppercase tracking-wider">Komposisi Sumber Dana Desa ({{ $yr }})</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Total anggaran pendapatan tahun {{ $yr }} sebesar <strong class="text-[#008035]">{{ $yrData['pendapatan'] }}</strong>.</p>
                             </div>
-                        @endforeach
+                            <span class="text-xs font-mono font-bold text-[#008035]">Realisasi Belanja: {{ $yrData['realisasi'] }}%</span>
+                        </div>
+                        <div class="w-full h-4 rounded-full overflow-hidden flex gap-0.5 bg-slate-100">
+                            @foreach($yrPendapatanItems as $item)
+                                <div class="h-full {{ $item['color'] }}" style="width: {{ $item['persen'] }}%" title="{{ $item['label'] }} ({{ $item['persen'] }}%)"></div>
+                            @endforeach
+                        </div>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1 text-xs">
+                            @foreach($yrPendapatanItems as $item)
+                                <div class="flex items-start gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-sm {{ $item['color'] }} shrink-0 mt-1"></span>
+                                    <div>
+                                        <p class="font-semibold text-slate-700 leading-snug">{{ $item['label'] }}</p>
+                                        <p class="font-mono font-bold text-[#008035] mt-0.5">{{ $item['ringkas'] }} <span class="text-slate-400 font-normal">({{ $item['persen'] }}%)</span></p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
-                </div>
 
-                <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] space-y-4">
-                    <div class="flex items-baseline justify-between border-b border-slate-100 pb-3">
-                        <h3 class="text-sm font-extrabold text-[#008035] uppercase tracking-wider">Penggunaan Belanja Desa</h3>
-                        <span class="font-mono font-extrabold text-base text-[#008035]">{{ $apbdes['belanja'] }}</span>
-                    </div>
-                    <div class="space-y-3">
-                        @foreach($apbdesBelanjaItems as $item)
-                            <div class="space-y-1 text-xs">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-semibold text-slate-700">{{ $item['label'] }}</span>
-                                    <span class="font-mono font-bold text-[#008035] tabular-nums shrink-0">{{ $item['ringkas'] }} ({{ $item['persen'] }}%)</span>
-                                </div>
-                                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                                    <div class="h-full rounded-full bg-[#008035]" style="width: {{ $item['persen'] }}%"></div>
-                                </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] space-y-4">
+                            <div class="flex items-baseline justify-between border-b border-slate-100 pb-3">
+                                <h3 class="text-sm font-extrabold text-[#008035] uppercase tracking-wider">Rincian Pendapatan ({{ $yr }})</h3>
+                                <span class="font-mono font-extrabold text-base text-[#008035]">{{ $yrData['pendapatan'] }}</span>
                             </div>
-                        @endforeach
+                            <div class="space-y-3">
+                                @foreach($yrPendapatanItems as $item)
+                                    <div class="flex items-center justify-between gap-3 text-xs py-1">
+                                        <div>
+                                            <p class="font-semibold text-slate-700">{{ $item['label'] }}</p>
+                                            <p class="text-[11px] font-mono text-slate-400">{{ $item['nominal'] }}</p>
+                                        </div>
+                                        <span class="font-mono font-bold text-[#008035] shrink-0">{{ $item['persen'] }}%</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-[0_4px_20px_-4px_rgba(0, 128, 53,0.08)] space-y-4">
+                            <div class="flex items-baseline justify-between border-b border-slate-100 pb-3">
+                                <h3 class="text-sm font-extrabold text-[#008035] uppercase tracking-wider">Penggunaan Belanja Desa ({{ $yr }})</h3>
+                                <span class="font-mono font-extrabold text-base text-[#008035]">{{ $yrData['belanja'] }}</span>
+                            </div>
+                            <div class="space-y-3">
+                                @foreach($yrBelanjaItems as $item)
+                                    <div class="space-y-1 text-xs">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-slate-700">{{ $item['label'] }}</span>
+                                            <span class="font-mono font-bold text-[#008035] tabular-nums shrink-0">{{ $item['ringkas'] }} ({{ $item['persen'] }}%)</span>
+                                        </div>
+                                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                            <div class="h-full rounded-full bg-[#008035]" style="width: {{ $item['persen'] }}%"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endforeach
         </section>
 
         {{-- 03. Stunting & 04. Bansos --}}
@@ -586,6 +634,60 @@
             });
             setActive(activeHash);
         }, { passive: true });
+    })();
+
+    (function () {
+        const root = document.querySelector('[data-apbdes-root]');
+        if (!root || root.dataset.yearBound === '1') return;
+        root.dataset.yearBound = '1';
+
+        const tabs = Array.from(root.querySelectorAll('[data-apbdes-year-tab]'));
+        const panels = Array.from(root.querySelectorAll('[data-apbdes-year-panel]'));
+        const headingYear = root.querySelector('[data-apbdes-heading-year]');
+        const cardYear = document.querySelector('[data-apbdes-card-year]');
+        const cardPct = document.querySelector('[data-apbdes-card-pct]');
+        const cardSummary = document.querySelector('[data-apbdes-card-summary]');
+
+        function selectYear(year, updateUrl = true) {
+            const yrStr = String(year);
+            const activeTab = tabs.find((t) => t.dataset.apbdesYearTab === yrStr);
+            if (!activeTab) return;
+
+            tabs.forEach((t) => {
+                const on = t.dataset.apbdesYearTab === yrStr;
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+                t.classList.toggle('bg-[#008035]', on);
+                t.classList.toggle('text-[#FEC700]', on);
+                t.classList.toggle('border-[#008035]', on);
+                t.classList.toggle('shadow-sm', on);
+                t.classList.toggle('bg-white', !on);
+                t.classList.toggle('text-[#006B2C]', !on);
+                t.classList.toggle('border-slate-200', !on);
+            });
+
+            panels.forEach((p) => {
+                p.classList.toggle('hidden', p.dataset.apbdesYearPanel !== yrStr);
+            });
+
+            if (headingYear) headingYear.textContent = yrStr;
+            if (cardYear) cardYear.textContent = yrStr;
+            if (cardPct && activeTab.dataset.realisasi) {
+                cardPct.textContent = activeTab.dataset.realisasi + '%';
+            }
+            if (cardSummary && activeTab.dataset.belanja && activeTab.dataset.pendapatan) {
+                cardSummary.textContent = activeTab.dataset.belanja + ' terpakai dari ' + activeTab.dataset.pendapatan;
+            }
+
+            if (updateUrl && history.replaceState) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('tahun', yrStr);
+                history.replaceState(null, '', url.toString());
+            }
+        }
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => selectYear(tab.dataset.apbdesYearTab, true));
+        });
     })();
 </script>
 @endsection

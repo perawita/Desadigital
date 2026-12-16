@@ -10,7 +10,8 @@
 
     $stats = $indeksDesa ?? [];
     $penduduk = $stats['penduduk'] ?? ['total' => 0, 'kk' => 0, 'laki' => 0, 'perempuan' => 0];
-    $apbdes = $stats['apbdes'] ?? ['tahun' => date('Y'), 'pendapatan' => 'Rp 2.45 M', 'belanja' => 'Rp 2.38 M', 'realisasi' => 86];
+    $apbdes = $stats['apbdes'] ?? ['tahun' => (int) date('Y'), 'pendapatan' => 'Rp 2.45 M', 'belanja' => 'Rp 2.38 M', 'realisasi' => 86];
+    $apbdesPerTahun = $stats['apbdes_per_tahun'] ?? [$apbdes['tahun'] => $apbdes];
     $stunting = $stats['stunting'] ?? ['balita' => 142, 'kasus' => 4, 'prevalensi' => '2,8%', 'cakupan_gizi' => 98];
     $bansos = $stats['bansos'] ?? ['total_kpm' => 128, 'blt_dd' => 42, 'pkh_bpnt' => 86, 'tersalur' => 94];
     $idm = $stats['idm'] ?? ['skor' => '0,8420', 'status' => 'Desa Mandiri', 'iks' => '0,89', 'ike' => '0,82', 'ikl' => '0,81', 'persen' => 84];
@@ -123,25 +124,38 @@
                     </div>
                 </div>
 
-                {{-- 2. APBDes --}}
-                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#008035]/40 transition flex flex-col justify-between">
+                {{-- 2. APBDes (Kategori Per Tahun) --}}
+                <div class="rounded-xl bg-white border border-slate-200/90 p-5 hover:border-[#008035]/40 transition flex flex-col justify-between" data-home-apbdes-card>
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B2C]">02 &middot; APBDes {{ $apbdes['tahun'] }}</span>
-                            <span class="text-[11px] font-mono font-bold text-[#008035]">{{ $apbdes['realisasi'] }}%</span>
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#006B2C]">02 &middot; APBDes <span data-home-apbdes-year>{{ $apbdes['tahun'] }}</span></span>
+                            <span class="text-[11px] font-mono font-bold text-[#008035]" data-home-apbdes-pct>{{ $apbdes['realisasi'] }}%</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-2.5" role="tablist" aria-label="Pilih tahun APBDes">
+                            @foreach($apbdesPerTahun as $yr => $yrData)
+                                @php $isYr = ((int) $yr === (int) $apbdes['tahun']); @endphp
+                                <button type="button"
+                                        data-home-apbdes-tab="{{ $yr }}"
+                                        data-pendapatan="{{ $yrData['pendapatan'] }}"
+                                        data-belanja="{{ $yrData['belanja'] }}"
+                                        data-realisasi="{{ $yrData['realisasi'] }}"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border transition cursor-pointer {{ $isYr ? 'bg-[#008035] text-[#FEC700] border-[#008035]' : 'bg-[#F6FBF7] text-[#006B2C] border-slate-200 hover:border-[#008035]/40' }}">
+                                    {{ $yr }}
+                                </button>
+                            @endforeach
                         </div>
                         <h3 class="text-sm font-bold text-slate-600">Anggaran Pendapatan &amp; Belanja</h3>
-                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums">
+                        <p class="text-2xl sm:text-3xl font-extrabold font-mono text-[#008035] mt-1 tabular-nums" data-home-apbdes-pendapatan>
                             {{ $apbdes['pendapatan'] }}
                         </p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 space-y-2 text-xs">
                         <div class="flex items-center justify-between text-slate-600">
                             <span>Realisasi Belanja</span>
-                            <span class="font-mono font-bold text-[#008035] tabular-nums">{{ $apbdes['belanja'] }}</span>
+                            <span class="font-mono font-bold text-[#008035] tabular-nums" data-home-apbdes-belanja>{{ $apbdes['belanja'] }}</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
-                            <div class="h-full rounded-full bg-[#008035]" style="width: {{ (int) $apbdes['realisasi'] }}%"></div>
+                            <div class="h-full rounded-full bg-[#008035] transition-all duration-300" data-home-apbdes-bar style="width: {{ (int) $apbdes['realisasi'] }}%"></div>
                         </div>
                     </div>
                 </div>
@@ -241,6 +255,40 @@
                 </div>
             </div>
         </div>
+        <script>
+            (function () {
+                const card = document.querySelector('[data-home-apbdes-card]');
+                if (!card || card.dataset.bound === '1') return;
+                card.dataset.bound = '1';
+
+                const tabs = Array.from(card.querySelectorAll('[data-home-apbdes-tab]'));
+                const yrEl = card.querySelector('[data-home-apbdes-year]');
+                const pctEl = card.querySelector('[data-home-apbdes-pct]');
+                const penEl = card.querySelector('[data-home-apbdes-pendapatan]');
+                const belEl = card.querySelector('[data-home-apbdes-belanja]');
+                const barEl = card.querySelector('[data-home-apbdes-bar]');
+
+                tabs.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const yr = btn.dataset.homeApbdesTab;
+                        tabs.forEach((b) => {
+                            const on = b.dataset.homeApbdesTab === yr;
+                            b.classList.toggle('bg-[#008035]', on);
+                            b.classList.toggle('text-[#FEC700]', on);
+                            b.classList.toggle('border-[#008035]', on);
+                            b.classList.toggle('bg-[#F6FBF7]', !on);
+                            b.classList.toggle('text-[#006B2C]', !on);
+                            b.classList.toggle('border-slate-200', !on);
+                        });
+                        if (yrEl) yrEl.textContent = yr;
+                        if (pctEl) pctEl.textContent = (btn.dataset.realisasi || '0') + '%';
+                        if (penEl) penEl.textContent = btn.dataset.pendapatan || '';
+                        if (belEl) belEl.textContent = btn.dataset.belanja || '';
+                        if (barEl) barEl.style.width = (btn.dataset.realisasi || '0') + '%';
+                    });
+                });
+            })();
+        </script>
         @endif
     </div>
 </section>

@@ -471,4 +471,52 @@ class PortalVisualEditorTest extends TestCase
             }
         }
     }
+
+    public function test_admin_can_configure_satellite_map_coordinates_and_animation_settings(): void
+    {
+        $admin = AdminUser::where('email', 'admin@desa.com')->firstOrFail();
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.portal_setting.edit', ['page' => 'portal']))
+            ->assertStatus(200)
+            ->assertSee('Lokasi Kantor &amp; Peta Satelit', false)
+            ->assertSee('peta_animasi_kecepatan')
+            ->assertSee('cinematic-satellite-map');
+
+        $this->actingAs($admin, 'admin')
+            ->patchJson(route('admin.portal_setting.update'), [
+                '_section'               => 'wysiwyg',
+                '_page'                  => 'portal',
+                '_mode'                  => 'publish',
+                'nama_desa'              => 'Desa Karombo',
+                'hero_judul'             => 'Sistem Informasi Layanan Desa',
+                'geografis_aktif'        => '1',
+                'lokasi_latitude'        => '-8.351234',
+                'lokasi_longitude'       => '117.918765',
+                'lokasi_nama'            => 'Kantor Desa Karombo Pusat',
+                'lokasi_alamat'          => 'Jl. Raya Lintas Karombo Km 2',
+                'peta_animasi_aktif'     => '1',
+                'peta_animasi_kecepatan' => 'lambat',
+            ])
+            ->assertStatus(200)
+            ->assertJson(['ok' => true]);
+
+        $portal = PortalSetting::firstOrFail();
+        $cfg = $portal->getMapConfig();
+        $this->assertEqualsWithDelta(-8.351234, $cfg['lat'], 0.0001);
+        $this->assertEqualsWithDelta(117.918765, $cfg['lng'], 0.0001);
+        $this->assertSame('Kantor Desa Karombo Pusat', $cfg['nama']);
+        $this->assertTrue($cfg['animasi_aktif']);
+        $this->assertSame('lambat', $cfg['kecepatan']);
+
+        auth()->guard('admin')->logout();
+        $this->get(route('portal'))
+            ->assertStatus(200)
+            ->assertSee('data-lat="-8.351234"', false)
+            ->assertSee('data-lng="117.918765"', false)
+            ->assertSee('Kantor Desa Karombo Pusat')
+            ->assertSee('Jl. Raya Lintas Karombo Km 2')
+            ->assertSee('Lihat Lokasi')
+            ->assertSee('Petunjuk Arah');
+    }
 }

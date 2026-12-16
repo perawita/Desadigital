@@ -95,8 +95,8 @@ class KadesMvpController extends Controller
     {
         $portal = PortalSetting::getSettings();
         $isPonggok = stripos((string) ($portal->nama_desa ?? ''), 'ponggok') !== false;
-        $baseLat = $isPonggok ? -7.614200 : -8.352500;
-        $baseLng = $isPonggok ? 110.635600 : 117.916500;
+        $baseLat = $isPonggok ? -7.614200 : -8.1813375;
+        $baseLng = $isPonggok ? 110.635600 : 117.7172656;
 
         $proyeks = [
             [
@@ -153,8 +153,8 @@ class KadesMvpController extends Controller
         $totalPerempuan = max(0, $totalPenduduk - $totalLaki);
 
         $isPonggok = stripos((string) ($portal->nama_desa ?? ''), 'ponggok') !== false;
-        $lat = $isPonggok ? -7.614200 : -8.352500;
-        $lng = $isPonggok ? 110.635600 : 117.916500;
+        $lat = $isPonggok ? -7.614200 : -8.1813375;
+        $lng = $isPonggok ? 110.635600 : 117.7172656;
 
         $dtksKelompok = [
             ['kategori' => 'KPM BLT Dana Desa', 'jumlah' => $indeks['bansos']['blt_dd'] ?? 42, 'satuan' => 'Keluarga', 'status' => 'Terverifikasi'],

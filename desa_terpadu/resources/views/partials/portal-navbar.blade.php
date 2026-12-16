@@ -1,5 +1,8 @@
 @php
     $isHome = $isHome ?? false;
+    $inEditor = $inEditor ?? false;
+    $navDesktopShowClass = $inEditor ? 'hidden 2xl:flex' : 'hidden xl:flex';
+    $navMobileShowClass = $inEditor ? '2xl:hidden' : 'xl:hidden';
     $toggleId = $isHome ? 'mobile-nav-toggle' : 'portal-mobile-nav-toggle';
     $menuId = $isHome ? 'mobile-nav-menu' : 'portal-mobile-nav-menu';
     $openIconId = $isHome ? 'mobile-nav-icon-open' : 'portal-mobile-icon-open';
@@ -108,7 +111,7 @@
 
             <div class="ml-auto flex items-center gap-3 xl:gap-5">
                 {{-- Desktop Navigation (Single Source of Truth) --}}
-                <div class="hidden xl:flex items-center gap-1 2xl:gap-1.5 text-sm font-semibold whitespace-nowrap" aria-label="Navigasi Halaman">
+                <div class="{{ $navDesktopShowClass }} items-center gap-1 2xl:gap-1.5 text-sm font-semibold whitespace-nowrap" aria-label="Navigasi Halaman">
                     @foreach($navItems as $item)
                         @if(!empty($item['children']))
                             <div class="relative portal-nav-dropdown" data-dropdown="{{ $item['key'] }}">
@@ -160,7 +163,7 @@
                             aria-expanded="false"
                             aria-controls="{{ $menuId }}"
                             aria-label="Buka menu navigasi"
-                            class="xl:hidden inline-flex items-center justify-center p-2 rounded-lg text-white/90 hover:text-[#FEC700] hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FEC700] transition cursor-pointer">
+                            class="{{ $navMobileShowClass }} inline-flex items-center justify-center p-2 rounded-lg text-white/90 hover:text-[#FEC700] hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FEC700] transition cursor-pointer">
                         <svg id="{{ $openIconId }}" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
@@ -173,7 +176,7 @@
         </div>
 
         {{-- Mobile Navigation Menu (Same Single Source of Truth) --}}
-        <div id="{{ $menuId }}" class="hidden xl:hidden border-t border-white/10 py-3 flex flex-col gap-1 text-sm font-semibold">
+        <div id="{{ $menuId }}" class="hidden {{ $navMobileShowClass }} border-t border-white/10 py-3 flex flex-col gap-1 text-sm font-semibold">
             @foreach($navItems as $item)
                 @if(!empty($item['children']))
                     <div class="rounded-lg">

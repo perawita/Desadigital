@@ -313,12 +313,6 @@
                                 {{ $g['title'] }}
                             </h2>
 
-                            @if($isHeroTile || $isWideTile)
-                                <p class="text-xs sm:text-sm text-white/85 mt-1.5 line-clamp-2 leading-relaxed">{{ $g['desc'] }}</p>
-                            @else
-                                <p class="text-xs text-white/80 mt-1 line-clamp-1">{{ $g['desc'] }}</p>
-                            @endif
-
                             <span class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#FEC700] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">
                                 <span>Lihat Foto</span>
                                 <span>&rarr;</span>

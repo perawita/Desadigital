@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/ai-portrait-studio.js',
+                'resources/js/cinematic-satellite-map.js',
             ],
             refresh: true,
             fonts: [

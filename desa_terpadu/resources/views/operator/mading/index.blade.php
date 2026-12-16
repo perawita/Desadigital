@@ -15,7 +15,7 @@
     {{-- Tampilan Persis Portal Publik: Hero Mading + Bento Story Wall --}}
     <div data-wy-card data-wy-hero-section class="relative">
         <button type="button" data-wy-control onclick="openPageHeaderDrawer()"
-                class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-extrabold hover:bg-[#FEC700] hover:text-[#052E16] transition cursor-pointer">
+                class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-extrabold hover:bg-[#FEC700] hover:text-[#052E16] transition cursor-pointer">
             ✎ Edit Banner Mading
         </button>
         <x-portal-page-hero

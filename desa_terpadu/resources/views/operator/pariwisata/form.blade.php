@@ -80,8 +80,51 @@
             </div>
 
             <div class="form-group">
-                <label class="f-label">Deskripsi</label>
-                <textarea name="deskripsi" rows="3" class="f-input">{{ old('deskripsi', $pariwisata->deskripsi) }}</textarea>
+                <label class="f-label">Deskripsi Singkat (Hero)</label>
+                <input type="text" name="deskripsi_singkat" value="{{ old('deskripsi_singkat', $pariwisata->deskripsi_singkat) }}" maxlength="400" placeholder="Ringkasan singkat yang tampil pada hero destinasi" class="f-input">
+            </div>
+
+            <div class="form-group">
+                <label class="f-label">Deskripsi Lengkap</label>
+                <textarea name="deskripsi" rows="4" class="f-input">{{ old('deskripsi', $pariwisata->deskripsi) }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="f-label">Sejarah / Latar Belakang Destinasi</label>
+                <textarea name="sejarah" rows="3" placeholder="Cerita singkat sejarah atau latar belakang wisata..." class="f-input">{{ old('sejarah', $pariwisata->sejarah) }}</textarea>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="f-label">Daya Tarik &amp; Aktivitas (pisahkan per baris)</label>
+                    <textarea name="daya_tarik" rows="4" placeholder="Spot Foto Sunrise&#10;Trekking Bukit&#10;Camping Keluarga" class="f-input">{{ old('daya_tarik', $pariwisata->daya_tarik) }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="f-label">Fasilitas Tersedia (pisahkan per baris)</label>
+                    <textarea name="fasilitas" rows="4" placeholder="Area Parkir Luas&#10;Gazebo Istirahat&#10;Toilet &amp; Mushola" class="f-input">{{ old('fasilitas', $pariwisata->fasilitas) }}</textarea>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="f-label">Koordinat Latitude (Peta)</label>
+                    <input type="number" step="0.0000001" name="latitude" value="{{ old('latitude', $pariwisata->latitude) }}" placeholder="-8.1813375" class="f-input">
+                </div>
+                <div class="form-group">
+                    <label class="f-label">Koordinat Longitude (Peta)</label>
+                    <input type="number" step="0.0000001" name="longitude" value="{{ old('longitude', $pariwisata->longitude) }}" placeholder="117.7172656" class="f-input">
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="f-label">URL Video Background (Opsional)</label>
+                    <input type="text" name="video_url" value="{{ old('video_url', $pariwisata->video_url) }}" placeholder="https://.../video.mp4" class="f-input">
+                </div>
+                <div class="form-group">
+                    <label class="f-label">Atau Unggah File Video MP4/WebM</label>
+                    <input type="file" name="video_file" accept="video/mp4,video/webm" class="f-input">
+                </div>
             </div>
 
             <div class="form-group">

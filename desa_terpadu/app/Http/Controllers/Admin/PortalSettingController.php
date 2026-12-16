@@ -128,6 +128,12 @@ class PortalSettingController extends Controller
                 'geografis_judul'         => 'nullable|string|max:255',
                 'geografis_konten'        => 'nullable|string|max:5000',
                 'geografis_luas'          => 'nullable|string|max:100',
+                'lokasi_latitude'         => 'nullable|numeric|between:-90,90',
+                'lokasi_longitude'        => 'nullable|numeric|between:-180,180',
+                'lokasi_nama'             => 'nullable|string|max:180',
+                'lokasi_alamat'           => 'nullable|string|max:500',
+                'peta_animasi_aktif'      => 'nullable|boolean',
+                'peta_animasi_kecepatan'  => 'nullable|in:lambat,normal,cepat',
                 'geografis_batas_utara'   => 'nullable|string|max:150',
                 'geografis_batas_selatan' => 'nullable|string|max:150',
                 'geografis_batas_timur'   => 'nullable|string|max:150',
@@ -315,6 +321,12 @@ class PortalSettingController extends Controller
                 'geografis_judul'         => ($validated['geografis_judul'] ?? null) ?: $defaults['geografis_judul'],
                 'geografis_konten'        => $validated['geografis_konten'] ?? null,
                 'geografis_luas'          => $validated['geografis_luas'] ?? null,
+                'lokasi_latitude'         => isset($validated['lokasi_latitude']) && $validated['lokasi_latitude'] !== '' ? (float) $validated['lokasi_latitude'] : $portal->lokasi_latitude,
+                'lokasi_longitude'        => isset($validated['lokasi_longitude']) && $validated['lokasi_longitude'] !== '' ? (float) $validated['lokasi_longitude'] : $portal->lokasi_longitude,
+                'lokasi_nama'             => ($validated['lokasi_nama'] ?? null) ?: ($portal->lokasi_nama ?: ('Kantor ' . $validated['nama_desa'])),
+                'lokasi_alamat'           => $validated['lokasi_alamat'] ?? $portal->lokasi_alamat,
+                'peta_animasi_aktif'      => $request->boolean('peta_animasi_aktif'),
+                'peta_animasi_kecepatan'  => ($validated['peta_animasi_kecepatan'] ?? null) ?: 'normal',
                 'geografis_batas_utara'   => $validated['geografis_batas_utara'] ?? null,
                 'geografis_batas_selatan' => $validated['geografis_batas_selatan'] ?? null,
                 'geografis_batas_timur'   => $validated['geografis_batas_timur'] ?? null,
@@ -375,6 +387,7 @@ class PortalSettingController extends Controller
                     'sambutan_foto_url' => $portal->sambutan_foto ? asset('storage/' . ltrim($portal->sambutan_foto, '/')) : null,
                     'sambutan_foto_original_url' => $portal->sambutan_foto_original ? asset('storage/' . ltrim($portal->sambutan_foto_original, '/')) : null,
                     'hero_slides' => $portal->getHeroSlides(),
+                    'map_config' => $portal->getMapConfig(),
                 ]);
             }
 

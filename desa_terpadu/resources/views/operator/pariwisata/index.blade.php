@@ -1,7 +1,13 @@
 @php
     $wisataTotal = $pariwisatas->count();
     $publishedCount = $pariwisatas->getCollection()->where('is_published', true)->count();
+    $heroDestinations = $heroDestinations ?? collect();
+    $kategoris = $kategoris ?? collect();
+    $kategori = $kategori ?? '';
+    $sort = $sort ?? 'terbaru';
     $hdr = $portal->getPageHeader('pariwisata');
+    $rawNamaDesa = trim((string) ($portal->nama_desa ?? ''));
+    $displayNamaDesa = ($rawNamaDesa === '' || strcasecmp($rawNamaDesa, 'Desa Digital') === 0) ? 'Desa Karombo' : $rawNamaDesa;
 @endphp
 
 <x-operator-visual-editor
@@ -13,55 +19,69 @@
     add-label="+ Tambah Pariwisata"
     add-onclick="openPariwisataDrawer()"
 >
-    {{-- Tampilan Persis Portal Publik: Hero Pariwisata + Grid Kartu Bento --}}
+    {{-- Tampilan Persis Portal Publik: Immersive Hero Showcase + Daftar Wisata --}}
     <div data-wy-card data-wy-hero-section class="relative">
         <button type="button" data-wy-control onclick="openPageHeaderDrawer()"
                 class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-extrabold hover:bg-[#FEC700] hover:text-[#052E16] transition cursor-pointer">
             ✎ Edit Banner Pariwisata
         </button>
-        <x-portal-page-hero
-            :eyebrow="e($hdr['eyebrow'])"
-            :title="$hdr['title']"
-            :description="$hdr['description']"
-            :breadcrumbs="[
-                ['label' => 'Beranda', 'url' => route('portal')],
-                ['label' => 'Potensi Desa'],
-                ['label' => 'Pariwisata'],
-            ]"
-            :flush-bottom="true"
-        >
-            <x-slot:aside>
-                <x-portal-action-card
-                    :href="route('portal.umkm.index')"
-                    variant="umkm"
-                    :title="$hdr['aside_title'] ?: 'Lihat UMKM Desa'"
-                    :subtitle="$hdr['aside_subtitle'] ?: 'Produk & pelaku usaha warga'"
-                    :compact="true"
-                    class="w-full sm:w-auto"
-                />
-            </x-slot:aside>
 
-            <x-slot:bottom>
-                <form method="GET" action="{{ route('operator.pariwisata.index') }}" class="py-5 border-t border-white/10 flex flex-wrap items-center gap-3">
-                    <div class="w-full sm:w-80">
-                        <x-portal-search-field
-                            id="pariwisata-search"
-                            name="q"
-                            :value="$search"
-                            placeholder="Cari nama wisata, pengelola, atau lokasi..."
-                            aria-label="Cari destinasi pariwisata"
-                            surface="dark"
-                        />
-                    </div>
-                    <button type="submit" class="h-11 px-6 rounded-lg bg-[#FEC700] text-[#052E16] font-bold text-sm hover:bg-[#FFD426] transition-colors cursor-pointer">Cari</button>
-                    @if(filled($search))
-                        <a href="{{ route('operator.pariwisata.index') }}" class="text-xs font-bold text-[#FEC700] underline underline-offset-4">Reset</a>
-                    @endif
-                </form>
-            </x-slot:bottom>
-        </x-portal-page-hero>
+        @include('partials._pariwisata_hero_showcase', [
+            'portal'           => $portal,
+            'heroDestinations' => $heroDestinations,
+            'wisataHdr'        => $hdr,
+            'inEditor'         => true,
+        ])
     </div>
 
+    <section id="daftar-wisata" class="bg-white border-b border-[#008035]/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="pd-display text-xl sm:text-2xl font-extrabold text-[#008035]">{{ $hdr['title'] ?: ('Pariwisata ' . $displayNamaDesa) }}</h2>
+                    @if(filled($hdr['description']))
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">{{ $hdr['description'] }}</p>
+                    @endif
+                </div>
+                <a href="{{ route('operator.umkm.index') }}"
+                   class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#008035] hover:underline">
+                    <span>{{ $hdr['aside_title'] ?: 'Lihat UMKM Desa' }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
+            <form method="GET" action="{{ route('operator.pariwisata.index') }}" class="flex flex-wrap items-center gap-3">
+                @if(filled($kategori))
+                    <input type="hidden" name="kategori" value="{{ $kategori }}">
+                @endif
+                <div class="w-full sm:w-80">
+                    <x-portal-search-field
+                        id="pariwisata-search"
+                        name="q"
+                        :value="$search"
+                        placeholder="Cari nama wisata, pengelola, atau lokasi..."
+                        aria-label="Cari destinasi pariwisata"
+                        surface="light"
+                    />
+                </div>
+                <button type="submit" class="h-11 px-6 rounded-xl bg-[#008035] text-[#FEC700] font-extrabold text-sm hover:bg-[#006B2C] transition-colors cursor-pointer">Cari Wisata</button>
+                @if(filled($search) || filled($kategori))
+                    <a href="{{ route('operator.pariwisata.index') }}" class="text-xs font-bold text-[#006B2C] underline underline-offset-4 decoration-[#FEC700] decoration-2">Reset Filter</a>
+                @endif
+            </form>
+        </div>
+    </section>
+
+    @include('partials.potensi-filter-bar', [
+        'kategoris'  => $kategoris,
+        'kategori'   => $kategori,
+        'search'     => $search,
+        'sort'       => $sort,
+        'routeName'  => 'operator.pariwisata.index',
+        'labelSemua' => 'Semua Destinasi',
+        'navAria'    => 'Kategori Pariwisata',
+    ])
+
+    <div class="bg-[#F6FBF7]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         @if($pariwisatas->isEmpty())
             <div class="bg-white rounded-2xl ring-1 ring-inset ring-[#008035]/12 p-12 text-center space-y-3">
@@ -97,6 +117,7 @@
                 <div class="mt-8">{{ $pariwisatas->links() }}</div>
             @endif
         @endif
+    </div>
     </div>
 
     <x-slot:drawers>
@@ -181,8 +202,45 @@
                             </div>
 
                             <div>
-                                <label class="f-label">Deskripsi</label>
+                                <label class="f-label">Deskripsi Singkat (Hero)</label>
+                                <input type="text" name="deskripsi_singkat" id="wisata-deskripsi-singkat" maxlength="400" placeholder="Ringkasan singkat yang tampil di hero..." class="f-input">
+                            </div>
+
+                            <div>
+                                <label class="f-label">Deskripsi Lengkap</label>
                                 <textarea name="deskripsi" id="wisata-deskripsi" rows="3" class="f-input"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="f-label">Sejarah / Latar Belakang</label>
+                                <textarea name="sejarah" id="wisata-sejarah" rows="2" placeholder="Latar belakang destinasi wisata..." class="f-input"></textarea>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="f-label">Daya Tarik &amp; Aktivitas (per baris)</label>
+                                    <textarea name="daya_tarik" id="wisata-daya-tarik" rows="3" placeholder="Spot Sunrise&#10;Trekking Alam" class="f-input"></textarea>
+                                </div>
+                                <div>
+                                    <label class="f-label">Fasilitas Tersedia (per baris)</label>
+                                    <textarea name="fasilitas" id="wisata-fasilitas" rows="3" placeholder="Area Parkir&#10;Gazebo&#10;Toilet" class="f-input"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="f-label">Latitude (Peta)</label>
+                                    <input type="number" step="0.0000001" name="latitude" id="wisata-lat" placeholder="-8.1813375" class="f-input">
+                                </div>
+                                <div>
+                                    <label class="f-label">Longitude (Peta)</label>
+                                    <input type="number" step="0.0000001" name="longitude" id="wisata-lng" placeholder="117.7172656" class="f-input">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="f-label">URL Video Background (Opsional)</label>
+                                <input type="text" name="video_url" id="wisata-video-url" placeholder="https://.../video.mp4" class="f-input">
                             </div>
                         </div>
 
@@ -236,7 +294,14 @@
                 document.getElementById('wisata-kontak').value = d.kontak_pengelola || '';
                 document.getElementById('wisata-jam').value = d.jam_buka || '';
                 document.getElementById('wisata-tiket').value = d.harga_tiket || '';
+                document.getElementById('wisata-deskripsi-singkat').value = d.deskripsi_singkat || '';
                 document.getElementById('wisata-deskripsi').value = d.deskripsi || '';
+                document.getElementById('wisata-sejarah').value = d.sejarah || '';
+                document.getElementById('wisata-daya-tarik').value = d.daya_tarik || '';
+                document.getElementById('wisata-fasilitas').value = d.fasilitas || '';
+                document.getElementById('wisata-lat').value = d.latitude || '';
+                document.getElementById('wisata-lng').value = d.longitude || '';
+                document.getElementById('wisata-video-url').value = d.video_url || '';
                 document.getElementById('wisata-published').checked = !!d.is_published;
 
                 if (Array.isArray(d.galeri) && d.galeri.length && galeriWrap) {
@@ -271,7 +336,14 @@
                 document.getElementById('wisata-kontak').value = '';
                 document.getElementById('wisata-jam').value = '';
                 document.getElementById('wisata-tiket').value = '';
+                document.getElementById('wisata-deskripsi-singkat').value = '';
                 document.getElementById('wisata-deskripsi').value = '';
+                document.getElementById('wisata-sejarah').value = '';
+                document.getElementById('wisata-daya-tarik').value = '';
+                document.getElementById('wisata-fasilitas').value = '';
+                document.getElementById('wisata-lat').value = '';
+                document.getElementById('wisata-lng').value = '';
+                document.getElementById('wisata-video-url').value = '';
                 document.getElementById('wisata-published').checked = true;
             }
 

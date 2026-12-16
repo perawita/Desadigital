@@ -61,9 +61,9 @@
     </style>
     @endpush
 
-    <div id="wy-studio-root" class="wy-edit-mode bg-slate-50 text-slate-800 flex flex-col min-h-[calc(100vh-60px)] w-full overflow-x-hidden">
-        {{-- Sticky Visual Editor Toolbar (di bawah topbar admin, di kanan sidebar admin) --}}
-        <div id="wy-studio-bar" class="sticky top-[60px] z-[28] min-h-14 py-2 bg-[#005A24] text-white border-b border-[#FEC700]/30 shadow-md px-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+    <div id="wy-studio-root" class="wy-edit-mode bg-slate-50 text-slate-800 flex flex-col min-h-[calc(100vh-60px)] w-full overflow-x-clip">
+        {{-- Sticky Visual Editor Toolbar (di bawah topbar admin, di kanan sidebar admin, di atas konten kanvas) --}}
+        <div id="wy-studio-bar" class="sticky top-[60px] z-[29] min-h-14 py-2 bg-[#005A24] text-white border-b border-[#FEC700]/30 shadow-md px-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="leading-tight pr-3 border-r border-white/15">
                     <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#FEC700]">Editor Visual Konten</span>
@@ -135,11 +135,10 @@
             </div>
         @endif
 
-        {{-- Embedded Public Website Canvas --}}
-        <div id="wy-canvas" class="flex-1 flex flex-col bg-[#F6FBF7]">
-            @if($portal)
-                @include('partials.portal-navbar', ['portal' => $portal])
-            @endif
+        {{-- Embedded Public Website Canvas (z-10 agar selalu berada di bawah #wy-studio-bar z-[29] dan #topbar z-30 saat scroll) --}}
+        <div id="wy-canvas" class="relative z-10 flex-1 flex flex-col bg-[#F6FBF7]">
+            {{-- Header bar hijau polos tanpa menu tautan non-editable --}}
+            <div class="h-10 bg-[#008035] border-b border-white/10 w-full shrink-0" aria-hidden="true"></div>
 
             <div class="flex-1">
                 {{ $slot }}

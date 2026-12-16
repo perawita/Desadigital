@@ -413,6 +413,61 @@
                                class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#008035]">
                     </div>
                 </div>
+
+                @php $mapCfg = $portal->getMapConfig(); @endphp
+                <div class="pt-4 mt-2 border-t border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#006B2C]">Lokasi Kantor &amp; Peta Satelit</p>
+                        <span class="px-2 py-0.5 rounded-full bg-[#E3EFE6] text-[#008035] text-[10px] font-extrabold">3D Satellite Zoom</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="wy-lokasi-lat" class="block text-xs font-bold text-[#008035] mb-1">Latitude</label>
+                            <input id="wy-lokasi-lat" type="number" step="0.000001" min="-90" max="90" name="lokasi_latitude"
+                                   value="{{ number_format($mapCfg['lat'], 6, '.', '') }}"
+                                   class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:border-[#008035]">
+                        </div>
+                        <div>
+                            <label for="wy-lokasi-lng" class="block text-xs font-bold text-[#008035] mb-1">Longitude</label>
+                            <input id="wy-lokasi-lng" type="number" step="0.000001" min="-180" max="180" name="lokasi_longitude"
+                                   value="{{ number_format($mapCfg['lng'], 6, '.', '') }}"
+                                   class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:border-[#008035]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="wy-lokasi-nama" class="block text-xs font-bold text-[#008035] mb-1">Nama Lokasi</label>
+                        <input id="wy-lokasi-nama" type="text" name="lokasi_nama" data-wy-input="lokasi_nama"
+                               value="{{ $mapCfg['nama'] }}"
+                               placeholder="Kantor Desa Karombo"
+                               class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#008035]">
+                    </div>
+
+                    <div>
+                        <label for="wy-lokasi-alamat" class="block text-xs font-bold text-[#008035] mb-1">Alamat Lengkap Kantor Desa</label>
+                        <textarea id="wy-lokasi-alamat" name="lokasi_alamat" data-wy-input="lokasi_alamat" rows="2"
+                                  class="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#008035]">{{ $mapCfg['alamat'] }}</textarea>
+                    </div>
+
+                    <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#F6FBF7] border border-slate-200 cursor-pointer">
+                        <div>
+                            <span class="block text-xs font-bold text-[#008035]">Aktifkan Animasi Zoom Satelit</span>
+                            <span class="text-[10px] text-slate-500">Terbang sinematik dari Bumi → Indonesia → Lombok → Desa.</span>
+                        </div>
+                        <input type="checkbox" name="peta_animasi_aktif" value="1" data-wy-check="peta_animasi_aktif" {{ $mapCfg['animasi_aktif'] ? 'checked' : '' }} class="w-4 h-4 accent-[#008035] cursor-pointer">
+                    </label>
+
+                    <div>
+                        <label for="wy-peta-kecepatan" class="block text-xs font-bold text-[#008035] mb-1">Kecepatan Animasi Peta</label>
+                        <select id="wy-peta-kecepatan" name="peta_animasi_kecepatan"
+                                class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#008035]">
+                            <option value="lambat" {{ $mapCfg['kecepatan'] === 'lambat' ? 'selected' : '' }}>Lambat (Sinematik Halus)</option>
+                            <option value="normal" {{ $mapCfg['kecepatan'] === 'normal' ? 'selected' : '' }}>Normal (Rekomendasi)</option>
+                            <option value="cepat" {{ $mapCfg['kecepatan'] === 'cepat' ? 'selected' : '' }}>Cepat</option>
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
 

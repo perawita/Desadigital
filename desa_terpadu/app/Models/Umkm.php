@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class Umkm extends Model
 {
@@ -22,6 +24,7 @@ class Umkm extends Model
         'produk',
         'galeri',
         'is_published',
+        'is_unggulan',
     ];
 
     protected $hidden = [
@@ -32,6 +35,7 @@ class Umkm extends Model
         'produk'       => 'array',
         'galeri'       => 'array',
         'is_published' => 'boolean',
+        'is_unggulan'  => 'boolean',
     ];
 
     public function penduduk()
@@ -42,6 +46,11 @@ class Umkm extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true);
+    }
+
+    public function scopeUnggulan(Builder $query): Builder
+    {
+        return $query->where('is_unggulan', true);
     }
 
     public function scopeOwnedByUser(Builder $query, User $user): Builder
@@ -115,7 +124,7 @@ class Umkm extends Model
 
         $seen = [];
         foreach ($candidates as $c) {
-            if (isset($seen[$c['path']]) || !file_exists(public_path($c['path']))) {
+            if (isset($seen[$c['path']]) || !File::exists(public_path($c['path']))) {
                 continue;
             }
             $seen[$c['path']] = true;
@@ -135,5 +144,83 @@ class Umkm extends Model
     public function resolveCoverUrl(): ?string
     {
         return $this->resolveGaleriItems()[0]['src'] ?? null;
+    }
+
+    /**
+     * Build public showcase & quick-detail drawer payload without sensitive NIK fields.
+     *
+     * @return array<string, mixed>
+     */
+    public function toShowcasePayload(int $index = 0): array
+    {
+        $prods = is_array($this->produk) ? array_values($this->produk) : [];
+        $galeri = $this->resolveGaleriItems();
+        $produkNames = collect($prods)->pluck('nama')->filter()->implode(' ');
+
+        $formattedProds = collect($prods)->map(function ($p) {
+            $rawH = $p['harga'] ?? '';
+            $hLabel = is_numeric($rawH)
+                ? ('Rp ' . number_format((int) $rawH, 0, ',', '.'))
+                : (trim((string) $rawH) ?: null);
+            $pNama = trim((string) ($p['nama'] ?? '')) ?: 'Produk UMKM';
+
+            return [
+                'nama'      => $pNama,
+                'harga'     => $hLabel,
+                'deskripsi' => trim((string) ($p['deskripsi'] ?? '')),
+                'wa_url'    => PortalSetting::formatWhatsAppUrl(
+                    $this->kontak_penjual,
+                    "Halo {$this->pemilik_nama}, saya ingin memesan {$pNama} dari {$this->nama_usaha}."
+                ),
+            ];
+        })->values()->all();
+
+        $numericPrices = collect($prods)
+            ->map(fn ($p) => is_numeric($p['harga'] ?? null) ? (int) $p['harga'] : null)
+            ->filter(fn ($v) => $v !== null && $v > 0)
+            ->values();
+
+        $hargaLabel = null;
+        if ($numericPrices->isNotEmpty()) {
+            $minPrice = $numericPrices->min();
+            $hargaLabel = ($numericPrices->count() > 1 ? 'Mulai ' : '')
+                . 'Rp ' . number_format((int) $minPrice, 0, ',', '.');
+        } elseif (!empty($prods[0]['harga'])) {
+            $hargaLabel = trim((string) $prods[0]['harga']);
+        }
+
+        return [
+            'umkm_id'      => $this->id_umkm,
+            'nama'         => $this->nama_usaha,
+            'pemilik'      => $this->pemilik_nama,
+            'lokasi'       => $this->lokasi,
+            'kategori'     => $this->kategori ?: 'UMKM Desa',
+            'kontak'       => $this->kontak_penjual,
+            'tel_href'     => Str::replaceMatches('/[^0-9+]/', '', (string) $this->kontak_penjual),
+            'wa_url'       => PortalSetting::formatWhatsAppUrl(
+                $this->kontak_penjual,
+                "Halo {$this->pemilik_nama}, saya tertarik dengan produk dari {$this->nama_usaha}."
+            ),
+            'produk_count' => count($prods),
+            'produk_items' => $formattedProds,
+            'harga_mulai'  => $hargaLabel,
+            'deskripsi'    => $this->deskripsi,
+            'gambar'       => $this->resolveCoverUrl(),
+            'galeri_items' => collect($galeri)->map(fn ($g) => [
+                'src'   => $g['src'] ?? null,
+                'title' => $g['title'] ?? $this->nama_usaha,
+            ])->filter(fn ($g) => !empty($g['src']))->values()->all(),
+            'foto_count'   => count($galeri),
+            'search_text'  => mb_strtolower(trim("{$this->nama_usaha} {$this->pemilik_nama} {$this->kategori} {$this->lokasi} {$produkNames}")),
+            'is_unggulan'  => (bool) ($this->is_unggulan ?? false),
+            'label'        => ($this->is_unggulan ?? false)
+                ? 'UMKM Unggulan'
+                : match ($index) {
+                    0       => 'Unggulan',
+                    1       => 'Populer',
+                    default => 'Terbaru',
+                },
+            'url'          => route('portal.umkm.show', $this->id_umkm),
+        ];
     }
 }

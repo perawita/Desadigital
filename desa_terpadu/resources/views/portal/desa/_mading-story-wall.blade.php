@@ -240,7 +240,7 @@
                 </div>
 
                 {{-- Sidebar Arsip & Akses Cepat --}}
-                <aside class="lg:col-span-4 min-w-0 lg:sticky lg:top-24 space-y-5">
+                <aside class="lg:col-span-4 min-w-0 lg:sticky {{ $wysiwygMode ? 'lg:top-[132px]' : 'lg:top-24' }} space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
                         <div class="bg-[#008035] text-white px-5 py-3.5 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 font-bold text-sm sm:text-base">

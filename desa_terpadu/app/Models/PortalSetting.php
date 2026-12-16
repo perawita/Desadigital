@@ -42,6 +42,12 @@ class PortalSetting extends Model
         'geografis_judul',
         'geografis_konten',
         'geografis_luas',
+        'lokasi_latitude',
+        'lokasi_longitude',
+        'lokasi_nama',
+        'lokasi_alamat',
+        'peta_animasi_aktif',
+        'peta_animasi_kecepatan',
         'geografis_batas_utara',
         'geografis_batas_selatan',
         'geografis_batas_timur',
@@ -85,6 +91,9 @@ class PortalSetting extends Model
         'sejarah_aktif'      => 'boolean',
         'sejarah_fase'       => 'array',
         'geografis_aktif'    => 'boolean',
+        'lokasi_latitude'    => 'float',
+        'lokasi_longitude'   => 'float',
+        'peta_animasi_aktif' => 'boolean',
         'visi_misi_aktif'    => 'boolean',
         'potensi_aktif'      => 'boolean',
         'perekonomian_aktif' => 'boolean',
@@ -124,6 +133,12 @@ class PortalSetting extends Model
             'geografis_judul'      => 'Geografis Desa',
             'geografis_konten'     => 'Wilayah desa terdiri dari kawasan permukiman, pertanian, dan perbukitan yang strategis dengan akses jalan utama desa.',
             'geografis_luas'       => '± 450 Ha',
+            'lokasi_latitude'      => -8.1813375,
+            'lokasi_longitude'     => 117.7172656,
+            'lokasi_nama'          => 'Kantor Desa Karombo',
+            'lokasi_alamat'        => 'RP98+FW6, Persiapan Karombo, Kec. Pekat, Kabupaten Dompu, Nusa Tenggara Bar. 84261',
+            'peta_animasi_aktif'   => true,
+            'peta_animasi_kecepatan' => 'normal',
             'geografis_batas_utara'   => 'Desa Sebelah Utara',
             'geografis_batas_selatan' => 'Desa Sebelah Selatan',
             'geografis_batas_timur'   => 'Desa Sebelah Timur',
@@ -160,7 +175,7 @@ class PortalSetting extends Model
             ],
             'footer_aktif'         => true,
             'footer_nama'          => 'Kantor Desa Karombo',
-            'footer_alamat'        => 'Jln. Lintas Persiapan Karombo, Desa Karombo, NTB',
+            'footer_alamat'        => 'RP98+FW6, Persiapan Karombo, Kec. Pekat, Kabupaten Dompu, Nusa Tenggara Bar. 84261',
             'footer_copyright'     => 'Sistem Informasi Layanan Surat Desa Karombo - All rights reserved.',
         ];
     }
@@ -267,6 +282,43 @@ class PortalSetting extends Model
         return $merged;
     }
 
+    /**
+     * Returns database-backed Village Office map coordinates, info, and satellite animation settings.
+     *
+     * @return array{lat: float, lng: float, nama: string, alamat: string, animasi_aktif: bool, kecepatan: string}
+     */
+    public function getMapConfig(): array
+    {
+        $isPonggok = stripos((string) ($this->nama_desa ?? ''), 'ponggok') !== false;
+        $fallbackLat = $isPonggok ? -7.614200 : -8.1813375;
+        $fallbackLng = $isPonggok ? 110.635600 : 117.7172656;
+
+        $lat = ($this->lokasi_latitude !== null && (float) $this->lokasi_latitude !== 0.0)
+            ? (float) $this->lokasi_latitude
+            : $fallbackLat;
+        $lng = ($this->lokasi_longitude !== null && (float) $this->lokasi_longitude !== 0.0)
+            ? (float) $this->lokasi_longitude
+            : $fallbackLng;
+
+        $namaDesa = trim((string) ($this->nama_desa ?? '')) ?: 'Desa Karombo';
+        $namaLokasi = trim((string) ($this->lokasi_nama ?? '')) ?: ('Kantor ' . $namaDesa);
+        $alamat = trim((string) ($this->lokasi_alamat ?? ''))
+            ?: (trim((string) ($this->footer_alamat ?? '')) ?: 'RP98+FW6, Persiapan Karombo, Kec. Pekat, Kabupaten Dompu, Nusa Tenggara Bar. 84261');
+
+        $kecepatan = in_array((string) $this->peta_animasi_kecepatan, ['lambat', 'normal', 'cepat'], true)
+            ? (string) $this->peta_animasi_kecepatan
+            : 'normal';
+
+        return [
+            'lat'           => $lat,
+            'lng'           => $lng,
+            'nama'          => $namaLokasi,
+            'alamat'        => $alamat,
+            'animasi_aktif' => (bool) ($this->peta_animasi_aktif ?? true),
+            'kecepatan'     => $kecepatan,
+        ];
+    }
+
     public function getTentangGambarUrlAttribute(): string
     {
         if (!empty($this->tentang_gambar)) {
@@ -326,11 +378,214 @@ class PortalSetting extends Model
     }
 
     /**
+     * Format a rupiah amount into compact Miliar / Juta notation for public transparency cards.
+     */
+    private static function formatRupiahRingkas(float $amount): string
+    {
+        if ($amount >= 1_000_000_000) {
+            return 'Rp ' . number_format($amount / 1_000_000_000, 2, ',', '.') . ' M';
+        }
+        if ($amount >= 1_000_000) {
+            $decimals = $amount >= 100_000_000 ? 0 : 1;
+            return 'Rp ' . number_format($amount / 1_000_000, $decimals, ',', '.') . ' Jt';
+        }
+
+        return 'Rp ' . number_format($amount, 0, ',', '.');
+    }
+
+    /**
+     * Format an Indonesian phone number into a wa.me deep link (or null if invalid).
+     */
+    public static function formatWhatsAppUrl(?string $phone, string $message = ''): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+        if (strlen($digits) < 9) {
+            return null;
+        }
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        } elseif (!str_starts_with($digits, '62')) {
+            $digits = '62' . $digits;
+        }
+
+        $url = 'https://wa.me/' . $digits;
+        if ($message !== '') {
+            $url .= '?text=' . rawurlencode($message);
+        }
+
+        return $url;
+    }
+
+    /**
+     * Build per-year APBDes summaries & breakdowns keyed descending by fiscal year.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getApbdesPerTahun(): array
+    {
+        $currentYear = (int) date('Y');
+        $colors = ['bg-[#008035]', 'bg-[#006B2C]', 'bg-[#FEC700]', 'bg-amber-300', 'bg-emerald-500'];
+        $sumberLabels = [
+            'DD'      => 'Dana Desa (APBN)',
+            'ADD'     => 'Alokasi Dana Desa (ADD)',
+            'PADes'   => 'Pendapatan Asli Desa (PADes)',
+            'BUMDes'  => 'Kontribusi BUMDes & Usaha Desa',
+            'Bantuan' => 'Bantuan Keuangan Provinsi/Kab.',
+            'Lainnya' => 'Sumber Pendapatan Lainnya',
+        ];
+
+        $dbRowsByYear = collect();
+        if (Schema::hasTable('apbdes_anggarans')) {
+            $dbRowsByYear = ApbdesAnggaran::query()
+                ->orderByDesc('tahun')
+                ->orderBy('kode_rekening')
+                ->get()
+                ->groupBy('tahun');
+        }
+
+        // Reference yearly breakdown used when a fiscal year has no itemized DB entries yet.
+        $buildFallbackYear = static function (int $year, float $dd, float $add, float $pades, float $bagiHasil, array $belanjaRatios): array {
+            $totalPagu = $dd + $add + $pades + $bagiHasil;
+            $sources = [
+                ['label' => 'Dana Desa (APBN)',             'val' => $dd,        'color' => 'bg-[#008035]'],
+                ['label' => 'Alokasi Dana Desa (ADD)',      'val' => $add,       'color' => 'bg-[#006B2C]'],
+                ['label' => 'Pendapatan Asli Desa (BUMDes)','val' => $pades,     'color' => 'bg-[#FEC700]'],
+                ['label' => 'Bagi Hasil Pajak & Retribusi', 'val' => $bagiHasil, 'color' => 'bg-amber-300'],
+            ];
+
+            $pendapatanItems = [];
+            foreach ($sources as $src) {
+                $pendapatanItems[] = [
+                    'label'   => $src['label'],
+                    'ringkas' => self::formatRupiahRingkas($src['val']),
+                    'nominal' => 'Rp ' . number_format($src['val'], 0, ',', '.'),
+                    'persen'  => (int) round(($src['val'] / max(1, $totalPagu)) * 100),
+                    'color'   => $src['color'],
+                ];
+            }
+
+            $totalBelanja = 0.0;
+            $belanjaItems = [];
+            foreach ($belanjaRatios as $bItem) {
+                $totalBelanja += (float) $bItem['val'];
+                $belanjaItems[] = [
+                    'label'   => $bItem['label'],
+                    'ringkas' => self::formatRupiahRingkas((float) $bItem['val']),
+                    'nominal' => 'Rp ' . number_format((float) $bItem['val'], 0, ',', '.'),
+                    'persen'  => (int) $bItem['persen'],
+                ];
+            }
+
+            return [
+                'tahun'            => $year,
+                'source'           => 'referensi',
+                'pendapatan'       => self::formatRupiahRingkas($totalPagu),
+                'belanja'          => self::formatRupiahRingkas($totalBelanja),
+                'realisasi'        => (int) min(100, round(($totalBelanja / max(1, $totalPagu)) * 100)),
+                'pendapatan_items' => $pendapatanItems,
+                'belanja_items'    => $belanjaItems,
+            ];
+        };
+
+        $fallbackProfiles = [
+            $currentYear => $buildFallbackYear($currentYear, 1_180_000_000, 640_000_000, 450_000_000, 180_000_000, [
+                ['label' => 'Pembangunan Infrastruktur & Fasilitas Desa', 'val' => 920_000_000, 'persen' => 89],
+                ['label' => 'Penyelenggaraan Pemerintahan & Layanan',     'val' => 610_000_000, 'persen' => 88],
+                ['label' => 'Pemberdayaan Ekonomi & UMKM Warga',          'val' => 360_000_000, 'persen' => 82],
+                ['label' => 'Pembinaan Kemasyarakatan & Pemuda',          'val' => 145_000_000, 'persen' => 79],
+                ['label' => 'Tanggap Bencana & Keadaan Mendesak',         'val' => 75_000_000,  'persen' => 75],
+            ]),
+            $currentYear - 1 => $buildFallbackYear($currentYear - 1, 1_120_000_000, 605_000_000, 390_000_000, 165_000_000, [
+                ['label' => 'Pembangunan Infrastruktur & Fasilitas Desa', 'val' => 940_000_000, 'persen' => 96],
+                ['label' => 'Penyelenggaraan Pemerintahan & Layanan',     'val' => 590_000_000, 'persen' => 95],
+                ['label' => 'Pemberdayaan Ekonomi & UMKM Warga',          'val' => 340_000_000, 'persen' => 92],
+                ['label' => 'Pembinaan Kemasyarakatan & Pemuda',          'val' => 150_000_000, 'persen' => 90],
+                ['label' => 'Tanggap Bencana & Keadaan Mendesak',         'val' => 92_000_000,  'persen' => 88],
+            ]),
+            $currentYear - 2 => $buildFallbackYear($currentYear - 2, 1_050_000_000, 560_000_000, 320_000_000, 150_000_000, [
+                ['label' => 'Pembangunan Infrastruktur & Fasilitas Desa', 'val' => 885_000_000, 'persen' => 95],
+                ['label' => 'Penyelenggaraan Pemerintahan & Layanan',     'val' => 545_000_000, 'persen' => 94],
+                ['label' => 'Pemberdayaan Ekonomi & UMKM Warga',          'val' => 295_000_000, 'persen' => 91],
+                ['label' => 'Pembinaan Kemasyarakatan & Pemuda',          'val' => 140_000_000, 'persen' => 89],
+                ['label' => 'Tanggap Bencana & Keadaan Mendesak',         'val' => 85_000_000,  'persen' => 85],
+            ]),
+        ];
+
+        $allYears = collect([$currentYear, $currentYear - 1, $currentYear - 2])
+            ->merge($dbRowsByYear->keys()->map(fn ($y) => (int) $y))
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        $perTahun = [];
+        foreach ($allYears as $year) {
+            $rows = $dbRowsByYear->get($year);
+            if ($rows && $rows->isNotEmpty()) {
+                $totalPagu = (float) $rows->sum('pagu_anggaran');
+                $totalRealisasi = (float) $rows->sum('realisasi_anggaran');
+
+                if ($totalPagu > 0) {
+                    $pendapatanItems = [];
+                    $idx = 0;
+                    foreach ($rows->groupBy('sumber_dana') as $kode => $group) {
+                        $sumPagu = (float) $group->sum('pagu_anggaran');
+                        if ($sumPagu <= 0) {
+                            continue;
+                        }
+                        $pendapatanItems[] = [
+                            'label'   => $sumberLabels[$kode] ?? (string) $kode,
+                            'ringkas' => self::formatRupiahRingkas($sumPagu),
+                            'nominal' => 'Rp ' . number_format($sumPagu, 0, ',', '.'),
+                            'persen'  => (int) round(($sumPagu / $totalPagu) * 100),
+                            'color'   => $colors[$idx % count($colors)],
+                        ];
+                        $idx++;
+                    }
+
+                    $belanjaItems = [];
+                    foreach ($rows->groupBy('bidang') as $bidang => $group) {
+                        $bPagu = (float) $group->sum('pagu_anggaran');
+                        $bRealisasi = (float) $group->sum('realisasi_anggaran');
+                        $belanjaItems[] = [
+                            'label'   => (string) $bidang,
+                            'ringkas' => self::formatRupiahRingkas($bRealisasi > 0 ? $bRealisasi : $bPagu),
+                            'nominal' => 'Rp ' . number_format($bRealisasi > 0 ? $bRealisasi : $bPagu, 0, ',', '.'),
+                            'persen'  => $bPagu > 0 ? (int) min(100, round(($bRealisasi / $bPagu) * 100)) : 0,
+                        ];
+                    }
+
+                    $perTahun[$year] = [
+                        'tahun'            => $year,
+                        'source'           => 'database',
+                        'pendapatan'       => self::formatRupiahRingkas($totalPagu),
+                        'belanja'          => self::formatRupiahRingkas($totalRealisasi),
+                        'realisasi'        => (int) min(100, round(($totalRealisasi / $totalPagu) * 100)),
+                        'pendapatan_items' => $pendapatanItems,
+                        'belanja_items'    => $belanjaItems,
+                    ];
+                    continue;
+                }
+            }
+
+            if (isset($fallbackProfiles[$year])) {
+                $perTahun[$year] = $fallbackProfiles[$year];
+            }
+        }
+
+        return $perTahun;
+    }
+
+    /**
      * Build village transparency & index stats (Penduduk synced live from DB + APBDes, Stunting, Bansos, IDM, SDGs).
      */
-    public static function getIndeksDesaStats(): array
+    public static function getIndeksDesaStats(?int $apbdesYear = null): array
     {
         $hasPenduduk = Schema::hasTable('penduduks');
+        $apbdesPerTahun = self::getApbdesPerTahun();
+        $selectedYear = ($apbdesYear !== null && isset($apbdesPerTahun[$apbdesYear]))
+            ? $apbdesYear
+            : (int) array_key_first($apbdesPerTahun);
+        $activeApbdes = $apbdesPerTahun[$selectedYear] ?? reset($apbdesPerTahun);
 
         return [
             'penduduk' => [
@@ -339,30 +594,8 @@ class PortalSetting extends Model
                 'laki' => $hasPenduduk ? Penduduk::where('jenis_kelamin', 'Laki-laki')->count() : 0,
                 'perempuan' => $hasPenduduk ? Penduduk::where('jenis_kelamin', 'Perempuan')->count() : 0,
             ],
-            'apbdes' => (function () {
-                $tahun = (int) date('Y');
-                if (Schema::hasTable('apbdes_anggarans')) {
-                    $pagu = (float) ApbdesAnggaran::where('tahun', $tahun)->sum('pagu_anggaran');
-                    $realisasi = (float) ApbdesAnggaran::where('tahun', $tahun)->sum('realisasi_anggaran');
-                    if ($pagu > 0) {
-                        $fmt = static fn (float $v): string => $v >= 1_000_000_000
-                            ? 'Rp ' . number_format($v / 1_000_000_000, 2, ',', '.') . ' M'
-                            : 'Rp ' . number_format($v / 1_000_000, 1, ',', '.') . ' jt';
-                        return [
-                            'tahun'      => $tahun,
-                            'pendapatan' => $fmt($pagu),
-                            'belanja'    => $fmt($realisasi),
-                            'realisasi'  => (int) min(100, round(($realisasi / $pagu) * 100)),
-                        ];
-                    }
-                }
-                return [
-                    'tahun'      => $tahun,
-                    'pendapatan' => 'Rp 2,45 M',
-                    'belanja'    => 'Rp 2,11 M',
-                    'realisasi'  => 86,
-                ];
-            })(),
+            'apbdes'           => $activeApbdes,
+            'apbdes_per_tahun' => $apbdesPerTahun,
             'stunting' => (function () {
                 if (Schema::hasTable('desa_indeks_stats')) {
                     $st = DesaIndeksStat::current();

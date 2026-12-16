@@ -89,10 +89,10 @@
     @vite('resources/js/ai-portrait-studio.js')
     @endpush
 
-    <div id="wy-editor-root" class="wy-edit-mode bg-slate-50 text-slate-800 flex flex-col min-h-[calc(100vh-60px)]">
+    <div id="wy-editor-root" class="wy-edit-mode bg-slate-50 text-slate-800 flex flex-col min-h-[calc(100vh-60px)] w-full overflow-x-clip">
 
-        {{-- Sticky Visual Editor Studio Toolbar (di bawah topbar admin, di kanan sidebar admin) --}}
-        <div id="wy-studio-bar" class="sticky top-[60px] z-[28] min-h-14 py-2 bg-[#005A24] text-white border-b border-[#FEC700]/30 shadow-md px-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+        {{-- Sticky Visual Editor Studio Toolbar (di bawah topbar admin, di kanan sidebar admin, di atas kanvas) --}}
+        <div id="wy-studio-bar" class="sticky top-[60px] z-[29] min-h-14 py-2 bg-[#005A24] text-white border-b border-[#FEC700]/30 shadow-md px-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             {{-- Left: Mode Label + Page Switcher --}}
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <div class="hidden xl:block leading-tight pr-3 border-r border-white/15">
@@ -200,22 +200,27 @@
         <input type="hidden" name="_page" value="{{ $editorPage }}">
         <input type="hidden" name="_mode" id="wy-submit-mode" value="save">
 
-        <main id="wy-canvas" class="flex-1 flex flex-col">
-            {{-- 1. PORTAL NAVBAR + PENGUMUMAN (Shared Across Both Portal Publik & Profil Desa) --}}
-            <div data-wy-section="brand" data-wy-title="Navbar & Logo Desa" class="relative z-40">
-                <div data-wy-badge class="hidden absolute top-2 right-4 z-[60] items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/40 shadow-md text-[11px] font-bold">
-                    <span>Navbar &amp; Logo Desa</span>
-                    <button type="button" data-wy-open="brand" class="px-2 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
-                </div>
-                <div class="bg-[#008035]">
-                    @include('partials.portal-navbar', ['isHome' => !$isProfilPage])
+        <main id="wy-canvas" class="relative z-10 flex-1 flex flex-col">
+            {{-- 1. PORTAL BRAND BAR HIJAU POLOS (Logo & Nama Desa tetap bisa diedit tanpa menu navbar yang tidak bisa diedit) --}}
+            <div data-wy-section="brand" data-wy-title="Navbar & Logo Desa" class="relative z-20 bg-[#008035] border-b border-white/10">
+                <div class="w-full px-4 sm:px-6 lg:px-10 h-[68px] flex items-center justify-between gap-4">
+                    <button type="button" data-wy-open="brand" data-wy-click-hint
+                            class="inline-flex items-center gap-3 text-white text-left cursor-pointer focus:outline-none">
+                        <x-village-logo :portal="$portal" surface="dark" size="w-9 h-9" rounded="rounded-xl" :wy-bind="true" />
+                        <span data-wy-bind="nama_desa" class="font-extrabold text-base sm:text-lg leading-tight tracking-tight whitespace-nowrap">{{ $portal->nama_desa ?? 'Desa Digital' }}</span>
+                    </button>
+
+                    <div data-wy-badge class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/40 shadow-md text-[11px] font-bold shrink-0">
+                        <span>Logo &amp; Nama Desa</span>
+                        <button type="button" data-wy-open="brand" class="px-2 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
+                    </div>
                 </div>
             </div>
 
             @if(!$isProfilPage)
                 {{-- BAR PENGUMUMAN --}}
                 <div data-wy-section="pengumuman" data-wy-title="Bar Pengumuman Berjalan" class="{{ $portal->pengumuman_aktif ? '' : 'is-wy-disabled' }}">
-                    <div data-wy-badge class="hidden absolute top-1.5 right-4 z-[60] items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/40 shadow-md text-[11px] font-bold">
+                    <div data-wy-badge class="hidden absolute top-1.5 right-4 z-20 items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/40 shadow-md text-[11px] font-bold">
                         <span>Pengumuman</span>
                         <button type="button" data-wy-open="pengumuman" class="px-2 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                     </div>
@@ -243,7 +248,7 @@
                 {{-- 2. HERO SECTION (Identik Website Publik + Klik Langsung untuk Edit) --}}
                 <div data-wy-section="hero" data-wy-title="Hero Section & Slideshow" id="hero-section"
                      class="relative w-full min-h-[82vh] flex flex-col justify-center overflow-hidden bg-[#005A24] text-white py-20">
-                    <div data-wy-badge class="hidden absolute top-4 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                    <div data-wy-badge class="hidden absolute top-4 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                         <span>Hero Section</span>
                         <button type="button" data-wy-open="hero" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit Konten &amp; Foto</button>
                     </div>
@@ -280,7 +285,7 @@
             @else
                 {{-- HALAMAN PROFIL DESA HERO --}}
                 <div data-wy-section="brand" data-wy-title="Header Profil Desa" class="relative">
-                    <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                    <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                         <span>Header Profil Desa</span>
                         <button type="button" data-wy-open="brand" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit Identitas</button>
                     </div>
@@ -307,7 +312,7 @@
                 $sambutanIsi = $portal->sambutan_isi ?: "Selamat datang di Portal Resmi {$portal->nama_desa}. Kehadiran portal digital terpadu ini merupakan komitmen Pemerintah Desa untuk menghadirkan pelayanan publik yang cepat, terbuka, dan dapat diakses warga kapan saja tanpa harus mengantre di kantor desa.";
             @endphp
             <div data-wy-section="sambutan" data-wy-title="Kata Sambutan Kepala Desa" class="{{ ($portal->sambutan_aktif ?? true) ? '' : 'is-wy-disabled' }}">
-                <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                     <span>Kata Sambutan</span>
                     <button type="button" data-wy-open="sambutan" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                 </div>
@@ -350,7 +355,7 @@
                 $kiriSisa = $tentangKiri->slice(1);
             @endphp
             <div data-wy-section="tentang" data-wy-title="Seksi Tentang Desa" class="{{ $portal->tentang_aktif ? '' : 'is-wy-disabled' }}">
-                <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                     <span>Seksi Tentang Desa</span>
                     <button type="button" data-wy-open="tentang" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                 </div>
@@ -405,7 +410,7 @@
                 ];
             @endphp
             <div data-wy-section="sejarah" data-wy-title="Sejarah Desa & 3 Fase" class="{{ ($portal->sejarah_aktif ?? true) ? '' : 'is-wy-disabled' }}">
-                <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                     <span>Sejarah Desa</span>
                     <button type="button" data-wy-open="sejarah" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                 </div>
@@ -436,7 +441,7 @@
 
             {{-- 6. VISI & MISI --}}
             <div data-wy-section="visi_misi" data-wy-title="Visi & Misi Desa" class="{{ $portal->visi_misi_aktif ? '' : 'is-wy-disabled' }}">
-                <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                     <span>Visi &amp; Misi</span>
                     <button type="button" data-wy-open="visi_misi" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                 </div>
@@ -465,7 +470,7 @@
 
             {{-- 7. GEOGRAFIS & WILAYAH --}}
             <div data-wy-section="geografis" data-wy-title="Kondisi Geografis" class="{{ $portal->geografis_aktif ? '' : 'is-wy-disabled' }}">
-                <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                     <span>Geografis</span>
                     <button type="button" data-wy-open="geografis" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                 </div>
@@ -498,7 +503,7 @@
 
             {{-- 8. POTENSI & PEREKONOMIAN DESA --}}
             <div data-wy-section="potensi" data-wy-title="Potensi & Perekonomian Desa">
-                <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                     <span>Potensi &amp; Ekonomi</span>
                     <button type="button" data-wy-open="potensi" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                 </div>
@@ -535,7 +540,7 @@
             @if(!$isProfilPage)
                 {{-- 9. MADING & BERITA (Portal Publik) --}}
                 <div data-wy-section="mading" data-wy-title="Mading & Informasi">
-                    <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                    <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                         <span>Mading Desa</span>
                         <button type="button" data-wy-open="mading" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Kelola</button>
                     </div>
@@ -544,7 +549,7 @@
             @else
                 {{-- 9B. DEMOGRAFI & STATISTIK PENDUDUK (Profil Desa) --}}
                 <div data-wy-section="demografi" data-wy-title="Demografi & Statistik Desa">
-                    <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                    <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                         <span>Demografi &amp; Kependudukan</span>
                         <button type="button" data-wy-open="demografi" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Info Data</button>
                     </div>
@@ -582,7 +587,7 @@
 
             {{-- 10. STRUKTUR ORGANISASI PEMERINTAH DESA (Portal & Profil Desa) --}}
             <div data-wy-section="struktur" data-wy-title="Seksi Struktur Organisasi Pemerintah Desa" class="{{ $portal->struktur_aktif ? '' : 'is-wy-disabled' }}">
-                <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                     <span>Seksi Struktur Organisasi Pemerintah Desa</span>
                     <button type="button" data-wy-open="struktur" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit &amp; Pejabat</button>
                 </div>
@@ -598,7 +603,7 @@
             @if(!$isProfilPage)
                 {{-- 11. CARA PENGAJUAN SURAT --}}
                 <div data-wy-section="cara" data-wy-title="Seksi Cara Pengajuan Surat" class="{{ $portal->cara_aktif ? '' : 'is-wy-disabled' }}">
-                    <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                    <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                         <span>Seksi Cara Pengajuan Surat</span>
                         <button type="button" data-wy-open="cara" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                     </div>
@@ -631,7 +636,7 @@
 
                 {{-- 12. JENIS LAYANAN SURAT --}}
                 <div data-wy-section="layanan" data-wy-title="Jenis Layanan Surat" class="{{ $portal->layanan_aktif ? '' : 'is-wy-disabled' }}">
-                    <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                    <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                         <span>Jenis Layanan Surat</span>
                         <button type="button" data-wy-open="layanan" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                     </div>
@@ -669,7 +674,7 @@
 
             {{-- 13. FOOTER PORTAL --}}
             <div data-wy-section="footer" data-wy-title="Footer Website" class="{{ $portal->footer_aktif ? '' : 'is-wy-disabled' }}">
-                <div data-wy-badge class="hidden absolute top-3 right-4 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
+                <div data-wy-badge class="hidden absolute top-3 right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#005A24]/95 text-[#FEC700] border border-[#FEC700]/45 shadow-lg text-xs font-bold">
                     <span>Footer Website</span>
                     <button type="button" data-wy-open="footer" class="px-2.5 py-0.5 rounded bg-[#FEC700] text-[#052E16] hover:bg-[#FFD426] font-extrabold cursor-pointer">✎ Edit</button>
                 </div>

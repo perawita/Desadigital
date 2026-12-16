@@ -105,10 +105,16 @@
                 @endif
             </div>
 
-            <label class="inline-flex items-center gap-2 text-sm font-semibold">
-                <input type="checkbox" name="is_published" value="1" @checked(old('is_published', $umkm->is_published ?? true))>
-                Publikasikan ke Portal Publik (jika tidak dicentang, data disembunyikan)
-            </label>
+            <div class="flex flex-wrap items-center gap-6">
+                <label class="inline-flex items-center gap-2 text-sm font-semibold">
+                    <input type="checkbox" name="is_published" value="1" @checked(old('is_published', $umkm->is_published ?? true))>
+                    Publikasikan ke Portal Publik (jika tidak dicentang, data disembunyikan)
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm font-semibold text-[#008035]">
+                    <input type="checkbox" name="is_unggulan" value="1" @checked(old('is_unggulan', $umkm->is_unggulan ?? true))>
+                    Tandai sebagai UMKM Unggulan
+                </label>
+            </div>
 
             <div class="pt-2">
                 <button type="submit" class="btn btn-primary">Simpan Data UMKM</button>

@@ -18,27 +18,70 @@ class PublicPortalController extends Controller
         $portal = PortalSetting::getSettings();
         $search = trim((string) $request->query('q', ''));
         $kategori = trim((string) $request->query('kategori', ''));
+        $sort = trim((string) $request->query('sort', 'terbaru'));
 
-        $umkms = Umkm::published()
+        $query = Umkm::published()
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('nama_usaha', 'like', "%{$search}%")
                         ->orWhere('pemilik_nama', 'like', "%{$search}%")
-                        ->orWhere('lokasi', 'like', "%{$search}%");
+                        ->orWhere('lokasi', 'like', "%{$search}%")
+                        ->orWhere('kategori', 'like', "%{$search}%")
+                        ->orWhere('produk', 'like', "%{$search}%");
                 });
             })
-            ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori))
-            ->latest('id_umkm')
-            ->paginate(12)
-            ->withQueryString();
+            ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori));
 
-        $kategoris = Umkm::published()
-            ->whereNotNull('kategori')
-            ->where('kategori', '!=', '')
-            ->distinct()
-            ->pluck('kategori');
+        match ($sort) {
+            'nama'    => $query->orderBy('nama_usaha'),
+            'terlama' => $query->oldest('id_umkm'),
+            default   => $query->latest('id_umkm'),
+        };
 
-        return view('portal.umkm.index', compact('portal', 'umkms', 'kategoris', 'search', 'kategori'));
+        $umkms = $query->paginate(12)->withQueryString();
+
+        $allPublished = Umkm::published()->latest('id_umkm')->get();
+
+        // Build showcase carousel directly from admin-marked UMKM Unggulan (respecting active search/filter).
+        $carouselSource = ($search !== '' || $kategori !== '')
+            ? (clone $query)->unggulan()->get()
+            : Umkm::published()->unggulan()->latest('id_umkm')->get();
+        $featuredUmkms = $carouselSource->values()->map(fn (Umkm $u, int $uIdx) => $u->toShowcasePayload($uIdx));
+
+        // Dynamic category cards aggregated from published UMKMs
+        $kategoriCards = $allPublished
+            ->filter(fn ($u) => filled($u->kategori))
+            ->groupBy('kategori')
+            ->map(function ($group, $katName) {
+                $first = $group->first();
+                $produkCount = $group->sum(fn ($u) => is_array($u->produk) ? count($u->produk) : 0);
+
+                return [
+                    'nama'         => (string) $katName,
+                    'umkm_count'   => $group->count(),
+                    'produk_count' => $produkCount,
+                    'cover'        => $first?->resolveCoverUrl(),
+                ];
+            })
+            ->sortBy('nama')
+            ->values();
+
+        $kategoris = $kategoriCards->pluck('nama');
+        $totalUmkmPublished = $allPublished->count();
+        $totalProdukPublished = $allPublished->sum(fn ($u) => is_array($u->produk) ? count($u->produk) : 0);
+
+        return view('portal.umkm.index', compact(
+            'portal',
+            'umkms',
+            'kategoris',
+            'kategoriCards',
+            'featuredUmkms',
+            'totalUmkmPublished',
+            'totalProdukPublished',
+            'search',
+            'kategori',
+            'sort'
+        ));
     }
 
     public function umkmShow(int $id)
@@ -53,28 +96,61 @@ class PublicPortalController extends Controller
     {
         $portal = PortalSetting::getSettings();
         $search = trim((string) $request->query('q', ''));
+        $kategori = trim((string) $request->query('kategori', ''));
+        $sort = trim((string) $request->query('sort', 'terbaru'));
 
-        $pariwisatas = Pariwisata::published()
+        $query = Pariwisata::published()
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('nama_wisata', 'like', "%{$search}%")
                         ->orWhere('pengelola_nama', 'like', "%{$search}%")
-                        ->orWhere('lokasi', 'like', "%{$search}%");
+                        ->orWhere('lokasi', 'like', "%{$search}%")
+                        ->orWhere('kategori', 'like', "%{$search}%")
+                        ->orWhere('deskripsi', 'like', "%{$search}%");
                 });
             })
-            ->latest('id_pariwisata')
-            ->paginate(12)
-            ->withQueryString();
+            ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori));
 
-        return view('portal.pariwisata.index', compact('portal', 'pariwisatas', 'search'));
+        match ($sort) {
+            'nama'    => $query->orderBy('nama_wisata'),
+            'terlama' => $query->oldest('id_pariwisata'),
+            default   => $query->latest('id_pariwisata'),
+        };
+
+        $pariwisatas = $query->paginate(12)->withQueryString();
+
+        $allPublished = Pariwisata::published()->latest('id_pariwisata')->get();
+        $heroDestinations = $allPublished->values()->map(fn (Pariwisata $w) => $w->toShowcasePayload());
+
+        $kategoris = $allPublished
+            ->pluck('kategori')
+            ->filter(fn ($k) => filled($k))
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('portal.pariwisata.index', compact(
+            'portal',
+            'pariwisatas',
+            'heroDestinations',
+            'kategoris',
+            'search',
+            'kategori',
+            'sort'
+        ));
     }
 
     public function pariwisataShow(int $id)
     {
         $portal = PortalSetting::getSettings();
         $pariwisata = Pariwisata::published()->findOrFail($id);
+        $otherDestinations = Pariwisata::published()
+            ->where('id_pariwisata', '!=', $pariwisata->id_pariwisata)
+            ->latest('id_pariwisata')
+            ->take(3)
+            ->get();
 
-        return view('portal.pariwisata.show', compact('portal', 'pariwisata'));
+        return view('portal.pariwisata.show', compact('portal', 'pariwisata', 'otherDestinations'));
     }
 
     public function profilDesa()
@@ -86,10 +162,11 @@ class PublicPortalController extends Controller
         return view('portal.desa.index', compact('portal', 'strukturOrganisasi', 'indeksDesa'));
     }
 
-    public function transparansi()
+    public function transparansi(Request $request)
     {
         $portal = PortalSetting::getSettings();
-        $indeksDesa = PortalSetting::getIndeksDesaStats();
+        $requestedYear = $request->integer('tahun') ?: null;
+        $indeksDesa = PortalSetting::getIndeksDesaStats($requestedYear);
 
         $sebaranDusun = \Illuminate\Support\Facades\Schema::hasTable('penduduks')
             ? \App\Models\Penduduk::selectRaw("COALESCE(NULLIF(TRIM(dusun), ''), 'Belum Terdata') as nama_dusun, COUNT(*) as total")

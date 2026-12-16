@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\File;
 
 class Pariwisata extends Model
 {
@@ -20,8 +21,15 @@ class Pariwisata extends Model
         'kontak_pengelola',
         'jam_buka',
         'harga_tiket',
+        'deskripsi_singkat',
         'deskripsi',
+        'sejarah',
+        'daya_tarik',
+        'fasilitas',
         'galeri',
+        'video_url',
+        'latitude',
+        'longitude',
         'is_published',
     ];
 
@@ -32,6 +40,8 @@ class Pariwisata extends Model
     protected $casts = [
         'galeri'       => 'array',
         'is_published' => 'boolean',
+        'latitude'     => 'float',
+        'longitude'    => 'float',
     ];
 
     public function penduduk()
@@ -115,7 +125,7 @@ class Pariwisata extends Model
 
         $seen = [];
         foreach ($candidates as $c) {
-            if (isset($seen[$c['path']]) || !file_exists(public_path($c['path']))) {
+            if (isset($seen[$c['path']]) || !File::exists(public_path($c['path']))) {
                 continue;
             }
             $seen[$c['path']] = true;
@@ -135,5 +145,104 @@ class Pariwisata extends Model
     public function resolveCoverUrl(): ?string
     {
         return $this->resolveGaleriItems()[0]['src'] ?? null;
+    }
+
+    /**
+     * Build public hero destination showcase payload without sensitive NIK fields.
+     *
+     * @return array<string, mixed>
+     */
+    public function toShowcasePayload(): array
+    {
+        return [
+            'id'        => $this->id_pariwisata,
+            'nama'      => $this->nama_wisata,
+            'kategori'  => $this->kategori ?: 'Destinasi Desa',
+            'lokasi'    => $this->lokasi,
+            'deskripsi' => $this->getShortDescription(),
+            'cover'     => $this->resolveCoverUrl(),
+            'video_url' => $this->resolveVideoUrl(),
+            'jam_buka'  => $this->jam_buka ?: 'Buka setiap hari',
+            'tiket'     => $this->harga_tiket ?: 'Gratis',
+            'url'       => route('portal.pariwisata.show', $this->id_pariwisata),
+        ];
+    }
+
+    public function resolveVideoUrl(): ?string
+    {
+        $raw = trim((string) ($this->video_url ?? ''));
+        if ($raw === '') {
+            return null;
+        }
+        if (\Illuminate\Support\Str::startsWith($raw, ['http://', 'https://', '/'])) {
+            return $raw;
+        }
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($raw)) {
+            return asset('storage/' . ltrim($raw, '/'));
+        }
+
+        return null;
+    }
+
+    public function getShortDescription(): string
+    {
+        $short = trim((string) ($this->deskripsi_singkat ?? ''));
+        if ($short !== '') {
+            return $short;
+        }
+
+        return \Illuminate\Support\Str::limit(strip_tags((string) ($this->deskripsi ?? '')), 175);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getDayaTarikList(): array
+    {
+        return self::splitLinesOrCommas($this->daya_tarik);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getFasilitasList(): array
+    {
+        return self::splitLinesOrCommas($this->fasilitas);
+    }
+
+    /**
+     * @return array{lat: float, lng: float, has_custom: bool}
+     */
+    public function getCoordinates(): array
+    {
+        $hasCustom = $this->latitude !== null && $this->longitude !== null
+            && ((float) $this->latitude !== 0.0 || (float) $this->longitude !== 0.0);
+
+        return [
+            'lat'        => $hasCustom ? (float) $this->latitude : -8.1813375,
+            'lng'        => $hasCustom ? (float) $this->longitude : 117.7172656,
+            'has_custom' => $hasCustom,
+        ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function splitLinesOrCommas(?string $raw): array
+    {
+        $text = trim((string) $raw);
+        if ($text === '') {
+            return [];
+        }
+
+        $parts = explode("\n", str_replace(["\r\n", "\r"], "\n", $text));
+        if (count($parts) === 1 && str_contains($parts[0], ',')) {
+            $parts = explode(',', $parts[0]);
+        }
+
+        return array_values(array_filter(array_map(
+            fn ($item) => trim(ltrim(trim((string) $item), "-•* \t")),
+            $parts
+        ), fn (string $item) => $item !== ''));
     }
 }

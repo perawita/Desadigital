@@ -52,7 +52,7 @@ class PortalSettingSeeder extends Seeder
             'cara_judul'           => 'Cara Pengajuan Surat',
             'footer_aktif'         => true,
             'footer_nama'          => 'Kantor Desa Karombo',
-            'footer_alamat'        => 'Jln. Lintas Persiapan Karombo, Desa Karombo, NTB',
+            'footer_alamat'        => 'RP98+FW6, Persiapan Karombo, Kec. Pekat, Kabupaten Dompu, Nusa Tenggara Bar. 84261',
             'footer_copyright'     => 'Sistem Informasi Layanan Desa Karombo - All rights reserved.',
         ]);
 
