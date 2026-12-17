@@ -443,7 +443,11 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
 
     Route::get('/portal_setting', [PortalSettingController::class, 'edit'])->name('portal_setting.edit');
     Route::patch('/portal_setting', [PortalSettingController::class, 'update'])->name('portal_setting.update');
+    Route::get('/portal_setting/transparansi', [PortalSettingController::class, 'transparansi'])->name('portal_setting.transparansi');
     Route::patch('/portal_setting/indeks', [PortalSettingController::class, 'updateIndeks'])->name('portal_setting.indeks.update');
+    Route::post('/portal_setting/apbdes', [PortalSettingController::class, 'storeApbdes'])->name('portal_setting.apbdes.store');
+    Route::patch('/portal_setting/apbdes/{id}', [PortalSettingController::class, 'updateApbdes'])->whereNumber('id')->name('portal_setting.apbdes.update');
+    Route::delete('/portal_setting/apbdes/{id}', [PortalSettingController::class, 'destroyApbdes'])->whereNumber('id')->name('portal_setting.apbdes.destroy');
     Route::post('/portal_setting/perangkat', [PortalSettingController::class, 'storePerangkat'])->name('portal_setting.perangkat.store');
     Route::patch('/portal_setting/perangkat/{id}', [PortalSettingController::class, 'updatePerangkat'])->name('portal_setting.perangkat.update');
     Route::delete('/portal_setting/perangkat/{id}', [PortalSettingController::class, 'destroyPerangkat'])->name('portal_setting.perangkat.destroy');

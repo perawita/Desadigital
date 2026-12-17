@@ -87,6 +87,7 @@
                         <span class="block text-xs font-extrabold text-[#008035]">Tampilkan Bar Pengumuman</span>
                         <span class="text-[11px] text-slate-500">Muncul tepat di bawah navbar saat warga scroll halaman.</span>
                     </div>
+                    <input type="hidden" name="pengumuman_aktif" value="0">
                     <input type="checkbox" name="pengumuman_aktif" value="1" data-wy-toggle="pengumuman" {{ $portal->pengumuman_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -186,6 +187,7 @@
                         <span class="block text-xs font-extrabold text-[#008035]">Tampilkan Kata Sambutan</span>
                         <span class="text-[11px] text-slate-500">Menampilkan foto &amp; sambutan Kepala Desa.</span>
                     </div>
+                    <input type="hidden" name="sambutan_aktif" value="0">
                     <input type="checkbox" name="sambutan_aktif" value="1" data-wy-toggle="sambutan" {{ ($portal->sambutan_aktif ?? true) ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -195,6 +197,17 @@
                            value="{{ $portal->sambutan_judul ?: ('Kata Sambutan Kepala ' . $portal->nama_desa) }}"
                            class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:border-[#008035]">
                 </div>
+                @php $kadesDrawerObj = $perangkatList->firstWhere('kelompok', \App\Models\PerangkatDesa::KELOMPOK_PIMPINAN); @endphp
+                @if($kadesDrawerObj)
+                    <div>
+                        <label for="wy-sambutan-kades-nama" class="block text-xs font-bold text-[#008035] mb-1.5">Nama Kepala Desa (Sinkron Struktural)</label>
+                        <input id="wy-sambutan-kades-nama" type="text"
+                               value="{{ $kadesDrawerObj->nama_pegawai }}"
+                               placeholder="Masukkan nama Kepala Desa..."
+                               data-wy-kades-name-sync="{{ $kadesDrawerObj->id_perangkat }}"
+                               class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:border-[#008035]">
+                    </div>
+                @endif
                 <div>
                     <label for="wy-sambutan-kutipan" class="block text-xs font-bold text-[#008035] mb-1.5">Kutipan Sorotan</label>
                     <textarea id="wy-sambutan-kutipan" name="sambutan_kutipan" data-wy-input="sambutan_kutipan" rows="2"
@@ -249,6 +262,7 @@
                         <span class="block text-xs font-extrabold text-[#008035]">Tampilkan Tentang Desa</span>
                         <span class="text-[11px] text-slate-500">Menampilkan profil ringkas &amp; gambaran desa.</span>
                     </div>
+                    <input type="hidden" name="tentang_aktif" value="0">
                     <input type="checkbox" name="tentang_aktif" value="1" data-wy-toggle="tentang" {{ $portal->tentang_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -302,6 +316,7 @@
                         <span class="block text-xs font-extrabold text-[#008035]">Tampilkan Sejarah Desa</span>
                         <span class="text-[11px] text-slate-500">Menampilkan narasi sejarah &amp; 3 fase perkembangan.</span>
                     </div>
+                    <input type="hidden" name="sejarah_aktif" value="0">
                     <input type="checkbox" name="sejarah_aktif" value="1" data-wy-toggle="sejarah" {{ ($portal->sejarah_aktif ?? true) ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -342,6 +357,7 @@
                         <span class="block text-xs font-extrabold text-[#008035]">Tampilkan Visi &amp; Misi</span>
                         <span class="text-[11px] text-slate-500">Blok kontras hijau berisi visi dan poin misi desa.</span>
                     </div>
+                    <input type="hidden" name="visi_misi_aktif" value="0">
                     <input type="checkbox" name="visi_misi_aktif" value="1" data-wy-toggle="visi_misi" {{ $portal->visi_misi_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -367,6 +383,7 @@
                         <span class="block text-xs font-extrabold text-[#008035]">Tampilkan Kondisi Geografis</span>
                         <span class="text-[11px] text-slate-500">Menampilkan peta wilayah, luas, dan batas desa.</span>
                     </div>
+                    <input type="hidden" name="geografis_aktif" value="0">
                     <input type="checkbox" name="geografis_aktif" value="1" data-wy-toggle="geografis" {{ $portal->geografis_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -455,6 +472,7 @@
                             <span class="block text-xs font-bold text-[#008035]">Aktifkan Animasi Zoom Satelit</span>
                             <span class="text-[10px] text-slate-500">Terbang sinematik dari Bumi → Indonesia → Lombok → Desa.</span>
                         </div>
+                        <input type="hidden" name="peta_animasi_aktif" value="0">
                         <input type="checkbox" name="peta_animasi_aktif" value="1" data-wy-check="peta_animasi_aktif" {{ $mapCfg['animasi_aktif'] ? 'checked' : '' }} class="w-4 h-4 accent-[#008035] cursor-pointer">
                     </label>
 
@@ -476,6 +494,7 @@
             <div class="rounded-xl bg-white p-4 border border-slate-200/90 shadow-2xs space-y-4">
                 <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 cursor-pointer">
                     <span class="text-xs font-extrabold text-[#008035]">Tampilkan Potensi Desa</span>
+                    <input type="hidden" name="potensi_aktif" value="0">
                     <input type="checkbox" name="potensi_aktif" value="1" data-wy-toggle="potensi_col" {{ $portal->potensi_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
                 <div>
@@ -493,6 +512,7 @@
                 <div class="pt-3 border-t border-slate-100 space-y-3">
                     <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 cursor-pointer">
                         <span class="text-xs font-extrabold text-[#008035]">Tampilkan Perekonomian Desa</span>
+                        <input type="hidden" name="perekonomian_aktif" value="0">
                         <input type="checkbox" name="perekonomian_aktif" value="1" data-wy-toggle="perekonomian_col" {{ $portal->perekonomian_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                     </label>
                     <div>
@@ -535,6 +555,7 @@
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#006B2C]">Seksi Struktur Organisasi Pemerintah Desa</p>
                 <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 cursor-pointer">
                     <span class="text-xs font-extrabold text-[#008035]">Tampilkan Bagan Struktur</span>
+                    <input type="hidden" name="struktur_aktif" value="0">
                     <input type="checkbox" name="struktur_aktif" value="1" data-wy-toggle="struktur" {{ $portal->struktur_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -556,7 +577,71 @@
                               class="w-full p-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:border-[#008035]">{{ $portal->struktur_subjudul }}</textarea>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100">
+                <div class="pt-3 border-t border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-extrabold text-[#008035]">Edit Nama &amp; Jabatan Pejabat Struktural</p>
+                            <p class="text-[11px] text-slate-500">Perubahan langsung tampil di bagan dan tersimpan saat klik Simpan.</p>
+                        </div>
+                    </div>
+
+                    @if($perangkatList->isNotEmpty())
+                        <div class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                            @foreach($perangkatList as $pItem)
+                                @php
+                                    $pRowPayload = [
+                                        'id'           => $pItem->id_perangkat,
+                                        'kelompok'     => $pItem->kelompok,
+                                        'urutan'       => $pItem->urutan,
+                                        'jabatan'      => $pItem->jabatan,
+                                        'nama_pegawai' => $pItem->nama_pegawai,
+                                        'nipd'         => $pItem->nipd,
+                                        'foto_url'     => $pItem->foto_url ?: ($pItem->kelompok === \App\Models\PerangkatDesa::KELOMPOK_PIMPINAN ? $pItem->display_foto_url : null),
+                                        'aktif'        => (bool) $pItem->aktif,
+                                    ];
+                                @endphp
+                                <div data-wy-perangkat-row="{{ $pItem->id_perangkat }}"
+                                     class="rounded-xl border border-slate-200 bg-[#F6FBF7] p-3 space-y-2 transition">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            @if($pItem->display_foto_url)
+                                                <img src="{{ $pItem->display_foto_url }}"
+                                                     alt="{{ $pItem->nama_pegawai ?: $pItem->jabatan }}"
+                                                     @if($pItem->kelompok === \App\Models\PerangkatDesa::KELOMPOK_PIMPINAN) data-wy-kades-foto="1" @endif
+                                                     class="w-8 h-8 rounded-lg object-cover object-top border border-[#008035]/20 shrink-0">
+                                            @endif
+                                            <div class="min-w-0">
+                                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider {{ $pItem->kelompok === 'pimpinan' ? 'bg-[#008035] text-[#FEC700]' : 'bg-white text-[#008035] border border-[#008035]/20' }}">
+                                                    {{ $pItem->kelompok_label }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <button type="button"
+                                                onclick='document.getElementById("wy-perangkat-modal")?.classList.remove("hidden"); if(typeof openEditPerangkatModal === "function") openEditPerangkatModal(@json($pRowPayload));'
+                                                class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#008035] text-[#008035] hover:text-[#FEC700] border border-[#008035]/20 text-[11px] font-bold transition cursor-pointer shrink-0">
+                                            Foto / Detail
+                                        </button>
+                                    </div>
+                                    <div class="grid grid-cols-1 gap-1.5">
+                                        <input id="wy-perangkat-nama-{{ $pItem->id_perangkat }}"
+                                               type="text"
+                                               name="perangkat_nama[{{ $pItem->id_perangkat }}]"
+                                               data-wy-input="perangkat_nama_{{ $pItem->id_perangkat }}"
+                                               value="{{ $pItem->nama_pegawai }}"
+                                               placeholder="Nama pejabat..."
+                                               class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#008035]">
+                                        <input type="text"
+                                               name="perangkat_jabatan[{{ $pItem->id_perangkat }}]"
+                                               data-wy-input="perangkat_jabatan_{{ $pItem->id_perangkat }}"
+                                               value="{{ $pItem->jabatan }}"
+                                               placeholder="Jabatan..."
+                                               class="w-full h-8 px-2.5 rounded-lg border border-slate-200 bg-white/90 text-[11px] text-slate-600 focus:outline-none focus:border-[#008035]">
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
                     <button type="button" id="btn-open-perangkat-modal"
                             class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-extrabold transition cursor-pointer">
                         <span>Kelola Perangkat &amp; Foto Pejabat ({{ $perangkatList->count() }})</span>
@@ -571,6 +656,7 @@
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#006B2C]">Seksi Cara Pengajuan Surat</p>
                 <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 cursor-pointer">
                     <span class="text-xs font-extrabold text-[#008035]">Tampilkan Panduan Pengajuan</span>
+                    <input type="hidden" name="cara_aktif" value="0">
                     <input type="checkbox" name="cara_aktif" value="1" data-wy-toggle="cara" {{ $portal->cara_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -602,6 +688,7 @@
             <div class="rounded-xl bg-white p-4 border border-slate-200/90 shadow-2xs space-y-4">
                 <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 cursor-pointer">
                     <span class="text-xs font-extrabold text-[#008035]">Tampilkan Katalog Layanan Surat</span>
+                    <input type="hidden" name="layanan_aktif" value="0">
                     <input type="checkbox" name="layanan_aktif" value="1" data-wy-toggle="layanan" {{ $portal->layanan_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 
@@ -661,6 +748,7 @@
             <div class="rounded-xl bg-white p-4 border border-slate-200/90 shadow-2xs space-y-4">
                 <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 cursor-pointer">
                     <span class="text-xs font-extrabold text-[#008035]">Tampilkan Footer Website</span>
+                    <input type="hidden" name="footer_aktif" value="0">
                     <input type="checkbox" name="footer_aktif" value="1" data-wy-toggle="footer" {{ $portal->footer_aktif ? 'checked' : '' }} class="w-5 h-5 accent-[#008035] cursor-pointer">
                 </label>
 

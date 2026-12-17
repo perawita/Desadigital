@@ -454,9 +454,15 @@ export function mountCinematicSatelliteMap(rootEl) {
                 tryAutoStart();
             };
 
-            map.once('styledata', markStyleReady);
-            map.once('load', markStyleReady);
-            setTimeout(markStyleReady, 350);
+            map.once('styledata', () => {
+                try { map.resize(); } catch (_) {}
+                markStyleReady();
+            });
+            map.once('load', () => {
+                try { map.resize(); } catch (_) {}
+                markStyleReady();
+            });
+            setTimeout(markStyleReady, 450);
 
             const isCurrentlyVisible = () => {
                 const rect = rootEl.getBoundingClientRect();
@@ -464,26 +470,38 @@ export function mountCinematicSatelliteMap(rootEl) {
                 return rect.top < vh * 0.92 && rect.bottom > 40;
             };
 
+            const triggerInView = () => {
+                if (inView) return;
+                inView = true;
+                tryAutoStart();
+            };
+
             if ('IntersectionObserver' in window) {
                 const observer = new IntersectionObserver(
                     (entries) => {
                         if (entries.some((entry) => entry.isIntersecting)) {
-                            inView = true;
                             observer.disconnect();
-                            tryAutoStart();
+                            triggerInView();
                         }
                     },
-                    { threshold: 0.08, rootMargin: '60px 0px' }
+                    { threshold: 0.05, rootMargin: '80px 0px' }
                 );
                 observer.observe(rootEl);
+                const onScrollCheck = () => {
+                    if (isCurrentlyVisible()) {
+                        window.removeEventListener('scroll', onScrollCheck);
+                        observer.disconnect();
+                        triggerInView();
+                    }
+                };
+                window.addEventListener('scroll', onScrollCheck, { passive: true });
                 if (isCurrentlyVisible()) {
-                    inView = true;
+                    window.removeEventListener('scroll', onScrollCheck);
                     observer.disconnect();
-                    tryAutoStart();
+                    triggerInView();
                 }
             } else {
-                inView = true;
-                tryAutoStart();
+                triggerInView();
             }
 
             controller = {
@@ -537,6 +555,12 @@ export function mountCinematicSatelliteMap(rootEl) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function mountAllCinematicMaps() {
     document.querySelectorAll('[data-cinematic-map]').forEach((el) => mountCinematicSatelliteMap(el));
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountAllCinematicMaps);
+} else {
+    mountAllCinematicMaps();
+}

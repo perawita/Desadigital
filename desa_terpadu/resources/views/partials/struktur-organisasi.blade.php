@@ -446,6 +446,7 @@
 
             document.querySelectorAll('[data-struktur-foto]').forEach((cardBtn) => {
                 const triggerOpen = function () {
+                    if (document.getElementById('wy-editor-root')?.classList.contains('wy-edit-mode')) return;
                     if (!img) return;
                     const nama = cardBtn.getAttribute('data-struktur-nama') || '';
                     const jabatan = cardBtn.getAttribute('data-struktur-jabatan') || '';

@@ -67,15 +67,21 @@ class DesaInfoController extends Controller
             }
 
             $sambutanFoto = $portal->sambutan_foto;
+            $sambutanFotoChanged = false;
+            $sambutanFotoDeleted = false;
             if ($request->boolean('hapus_sambutan_foto') && $sambutanFoto) {
                 Storage::disk('public')->delete($sambutanFoto);
                 $sambutanFoto = null;
+                $sambutanFotoChanged = true;
+                $sambutanFotoDeleted = true;
             }
             if ($request->hasFile('sambutan_foto')) {
                 if ($sambutanFoto) {
                     Storage::disk('public')->delete($sambutanFoto);
                 }
                 $sambutanFoto = $request->file('sambutan_foto')->store('portal/sambutan', 'public');
+                $sambutanFotoChanged = true;
+                $sambutanFotoDeleted = false;
             }
 
             $portal->update([
@@ -95,6 +101,10 @@ class DesaInfoController extends Controller
                 'pengumuman_waktu'   => $validated['pengumuman_waktu'] ?? null,
                 'pengumuman_catatan' => $validated['pengumuman_catatan'] ?? null,
             ]);
+
+            if ($sambutanFotoChanged) {
+                PerangkatDesa::syncPimpinanFotoFromSambutan($portal->sambutan_foto, $sambutanFotoDeleted);
+            }
 
             $syncService = app(ControlSyncService::class);
             $syncService->pushToControl($portal->tenant_id, [

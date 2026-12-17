@@ -100,7 +100,7 @@
                     <span class="block text-xs font-semibold text-white/85">Visual Website Editor (WYSIWYG)</span>
                 </div>
 
-                {{-- Page Switcher: Portal Publik vs Profil Desa --}}
+                {{-- Page Switcher: Portal Publik vs Profil Desa vs Transparansi --}}
                 <nav class="inline-flex items-center rounded-xl bg-black/25 p-1 border border-white/10 shrink-0" aria-label="Pilih Halaman Edit">
                     <a href="{{ route('admin.portal_setting.edit', ['page' => 'portal']) }}"
                        class="px-3 py-1 rounded-lg text-xs font-bold transition {{ !$isProfilPage ? 'bg-[#FEC700] text-[#052E16] shadow-xs' : 'text-white/85 hover:text-[#FEC700]' }}">
@@ -109,6 +109,10 @@
                     <a href="{{ route('admin.portal_setting.edit', ['page' => 'profil']) }}"
                        class="px-3 py-1 rounded-lg text-xs font-bold transition {{ $isProfilPage ? 'bg-[#FEC700] text-[#052E16] shadow-xs' : 'text-white/85 hover:text-[#FEC700]' }}">
                         Profil Desa
+                    </a>
+                    <a href="{{ route('admin.portal_setting.transparansi') }}"
+                       class="px-3 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-[#FEC700]">
+                        Transparansi
                     </a>
                 </nav>
             </div>
@@ -325,7 +329,7 @@
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                             <div class="lg:col-span-5 flex justify-center lg:justify-start">
                                 <div data-wy-open="sambutan" data-wy-click-hint class="relative w-full max-w-[380px] sm:max-w-[420px] lg:max-w-[440px] aspect-[4/5]">
-                                    <img id="wy-sambutan-foto-preview" src="{{ $kadesFotoUrl }}" alt="{{ $kadesNama }}" class="w-full h-full object-cover object-top">
+                                    <img id="wy-sambutan-foto-preview" data-wy-kades-foto="1" src="{{ $kadesFotoUrl }}" alt="{{ $kadesNama }}" class="w-full h-full object-cover object-top">
                                     <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#F6FBF7] via-[#F6FBF7]/45 to-transparent" aria-hidden="true"></div>
                                 </div>
                             </div>
@@ -337,7 +341,7 @@
                                 <div data-wy-open="sambutan" data-wy-click-hint data-wy-bind="sambutan_isi"
                                      class="text-sm sm:text-[15px] text-slate-600 leading-relaxed whitespace-pre-line">{{ $sambutanIsi }}</div>
                                 <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                                    <span class="font-extrabold text-sm text-[#008035]">{{ $kadesNama }}</span>
+                                    <span @if($kadesObj) data-wy-bind="perangkat_nama_{{ $kadesObj->id_perangkat }}" @endif class="font-extrabold text-sm text-[#008035]">{{ $kadesNama }}</span>
                                     <span class="text-slate-300">&bull;</span>
                                     <span class="font-semibold text-slate-600">{{ $kadesJabatan }} {{ $portal->nama_desa }}</span>
                                 </div>
@@ -455,12 +459,12 @@
                             <div class="lg:col-span-7">
                                 <h2 class="pd-display text-lg font-bold text-[#FEC700]">Visi</h2>
                                 <blockquote data-wy-open="visi_misi" data-wy-click-hint data-wy-bind="visi"
-                                            class="pd-display mt-4 text-2xl sm:text-4xl font-bold text-white leading-[1.2] whitespace-pre-line">{{ $portal->visi }}</blockquote>
+                                            class="pd-display mt-4 text-2xl sm:text-4xl font-bold text-white leading-[1.2] whitespace-pre-line">{{ $portal->visi ?: (\App\Models\PortalSetting::defaults()['visi'] ?? '') }}</blockquote>
                             </div>
                             <div class="lg:col-span-5 lg:border-l lg:border-white/15 lg:pl-12">
                                 <h2 class="pd-display text-lg font-bold text-[#FEC700]">Misi</h2>
                                 <div data-wy-open="visi_misi" data-wy-click-hint data-wy-bind="misi" class="mt-4">
-                                    @include('partials.rich-text', ['text' => $portal->misi, 'tone' => 'dark', 'textClass' => 'text-white/95 text-[15px] leading-[1.8]'])
+                                    @include('partials.rich-text', ['text' => $portal->misi ?: (\App\Models\PortalSetting::defaults()['misi'] ?? ''), 'tone' => 'dark', 'textClass' => 'text-white/95 text-[15px] leading-[1.8]'])
                                 </div>
                             </div>
                         </div>
@@ -873,6 +877,23 @@
             // Intercept links inside canvas while in Edit Mode
             document.getElementById('wy-canvas')?.addEventListener('click', function (e) {
                 if (!isEditMode) return;
+                const perangkatTrigger = e.target.closest('[data-wy-perangkat-id]');
+                if (perangkatTrigger && !e.target.closest('[data-wy-badge]')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const pid = perangkatTrigger.getAttribute('data-wy-perangkat-id');
+                    openDrawer('struktur');
+                    const targetInput = document.getElementById(`wy-perangkat-nama-${pid}`);
+                    const targetRow = document.querySelector(`[data-wy-perangkat-row="${pid}"]`);
+                    if (targetInput) {
+                        setTimeout(() => {
+                            targetInput.focus();
+                            targetInput.select?.();
+                            targetRow?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 80);
+                    }
+                    return;
+                }
                 const openTrigger = e.target.closest('[data-wy-open]');
                 if (openTrigger) {
                     e.preventDefault();
@@ -893,6 +914,8 @@
                 document.querySelectorAll(`[data-wy-bind="${fieldKey}"]`).forEach((target) => {
                     if (fieldKey === 'sambutan_kutipan') {
                         target.textContent = `“${value}”`;
+                    } else if (value.trim() === '' && target.dataset.wyEmptyFallback) {
+                        target.textContent = target.dataset.wyEmptyFallback;
                     } else {
                         target.textContent = value;
                     }
@@ -901,7 +924,24 @@
 
             form?.querySelectorAll('[data-wy-input]').forEach((input) => {
                 input.addEventListener('input', function () {
-                    syncFieldToCanvas(input.getAttribute('data-wy-input'), input.value);
+                    const key = input.getAttribute('data-wy-input');
+                    syncFieldToCanvas(key, input.value);
+                    const kadesSyncEl = form.querySelector('[data-wy-kades-name-sync]');
+                    if (kadesSyncEl && key === `perangkat_nama_${kadesSyncEl.getAttribute('data-wy-kades-name-sync')}`) {
+                        kadesSyncEl.value = input.value;
+                    }
+                    markDirty(true);
+                });
+            });
+
+            form?.querySelectorAll('[data-wy-kades-name-sync]').forEach((kadesInput) => {
+                kadesInput.addEventListener('input', function () {
+                    const kId = kadesInput.getAttribute('data-wy-kades-name-sync');
+                    const mainInput = document.getElementById(`wy-perangkat-nama-${kId}`);
+                    if (mainInput) {
+                        mainInput.value = kadesInput.value;
+                        syncFieldToCanvas(`perangkat_nama_${kId}`, kadesInput.value);
+                    }
                     markDirty(true);
                 });
             });
@@ -936,8 +976,7 @@
                         if (thumbFb) thumbFb.classList.add('hidden');
                         document.querySelectorAll('[data-wy-logo-img]').forEach((img) => img.src = objUrl);
                     } else if (kind === 'sambutan') {
-                        const img = document.getElementById('wy-sambutan-foto-preview');
-                        if (img) img.src = objUrl;
+                        document.querySelectorAll('[data-wy-kades-foto="1"]').forEach((img) => { img.src = objUrl; });
                     } else if (kind === 'tentang') {
                         const wrap = document.getElementById('wy-tentang-img-wrap');
                         const img = document.getElementById('wy-tentang-img-preview');
@@ -1005,6 +1044,11 @@
                         if (reprocessLogoBtn && data.logo_original_url) {
                             reprocessLogoBtn.setAttribute('data-original-url', data.logo_original_url);
                         }
+                        if (data.sambutan_foto_url) {
+                            document.querySelectorAll('[data-wy-kades-foto="1"]').forEach((img) => {
+                                img.src = data.sambutan_foto_url;
+                            });
+                        }
                         if (data.logo_url) {
                             document.querySelectorAll('[data-village-logo="1"], [data-wy-logo-img]').forEach((img) => {
                                 img.src = data.logo_url;
@@ -1053,7 +1097,11 @@
                         });
                     }
                 });
-                form.querySelectorAll('[data-wy-check]').forEach((el) => { el.checked = false; });
+                form.querySelectorAll('[data-wy-check]').forEach((el) => {
+                    el.checked = Object.prototype.hasOwnProperty.call(initialInputs, el.name)
+                        ? Boolean(initialInputs[el.name])
+                        : false;
+                });
                 markDirty(false);
                 closeDrawer();
                 showToast('Perubahan yang belum disimpan telah dibatalkan.');
@@ -1262,8 +1310,7 @@
                     kadesOriginalInput.files = dtOrig.files;
                 }
 
-                const previewImg = document.getElementById('wy-sambutan-foto-preview');
-                if (previewImg) previewImg.src = currentAiResult.croppedUrl;
+                document.querySelectorAll('[data-wy-kades-foto="1"]').forEach((img) => { img.src = currentAiResult.croppedUrl; });
 
                 const delChk = form?.querySelector('input[name="hapus_sambutan_foto"]');
                 if (delChk) delChk.checked = false;
@@ -1290,8 +1337,8 @@
                     kadesOriginalInput.files = dtOrig.files;
                 }
 
-                const previewImg = document.getElementById('wy-sambutan-foto-preview');
-                if (previewImg) previewImg.src = URL.createObjectURL(currentSourceFile);
+                const origPreviewUrl = URL.createObjectURL(currentSourceFile);
+                document.querySelectorAll('[data-wy-kades-foto="1"]').forEach((img) => { img.src = origPreviewUrl; });
 
                 markDirty(true);
                 closeAiModal(false);

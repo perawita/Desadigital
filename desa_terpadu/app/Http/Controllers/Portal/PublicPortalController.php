@@ -164,31 +164,9 @@ class PublicPortalController extends Controller
 
     public function transparansi(Request $request)
     {
-        $portal = PortalSetting::getSettings();
         $requestedYear = $request->integer('tahun') ?: null;
-        $indeksDesa = PortalSetting::getIndeksDesaStats($requestedYear);
 
-        $sebaranDusun = \Illuminate\Support\Facades\Schema::hasTable('penduduks')
-            ? \App\Models\Penduduk::selectRaw("COALESCE(NULLIF(TRIM(dusun), ''), 'Belum Terdata') as nama_dusun, COUNT(*) as total")
-                ->groupBy('nama_dusun')
-                ->orderByDesc('total')
-                ->get()
-            : collect();
-
-        $sebaranPendidikan = \Illuminate\Support\Facades\Schema::hasTable('penduduks')
-            ? \App\Models\Penduduk::selectRaw("COALESCE(NULLIF(TRIM(pendidikan), ''), 'Lainnya') as tingkat, COUNT(*) as total")
-                ->groupBy('tingkat')
-                ->orderByDesc('total')
-                ->take(6)
-                ->get()
-            : collect();
-
-        return view('portal.transparansi', compact(
-            'portal',
-            'indeksDesa',
-            'sebaranDusun',
-            'sebaranPendidikan'
-        ));
+        return view('portal.transparansi', PortalSetting::getTransparansiViewData($requestedYear));
     }
 
     public function madingIndex()

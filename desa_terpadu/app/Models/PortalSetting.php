@@ -674,6 +674,35 @@ class PortalSetting extends Model
     }
 
     /**
+     * Build shared view payload for both Public Transparansi and Admin Transparansi Visual Editor.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getTransparansiViewData(?int $apbdesYear = null): array
+    {
+        $portal = self::getSettings();
+        $indeksDesa = self::getIndeksDesaStats($apbdesYear);
+        $hasPenduduks = Schema::hasTable('penduduks');
+
+        $sebaranDusun = $hasPenduduks
+            ? Penduduk::selectRaw("COALESCE(NULLIF(TRIM(dusun), ''), 'Belum Terdata') as nama_dusun, COUNT(*) as total")
+                ->groupBy('nama_dusun')
+                ->orderByDesc('total')
+                ->get()
+            : collect();
+
+        $sebaranPendidikan = $hasPenduduks
+            ? Penduduk::selectRaw("COALESCE(NULLIF(TRIM(pendidikan), ''), 'Lainnya') as tingkat, COUNT(*) as total")
+                ->groupBy('tingkat')
+                ->orderByDesc('total')
+                ->take(6)
+                ->get()
+            : collect();
+
+        return compact('portal', 'indeksDesa', 'sebaranDusun', 'sebaranPendidikan');
+    }
+
+    /**
      * @return array<int, string>
      */
     public function getSejarahParagraphs(): array

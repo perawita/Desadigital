@@ -31,18 +31,18 @@
 
         <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
             @if($umkm->kategori)
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider shadow-xs {{ $isFeatured ? 'bg-[#FEC700] text-[#052E16]' : 'bg-white/95 backdrop-blur-sm text-[#008035]' }}">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider shadow-xs whitespace-nowrap shrink-0 max-w-[55%] truncate {{ $isFeatured ? 'bg-[#FEC700] text-[#052E16]' : 'bg-white/95 backdrop-blur-sm text-[#008035]' }}">
                     {{ $umkm->kategori }}
                 </span>
             @else
                 <span></span>
             @endif
-            <div class="inline-flex items-center gap-1.5">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[11px] font-mono font-semibold">
+            <div class="inline-flex items-center gap-1.5 shrink-0">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[11px] font-mono font-semibold whitespace-nowrap">
                     <span>{{ $produkTotal }} Produk</span>
                 </span>
                 @if($fotoCount > 1)
-                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white text-[11px] font-mono font-semibold">
+                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white text-[11px] font-mono font-semibold whitespace-nowrap">
                         {{ $fotoCount }} Foto
                     </span>
                 @endif

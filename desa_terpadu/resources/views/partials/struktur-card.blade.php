@@ -23,7 +23,8 @@
 @endphp
 
 @if($isPimpinan)
-    <div @if($fotoUrl)
+    <div data-wy-perangkat-id="{{ $item->id_perangkat }}"
+         @if($fotoUrl)
              role="button"
              tabindex="0"
              data-struktur-foto="{{ $fotoUrl }}"
@@ -38,6 +39,8 @@
         @if($fotoUrl)
             <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-[#006B2C] ring-1 ring-white/25 group-hover:ring-[#FEC700]/70 transition">
                 <img src="{{ $fotoUrl }}"
+                     data-wy-perangkat-foto="{{ $item->id_perangkat }}"
+                     data-wy-kades-foto="1"
                      alt="{{ $displayName ?: $item->jabatan }}"
                      class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
             </div>
@@ -54,15 +57,15 @@
                         {{ $eyebrow }}
                     </p>
                 @endif
-                <h4 class="font-bold text-sm leading-snug mt-0.5 text-white">
+                <h4 data-wy-bind="perangkat_jabatan_{{ $item->id_perangkat }}" class="font-bold text-sm leading-snug mt-0.5 text-white">
                     {{ $item->jabatan }}
                 </h4>
                 @if($displayName !== '')
-                    <p class="text-sm font-bold mt-0.5 truncate text-[#FEC700]">
+                    <p data-wy-bind="perangkat_nama_{{ $item->id_perangkat }}" data-wy-empty-fallback="Nama belum diisi" class="text-sm font-bold mt-0.5 truncate text-[#FEC700]">
                         {{ $displayName }}
                     </p>
                 @else
-                    <p class="text-xs italic mt-0.5 text-white/65">
+                    <p data-wy-bind="perangkat_nama_{{ $item->id_perangkat }}" data-wy-empty-fallback="Nama belum diisi" class="text-xs italic mt-0.5 text-white/65">
                         Nama belum diisi
                     </p>
                 @endif
@@ -76,7 +79,8 @@
         </div>
     </div>
 @elseif($isSekretaris)
-    <div @if($fotoUrl)
+    <div data-wy-perangkat-id="{{ $item->id_perangkat }}"
+         @if($fotoUrl)
              role="button"
              tabindex="0"
              data-struktur-foto="{{ $fotoUrl }}"
@@ -91,6 +95,7 @@
         @if($fotoUrl)
             <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200 group-hover:ring-[#008035]/40 transition">
                 <img src="{{ $fotoUrl }}"
+                     data-wy-perangkat-foto="{{ $item->id_perangkat }}"
                      alt="{{ $displayName ?: $item->jabatan }}"
                      class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
             </div>
@@ -107,15 +112,15 @@
                         {{ $eyebrow }}
                     </p>
                 @endif
-                <h4 class="font-bold text-sm leading-snug mt-0.5 text-[#008035]">
+                <h4 data-wy-bind="perangkat_jabatan_{{ $item->id_perangkat }}" class="font-bold text-sm leading-snug mt-0.5 text-[#008035]">
                     {{ $item->jabatan }}
                 </h4>
                 @if($displayName !== '')
-                    <p class="text-sm font-bold mt-0.5 truncate text-slate-900">
+                    <p data-wy-bind="perangkat_nama_{{ $item->id_perangkat }}" data-wy-empty-fallback="Nama belum diisi" class="text-sm font-bold mt-0.5 truncate text-slate-900">
                         {{ $displayName }}
                     </p>
                 @else
-                    <p class="text-xs italic mt-0.5 text-slate-400">
+                    <p data-wy-bind="perangkat_nama_{{ $item->id_perangkat }}" data-wy-empty-fallback="Nama belum diisi" class="text-xs italic mt-0.5 text-slate-400">
                         Nama belum diisi
                     </p>
                 @endif
@@ -129,7 +134,8 @@
         </div>
     </div>
 @else
-    <div @if($fotoUrl)
+    <div data-wy-perangkat-id="{{ $item->id_perangkat }}"
+         @if($fotoUrl)
              role="button"
              tabindex="0"
              data-struktur-foto="{{ $fotoUrl }}"
@@ -144,6 +150,7 @@
         @if($fotoUrl)
             <div class="relative w-14 h-[70px] rounded-lg overflow-hidden shrink-0 bg-slate-100 ring-1 ring-slate-200/80 group-hover:ring-[#008035]/40 transition">
                 <img src="{{ $fotoUrl }}"
+                     data-wy-perangkat-foto="{{ $item->id_perangkat }}"
                      alt="{{ $displayName ?: $item->jabatan }}"
                      class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300">
             </div>
@@ -160,12 +167,12 @@
                 </p>
             @endif
 
-            <h4 class="font-bold text-sm text-[#008035] leading-snug mt-0.5 line-clamp-2">
+            <h4 data-wy-bind="perangkat_jabatan_{{ $item->id_perangkat }}" class="font-bold text-sm text-[#008035] leading-snug mt-0.5 line-clamp-2">
                 {{ $item->jabatan }}
             </h4>
 
             @if($displayName !== '')
-                <p class="text-[13px] font-semibold text-slate-900 mt-0.5 truncate">
+                <p data-wy-bind="perangkat_nama_{{ $item->id_perangkat }}" data-wy-empty-fallback="Nama belum diisi" class="text-[13px] font-semibold text-slate-900 mt-0.5 truncate">
                     {{ $displayName }}
                 </p>
                 @if(!empty($item->nipd))
@@ -174,7 +181,7 @@
                     </p>
                 @endif
             @else
-                <p class="text-xs italic text-slate-400 mt-0.5">
+                <p data-wy-bind="perangkat_nama_{{ $item->id_perangkat }}" data-wy-empty-fallback="Nama belum diisi" class="text-xs italic text-slate-400 mt-0.5">
                     Nama belum diisi
                 </p>
             @endif

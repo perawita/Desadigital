@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApbdesAnggaran;
 use App\Models\DesaIndeksStat;
 use App\Models\MadingDesa;
 use App\Models\Pariwisata;
@@ -145,6 +146,10 @@ class PortalSettingController extends Controller
                 'struktur_label'          => 'nullable|string|max:80',
                 'struktur_judul'          => 'nullable|string|max:255',
                 'struktur_subjudul'       => 'nullable|string|max:1000',
+                'perangkat_nama'          => 'nullable|array',
+                'perangkat_nama.*'        => 'nullable|string|max:150',
+                'perangkat_jabatan'       => 'nullable|array',
+                'perangkat_jabatan.*'     => 'nullable|string|max:150',
                 'cara_judul'              => 'nullable|string|max:255',
                 'cara_langkah'            => 'nullable|array',
                 'cara_langkah.*.title'    => 'nullable|string|max:100',
@@ -218,6 +223,8 @@ class PortalSettingController extends Controller
 
             $sambutanFoto = $portal->sambutan_foto;
             $sambutanFotoOriginal = $portal->sambutan_foto_original;
+            $sambutanFotoChanged = false;
+            $sambutanFotoDeleted = false;
             if ($request->boolean('hapus_sambutan_foto')) {
                 if ($sambutanFoto) {
                     Storage::disk('public')->delete($sambutanFoto);
@@ -227,6 +234,8 @@ class PortalSettingController extends Controller
                     Storage::disk('public')->delete($sambutanFotoOriginal);
                     $sambutanFotoOriginal = null;
                 }
+                $sambutanFotoChanged = true;
+                $sambutanFotoDeleted = true;
             }
             if ($request->hasFile('sambutan_foto_original')) {
                 if ($sambutanFotoOriginal) {
@@ -246,6 +255,8 @@ class PortalSettingController extends Controller
                     Storage::disk('public')->copy($sambutanFoto, $backupPath);
                     $sambutanFotoOriginal = $backupPath;
                 }
+                $sambutanFotoChanged = true;
+                $sambutanFotoDeleted = false;
             }
 
             $tentangGambar = $portal->tentang_gambar;
@@ -283,82 +294,128 @@ class PortalSettingController extends Controller
                 }
             }
 
+            $has = fn (string $k): bool => $request->exists($k);
+            $valOrKeep = fn (string $k, mixed $fallback = null) =>
+                $has($k) ? (($validated[$k] ?? null) ?: $fallback) : $portal->{$k};
+            $nullOrKeep = fn (string $k) =>
+                $has($k) ? ($validated[$k] ?? null) : $portal->{$k};
+            $boolOrKeep = fn (string $k, bool $default = true): bool =>
+                $has($k) ? $request->boolean($k) : (bool) ($portal->{$k} ?? $default);
+
             $portal->update([
                 'nama_desa'               => $validated['nama_desa'],
                 'logo_desa'               => $logoDesa,
                 'logo_desa_original'      => $logoDesaOriginal,
                 'hero_judul'              => $validated['hero_judul'],
-                'hero_deskripsi'          => $validated['hero_deskripsi'] ?? null,
-                'hero_cta_text'           => ($validated['hero_cta_text'] ?? null) ?: 'Masuk ke Layanan',
-                'hero_cta_url'            => ($validated['hero_cta_url'] ?? null) ?: '/login',
+                'hero_deskripsi'          => $nullOrKeep('hero_deskripsi'),
+                'hero_cta_text'           => $valOrKeep('hero_cta_text', 'Masuk ke Layanan'),
+                'hero_cta_url'            => $valOrKeep('hero_cta_url', '/login'),
                 'hero_images'             => !empty($heroImages) ? array_values($heroImages) : null,
-                'pengumuman_aktif'        => $request->boolean('pengumuman_aktif'),
-                'pengumuman_label'        => ($validated['pengumuman_label'] ?? null) ?: 'Pengumuman',
-                'pengumuman_judul'        => $validated['pengumuman_judul'] ?? null,
-                'pengumuman_hari'         => $validated['pengumuman_hari'] ?? null,
-                'pengumuman_waktu'        => $validated['pengumuman_waktu'] ?? null,
-                'pengumuman_catatan'      => $validated['pengumuman_catatan'] ?? null,
-                'sambutan_aktif'          => $request->boolean('sambutan_aktif'),
-                'sambutan_judul'          => $validated['sambutan_judul'] ?? null,
-                'sambutan_kutipan'        => $validated['sambutan_kutipan'] ?? null,
-                'sambutan_isi'            => $validated['sambutan_isi'] ?? null,
+                'pengumuman_aktif'        => $boolOrKeep('pengumuman_aktif'),
+                'pengumuman_label'        => $valOrKeep('pengumuman_label', 'Pengumuman'),
+                'pengumuman_judul'        => $nullOrKeep('pengumuman_judul'),
+                'pengumuman_hari'         => $nullOrKeep('pengumuman_hari'),
+                'pengumuman_waktu'        => $nullOrKeep('pengumuman_waktu'),
+                'pengumuman_catatan'      => $nullOrKeep('pengumuman_catatan'),
+                'sambutan_aktif'          => $boolOrKeep('sambutan_aktif'),
+                'sambutan_judul'          => $nullOrKeep('sambutan_judul'),
+                'sambutan_kutipan'        => $nullOrKeep('sambutan_kutipan'),
+                'sambutan_isi'            => $nullOrKeep('sambutan_isi'),
                 'sambutan_foto'           => $sambutanFoto,
                 'sambutan_foto_original'  => $sambutanFotoOriginal,
-                'tentang_aktif'           => $request->boolean('tentang_aktif'),
-                'tentang_label'           => ($validated['tentang_label'] ?? null) ?: $defaults['tentang_label'],
-                'tentang_judul'           => ($validated['tentang_judul'] ?? null) ?: $defaults['tentang_judul'],
-                'tentang_konten_kiri'     => $validated['tentang_konten_kiri'] ?? null,
-                'tentang_konten_kanan'    => $validated['tentang_konten_kanan'] ?? null,
+                'tentang_aktif'           => $boolOrKeep('tentang_aktif'),
+                'tentang_label'           => $valOrKeep('tentang_label', $defaults['tentang_label']),
+                'tentang_judul'           => $valOrKeep('tentang_judul', $defaults['tentang_judul']),
+                'tentang_konten_kiri'     => $nullOrKeep('tentang_konten_kiri'),
+                'tentang_konten_kanan'    => $nullOrKeep('tentang_konten_kanan'),
                 'tentang_gambar'          => $tentangGambar,
-                'sejarah_aktif'           => $request->boolean('sejarah_aktif'),
-                'sejarah_judul'           => $validated['sejarah_judul'] ?? null,
-                'sejarah_konten'          => $validated['sejarah_konten'] ?? null,
+                'sejarah_aktif'           => $boolOrKeep('sejarah_aktif'),
+                'sejarah_judul'           => $nullOrKeep('sejarah_judul'),
+                'sejarah_konten'          => $nullOrKeep('sejarah_konten'),
                 'sejarah_fase'            => $sejarahFase,
-                'visi_misi_aktif'         => $request->boolean('visi_misi_aktif'),
-                'visi'                    => $validated['visi'] ?? null,
-                'misi'                    => $validated['misi'] ?? null,
-                'geografis_aktif'         => $request->boolean('geografis_aktif'),
-                'geografis_judul'         => ($validated['geografis_judul'] ?? null) ?: $defaults['geografis_judul'],
-                'geografis_konten'        => $validated['geografis_konten'] ?? null,
-                'geografis_luas'          => $validated['geografis_luas'] ?? null,
-                'lokasi_latitude'         => isset($validated['lokasi_latitude']) && $validated['lokasi_latitude'] !== '' ? (float) $validated['lokasi_latitude'] : $portal->lokasi_latitude,
-                'lokasi_longitude'        => isset($validated['lokasi_longitude']) && $validated['lokasi_longitude'] !== '' ? (float) $validated['lokasi_longitude'] : $portal->lokasi_longitude,
-                'lokasi_nama'             => ($validated['lokasi_nama'] ?? null) ?: ($portal->lokasi_nama ?: ('Kantor ' . $validated['nama_desa'])),
-                'lokasi_alamat'           => $validated['lokasi_alamat'] ?? $portal->lokasi_alamat,
-                'peta_animasi_aktif'      => $request->boolean('peta_animasi_aktif'),
-                'peta_animasi_kecepatan'  => ($validated['peta_animasi_kecepatan'] ?? null) ?: 'normal',
-                'geografis_batas_utara'   => $validated['geografis_batas_utara'] ?? null,
-                'geografis_batas_selatan' => $validated['geografis_batas_selatan'] ?? null,
-                'geografis_batas_timur'   => $validated['geografis_batas_timur'] ?? null,
-                'geografis_batas_barat'   => $validated['geografis_batas_barat'] ?? null,
-                'potensi_aktif'           => $request->boolean('potensi_aktif'),
-                'potensi_judul'           => ($validated['potensi_judul'] ?? null) ?: $defaults['potensi_judul'],
-                'potensi_konten'          => $validated['potensi_konten'] ?? null,
-                'perekonomian_aktif'      => $request->boolean('perekonomian_aktif'),
-                'perekonomian_judul'      => ($validated['perekonomian_judul'] ?? null) ?: $defaults['perekonomian_judul'],
-                'perekonomian_konten'     => $validated['perekonomian_konten'] ?? null,
-                'struktur_aktif'          => $request->boolean('struktur_aktif'),
-                'struktur_label'          => ($validated['struktur_label'] ?? null) ?: $defaults['struktur_label'],
-                'struktur_judul'          => ($validated['struktur_judul'] ?? null) ?: $defaults['struktur_judul'],
-                'struktur_subjudul'       => $validated['struktur_subjudul'] ?? null,
-                'cara_aktif'              => $request->boolean('cara_aktif'),
-                'cara_judul'              => ($validated['cara_judul'] ?? null) ?: $defaults['cara_judul'],
+                'visi_misi_aktif'         => $boolOrKeep('visi_misi_aktif'),
+                'visi'                    => $nullOrKeep('visi'),
+                'misi'                    => $nullOrKeep('misi'),
+                'geografis_aktif'         => $boolOrKeep('geografis_aktif'),
+                'geografis_judul'         => $valOrKeep('geografis_judul', $defaults['geografis_judul']),
+                'geografis_konten'        => $nullOrKeep('geografis_konten'),
+                'geografis_luas'          => $nullOrKeep('geografis_luas'),
+                'lokasi_latitude'         => $has('lokasi_latitude') && $validated['lokasi_latitude'] !== null && $validated['lokasi_latitude'] !== '' ? (float) $validated['lokasi_latitude'] : $portal->lokasi_latitude,
+                'lokasi_longitude'        => $has('lokasi_longitude') && $validated['lokasi_longitude'] !== null && $validated['lokasi_longitude'] !== '' ? (float) $validated['lokasi_longitude'] : $portal->lokasi_longitude,
+                'lokasi_nama'             => $valOrKeep('lokasi_nama', $portal->lokasi_nama ?: ('Kantor ' . $validated['nama_desa'])),
+                'lokasi_alamat'           => $has('lokasi_alamat') ? ($validated['lokasi_alamat'] ?? $portal->lokasi_alamat) : $portal->lokasi_alamat,
+                'peta_animasi_aktif'      => $boolOrKeep('peta_animasi_aktif'),
+                'peta_animasi_kecepatan'  => $has('peta_animasi_kecepatan') ? (($validated['peta_animasi_kecepatan'] ?? null) ?: 'normal') : ($portal->peta_animasi_kecepatan ?: 'normal'),
+                'geografis_batas_utara'   => $nullOrKeep('geografis_batas_utara'),
+                'geografis_batas_selatan' => $nullOrKeep('geografis_batas_selatan'),
+                'geografis_batas_timur'   => $nullOrKeep('geografis_batas_timur'),
+                'geografis_batas_barat'   => $nullOrKeep('geografis_batas_barat'),
+                'potensi_aktif'           => $boolOrKeep('potensi_aktif'),
+                'potensi_judul'           => $valOrKeep('potensi_judul', $defaults['potensi_judul']),
+                'potensi_konten'          => $nullOrKeep('potensi_konten'),
+                'perekonomian_aktif'      => $boolOrKeep('perekonomian_aktif'),
+                'perekonomian_judul'      => $valOrKeep('perekonomian_judul', $defaults['perekonomian_judul']),
+                'perekonomian_konten'     => $nullOrKeep('perekonomian_konten'),
+                'struktur_aktif'          => $boolOrKeep('struktur_aktif'),
+                'struktur_label'          => $valOrKeep('struktur_label', $defaults['struktur_label']),
+                'struktur_judul'          => $valOrKeep('struktur_judul', $defaults['struktur_judul']),
+                'struktur_subjudul'       => $nullOrKeep('struktur_subjudul'),
+                'cara_aktif'              => $boolOrKeep('cara_aktif'),
+                'cara_judul'              => $valOrKeep('cara_judul', $defaults['cara_judul']),
                 'cara_langkah'            => $caraLangkah,
-                'layanan_aktif'           => $request->boolean('layanan_aktif'),
-                'layanan_judul'           => ($validated['layanan_judul'] ?? null) ?: $defaults['layanan_judul'],
-                'layanan_subjudul'        => $validated['layanan_subjudul'] ?? null,
-                'footer_aktif'            => $request->boolean('footer_aktif'),
-                'footer_nama'             => ($validated['footer_nama'] ?? null) ?: ($validated['nama_desa'] ?: $defaults['footer_nama']),
-                'footer_alamat'           => $validated['footer_alamat'] ?? null,
-                'footer_copyright'        => $validated['footer_copyright'] ?? null,
+                'layanan_aktif'           => $boolOrKeep('layanan_aktif'),
+                'layanan_judul'           => $valOrKeep('layanan_judul', $defaults['layanan_judul']),
+                'layanan_subjudul'        => $nullOrKeep('layanan_subjudul'),
+                'footer_aktif'            => $boolOrKeep('footer_aktif'),
+                'footer_nama'             => $valOrKeep('footer_nama', $validated['nama_desa'] ?: $defaults['footer_nama']),
+                'footer_alamat'           => $nullOrKeep('footer_alamat'),
+                'footer_copyright'        => $nullOrKeep('footer_copyright'),
             ]);
 
             $portal->refresh();
+            if ($sambutanFotoChanged) {
+                PerangkatDesa::syncPimpinanFotoFromSambutan($portal->sambutan_foto, $sambutanFotoDeleted);
+            }
             if ($oldLogoToClean && $oldLogoToClean !== $portal->logo_desa) {
                 Storage::disk('public')->delete($oldLogoToClean);
             }
             if ($oldOriginalToClean && $oldOriginalToClean !== $portal->logo_desa_original) {
                 Storage::disk('public')->delete($oldOriginalToClean);
+            }
+
+            // Sinkronkan pembaruan nama / jabatan pejabat struktural langsung dari Visual Editor Admin
+            $postedNama = $request->input('perangkat_nama', []);
+            $postedJabatan = $request->input('perangkat_jabatan', []);
+            if ((is_array($postedNama) && !empty($postedNama)) || (is_array($postedJabatan) && !empty($postedJabatan))) {
+                $ids = array_unique(array_merge(array_keys((array) $postedNama), array_keys((array) $postedJabatan)));
+                $perangkatsById = PerangkatDesa::whereIn('id_perangkat', $ids)->get()->keyBy('id_perangkat');
+                foreach ($ids as $pid) {
+                    $pModel = $perangkatsById->get((int) $pid);
+                    if (!$pModel) {
+                        continue;
+                    }
+                    $newNama = array_key_exists($pid, (array) $postedNama)
+                        ? (trim((string) ($postedNama[$pid] ?? '')) ?: null)
+                        : $pModel->nama_pegawai;
+                    $newJabatan = array_key_exists($pid, (array) $postedJabatan) && trim((string) ($postedJabatan[$pid] ?? '')) !== ''
+                        ? trim((string) $postedJabatan[$pid])
+                        : $pModel->jabatan;
+
+                    if ($newNama !== $pModel->nama_pegawai || $newJabatan !== $pModel->jabatan) {
+                        $pModel->update([
+                            'nama_pegawai' => $newNama,
+                            'jabatan'      => $newJabatan,
+                        ]);
+                        $pModel->users()->update([
+                            'name' => $pModel->nama_pegawai ?: $pModel->jabatan,
+                        ]);
+                        if ($pModel->kelompok === PerangkatDesa::KELOMPOK_PIMPINAN && $pModel->nama_pegawai) {
+                            app(ControlSyncService::class)->pushToControl($portal->tenant_id, [
+                                'kades_name' => $pModel->nama_pegawai,
+                            ]);
+                        }
+                    }
+                }
             }
 
             $mode = (string) $request->input('_mode', 'save');
@@ -441,6 +498,8 @@ class PortalSettingController extends Controller
 
             $sambutanFoto = $portal->sambutan_foto;
             $sambutanFotoOriginal = $portal->sambutan_foto_original;
+            $sambutanFotoChanged = false;
+            $sambutanFotoDeleted = false;
             if ($request->boolean('hapus_sambutan_foto')) {
                 if ($sambutanFoto) {
                     Storage::disk('public')->delete($sambutanFoto);
@@ -450,6 +509,8 @@ class PortalSettingController extends Controller
                     Storage::disk('public')->delete($sambutanFotoOriginal);
                     $sambutanFotoOriginal = null;
                 }
+                $sambutanFotoChanged = true;
+                $sambutanFotoDeleted = true;
             }
             if ($request->hasFile('sambutan_foto_original')) {
                 if ($sambutanFotoOriginal) {
@@ -469,6 +530,8 @@ class PortalSettingController extends Controller
                     Storage::disk('public')->copy($sambutanFoto, $backupPath);
                     $sambutanFotoOriginal = $backupPath;
                 }
+                $sambutanFotoChanged = true;
+                $sambutanFotoDeleted = false;
             }
 
             $portal->update([
@@ -795,9 +858,104 @@ class PortalSettingController extends Controller
             "Memperbarui agregat Transparansi & Indeks Desa tahun {$stat->tahun}"
         );
 
+        $redirectTo = $request->input('_redirect_to');
+        if (is_string($redirectTo) && str_starts_with($redirectTo, url('/'))) {
+            return redirect()->to($redirectTo)
+                ->with('success', "Data agregat Transparansi & Indeks Desa tahun {$stat->tahun} berhasil diperbarui.");
+        }
+
         return redirect()
             ->route('admin.portal_setting.edit', ['tab' => 'modul'])
             ->with('success', "Data agregat Transparansi & Indeks Desa tahun {$stat->tahun} berhasil diperbarui.");
+    }
+
+    public function transparansi(Request $request)
+    {
+        $requestedYear = $request->integer('tahun') ?: null;
+        $data = PortalSetting::getTransparansiViewData($requestedYear);
+        $data['indeksStat'] = Schema::hasTable('desa_indeks_stats')
+            ? DesaIndeksStat::current()
+            : null;
+        $data['apbdesRecords'] = Schema::hasTable('apbdes_anggarans')
+            ? ApbdesAnggaran::orderByDesc('tahun')->orderBy('kode_rekening')->get()
+            : collect();
+
+        return view('admin.portal_setting.transparansi', $data);
+    }
+
+    public function storeApbdes(Request $request)
+    {
+        $validated = $this->validateApbdes($request);
+        $apbdes = ApbdesAnggaran::create($validated);
+
+        app(ControlSyncService::class)->logActivity(
+            'DESA_STORE_APBDES',
+            "Menambahkan pos APBDes {$apbdes->tahun}: {$apbdes->nama_kegiatan}"
+        );
+
+        return redirect()
+            ->route('admin.portal_setting.transparansi', ['tahun' => $apbdes->tahun])
+            ->with('success', "Data APBDes tahun {$apbdes->tahun} ({$apbdes->nama_kegiatan}) berhasil ditambahkan.");
+    }
+
+    public function updateApbdes(Request $request, int $id)
+    {
+        $apbdes = ApbdesAnggaran::findOrFail($id);
+        $validated = $this->validateApbdes($request, $apbdes->id);
+        $apbdes->update($validated);
+
+        app(ControlSyncService::class)->logActivity(
+            'DESA_UPDATE_APBDES',
+            "Memperbarui pos APBDes {$apbdes->tahun}: {$apbdes->nama_kegiatan}"
+        );
+
+        return redirect()
+            ->route('admin.portal_setting.transparansi', ['tahun' => $apbdes->tahun])
+            ->with('success', "Data APBDes tahun {$apbdes->tahun} ({$apbdes->nama_kegiatan}) berhasil diperbarui.");
+    }
+
+    public function destroyApbdes(int $id)
+    {
+        $apbdes = ApbdesAnggaran::findOrFail($id);
+        $tahun = $apbdes->tahun;
+        $nama = $apbdes->nama_kegiatan;
+        $apbdes->delete();
+
+        app(ControlSyncService::class)->logActivity(
+            'DESA_DELETE_APBDES',
+            "Menghapus pos APBDes {$tahun}: {$nama}"
+        );
+
+        return redirect()
+            ->route('admin.portal_setting.transparansi', ['tahun' => $tahun])
+            ->with('success', "Data APBDes ({$nama}) berhasil dihapus.");
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateApbdes(Request $request, ?int $ignoreId = null): array
+    {
+        $tahun = (int) $request->input('tahun', date('Y'));
+
+        return $request->validate([
+            'tahun' => 'required|integer|min:2000|max:2100',
+            'kode_rekening' => [
+                'required',
+                'string',
+                'max:40',
+                Rule::unique('apbdes_anggarans', 'kode_rekening')
+                    ->where('tahun', $tahun)
+                    ->ignore($ignoreId),
+            ],
+            'bidang'             => 'required|string|max:100',
+            'sumber_dana'        => 'required|string|max:60',
+            'nama_kegiatan'      => 'required|string|max:255',
+            'pagu_anggaran'      => 'required|numeric|min:0',
+            'realisasi_anggaran' => 'required|numeric|min:0',
+            'status'             => 'required|in:aktif,selesai,revisi',
+            'keterangan'         => 'nullable|string|max:1000',
+        ]);
     }
 
     public function storePerangkat(Request $request)
@@ -810,6 +968,9 @@ class PortalSettingController extends Controller
 
         $data['parent_id'] = PerangkatDesa::resolveParentIdFor($data['kelompok']);
         $perangkat = PerangkatDesa::create($data);
+        if ($perangkat->kelompok === PerangkatDesa::KELOMPOK_PIMPINAN && !empty($perangkat->foto)) {
+            PerangkatDesa::syncSambutanFotoFromPimpinan($perangkat->foto, false);
+        }
         $account = $perangkat->ensureLoginAccount();
 
         $redirectTo = $request->input('_redirect_to');
@@ -841,6 +1002,14 @@ class PortalSettingController extends Controller
         $data['parent_id'] = PerangkatDesa::resolveParentIdFor($data['kelompok']);
         $perangkat->update($data);
 
+        if ($perangkat->kelompok === PerangkatDesa::KELOMPOK_PIMPINAN) {
+            if ($request->boolean('hapus_foto')) {
+                PerangkatDesa::syncSambutanFotoFromPimpinan(null, true);
+            } elseif ($request->hasFile('foto')) {
+                PerangkatDesa::syncSambutanFotoFromPimpinan($perangkat->foto, false);
+            }
+        }
+
         $perangkat->users()->update([
             'name' => $perangkat->nama_pegawai ?: $perangkat->jabatan,
         ]);
@@ -865,10 +1034,15 @@ class PortalSettingController extends Controller
     {
         $perangkat = PerangkatDesa::findOrFail($id);
         $perangkat->users()->update(['id_perangkat' => null]);
+        $wasPimpinan = $perangkat->kelompok === PerangkatDesa::KELOMPOK_PIMPINAN;
+        $hadFoto = !empty($perangkat->foto);
         if ($perangkat->foto) {
             Storage::disk('public')->delete($perangkat->foto);
         }
         $perangkat->delete();
+        if ($wasPimpinan && $hadFoto) {
+            PerangkatDesa::syncSambutanFotoFromPimpinan(null, true);
+        }
 
         $redirectTo = $request->input('_redirect_to');
         if (is_string($redirectTo) && str_starts_with($redirectTo, url('/'))) {

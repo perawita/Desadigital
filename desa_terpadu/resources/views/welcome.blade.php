@@ -348,12 +348,12 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                     <div class="lg:col-span-7">
                         <h2 class="pd-display text-lg font-bold text-[#FEC700]">Visi</h2>
-                        <blockquote class="pd-display mt-4 text-2xl sm:text-4xl font-bold text-white leading-[1.2] whitespace-pre-line">{{ $portal->visi }}</blockquote>
+                        <blockquote class="pd-display mt-4 text-2xl sm:text-4xl font-bold text-white leading-[1.2] whitespace-pre-line">{{ $portal->visi ?: (\App\Models\PortalSetting::defaults()['visi'] ?? '') }}</blockquote>
                     </div>
                     <div class="lg:col-span-5 lg:border-l lg:border-white/15 lg:pl-12">
                         <h2 class="pd-display text-lg font-bold text-[#FEC700]">Misi</h2>
                         <div class="mt-4">
-                            @include('partials.rich-text', ['text' => $portal->misi, 'tone' => 'dark', 'textClass' => 'text-white/95 text-[15px] leading-[1.8]'])
+                            @include('partials.rich-text', ['text' => $portal->misi ?: (\App\Models\PortalSetting::defaults()['misi'] ?? ''), 'tone' => 'dark', 'textClass' => 'text-white/95 text-[15px] leading-[1.8]'])
                         </div>
                     </div>
                 </div>

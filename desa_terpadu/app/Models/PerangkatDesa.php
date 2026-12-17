@@ -6,8 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PerangkatDesa extends Model
@@ -89,11 +91,11 @@ class PerangkatDesa extends Model
         }
 
         if (Str::startsWith($this->foto, '/')) {
-            return file_exists(public_path(ltrim($this->foto, '/'))) ? $this->foto : null;
+            return File::exists(public_path(ltrim($this->foto, '/'))) ? $this->foto : null;
         }
 
         $relative = ltrim($this->foto, '/');
-        if (!\Illuminate\Support\Facades\Storage::disk('public')->exists($relative)) {
+        if (!Storage::disk('public')->exists($relative)) {
             return null;
         }
 
@@ -101,7 +103,7 @@ class PerangkatDesa extends Model
     }
 
     /**
-     * Kembalikan URL foto asli perangkat atau foto dummy kartun bawaan sesuai jabatan.
+     * Kembalikan URL foto asli perangkat, fallback foto sambutan Kades (untuk Pimpinan), atau kartun bawaan.
      */
     public function getDisplayFotoUrlAttribute(): ?string
     {
@@ -111,6 +113,13 @@ class PerangkatDesa extends Model
 
         $jabatanLower = Str::lower(trim((string) $this->jabatan));
         if ($this->kelompok === self::KELOMPOK_PIMPINAN || str_contains($jabatanLower, 'kepala desa')) {
+            if (Schema::hasTable('portal_settings')) {
+                $sambutanFoto = PortalSetting::query()->value('sambutan_foto');
+                $sambutanRel = ltrim((string) $sambutanFoto, '/');
+                if ($sambutanRel !== '' && Storage::disk('public')->exists($sambutanRel)) {
+                    return asset('storage/' . $sambutanRel);
+                }
+            }
             $rel = 'images/perangkat/kades.jpg';
         } elseif ($this->kelompok === self::KELOMPOK_SEKRETARIAT || str_contains($jabatanLower, 'sekretaris')) {
             $rel = 'images/perangkat/sekdes.jpg';
@@ -127,7 +136,7 @@ class PerangkatDesa extends Model
             $rel = $stafAvatars[$seedIdx % count($stafAvatars)];
         }
 
-        return file_exists(public_path($rel)) ? asset($rel) : null;
+        return File::exists(public_path($rel)) ? asset($rel) : null;
     }
 
     public function getKelompokLabelAttribute(): string
@@ -317,5 +326,86 @@ class PerangkatDesa extends Model
             'role'         => $role,
             'id_perangkat' => $this->id_perangkat,
         ]);
+    }
+
+    /**
+     * Sinkronkan foto Pimpinan (Kepala Desa) di struktural saat foto Sambutan Kepala Desa diubah/dihapus.
+     */
+    public static function syncPimpinanFotoFromSambutan(?string $sambutanFotoPath, bool $deleted = false): void
+    {
+        if (!Schema::hasTable('perangkat_desas')) {
+            return;
+        }
+
+        $pimpinans = self::where('kelompok', self::KELOMPOK_PIMPINAN)->get();
+        if ($pimpinans->isEmpty()) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        foreach ($pimpinans as $pimpinan) {
+            if ($deleted) {
+                if (!empty($pimpinan->foto) && $disk->exists($pimpinan->foto)) {
+                    $disk->delete($pimpinan->foto);
+                }
+                $pimpinan->update(['foto' => null]);
+                continue;
+            }
+
+            $src = ltrim((string) $sambutanFotoPath, '/');
+            if ($src === '' || !$disk->exists($src)) {
+                continue;
+            }
+
+            $dest = 'perangkat_desa/kades-' . basename($src);
+            if ($dest !== $src) {
+                if ($disk->exists($dest)) {
+                    $disk->delete($dest);
+                }
+                $disk->copy($src, $dest);
+            }
+            if (!empty($pimpinan->foto) && $pimpinan->foto !== $dest && $disk->exists($pimpinan->foto)) {
+                $disk->delete($pimpinan->foto);
+            }
+            $pimpinan->update(['foto' => $dest]);
+        }
+    }
+
+    /**
+     * Sinkronkan foto Sambutan Kepala Desa di portal_settings saat foto Pimpinan di struktural diubah/dihapus.
+     */
+    public static function syncSambutanFotoFromPimpinan(?string $pimpinanFotoPath, bool $deleted = false): void
+    {
+        if (!Schema::hasTable('portal_settings')) {
+            return;
+        }
+
+        $portal = PortalSetting::getSettings();
+        $disk = Storage::disk('public');
+
+        if ($deleted) {
+            if (!empty($portal->sambutan_foto) && $disk->exists($portal->sambutan_foto)) {
+                $disk->delete($portal->sambutan_foto);
+            }
+            $portal->update(['sambutan_foto' => null]);
+            return;
+        }
+
+        $src = ltrim((string) $pimpinanFotoPath, '/');
+        if ($src === '' || !$disk->exists($src)) {
+            return;
+        }
+
+        $dest = 'portal/sambutan/kades-' . basename($src);
+        if ($dest !== $src) {
+            if ($disk->exists($dest)) {
+                $disk->delete($dest);
+            }
+            $disk->copy($src, $dest);
+        }
+        if (!empty($portal->sambutan_foto) && $portal->sambutan_foto !== $dest && $disk->exists($portal->sambutan_foto)) {
+            $disk->delete($portal->sambutan_foto);
+        }
+        $portal->update(['sambutan_foto' => $dest]);
     }
 }

@@ -25,22 +25,19 @@
         @endif
 
         <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider shadow-xs {{ $isFeatured ? 'bg-[#FEC700] text-[#052E16]' : 'bg-white/95 backdrop-blur-sm text-[#008035]' }}">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider shadow-xs whitespace-nowrap shrink-0 max-w-[68%] truncate {{ $isFeatured ? 'bg-[#FEC700] text-[#052E16]' : 'bg-white/95 backdrop-blur-sm text-[#008035]' }}">
                 {{ !empty($wisata->kategori) ? $wisata->kategori : 'Destinasi Desa' }}
             </span>
 
-            <div class="inline-flex items-center gap-1.5">
-                @if($wisata->harga_tiket)
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#008035]/90 backdrop-blur-sm text-[#FEC700] text-[11px] font-mono font-bold tabular-nums shadow-xs">
-                        {{ $wisata->harga_tiket }}
-                    </span>
-                @endif
-                @if($fotoCount > 1)
-                    <span class="hidden sm:inline-flex items-center px-2 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white text-[11px] font-mono font-semibold">
-                        {{ $fotoCount }} Foto
-                    </span>
-                @endif
-            </div>
+            @if($fotoCount > 1)
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[11px] font-semibold whitespace-nowrap shrink-0">
+                    <svg class="w-3.5 h-3.5 text-[#FEC700] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>{{ $fotoCount }} Foto</span>
+                </span>
+            @endif
         </div>
 
         <div class="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2">
@@ -98,6 +95,17 @@
                         <p class="font-bold text-slate-800 truncate">{{ $wisata->pengelola_nama }}</p>
                     </div>
                 </div>
+                @if($wisata->harga_tiket)
+                    <div class="sm:col-span-2 flex items-center justify-between gap-2 rounded-xl bg-[#F6FBF7] border border-[#008035]/12 px-3 py-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <svg class="w-4 h-4 text-[#008035] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                            </svg>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tiket</span>
+                        </div>
+                        <span class="font-bold text-[#008035] tabular-nums truncate">{{ $wisata->harga_tiket }}</span>
+                    </div>
+                @endif
             </div>
         </div>
 
