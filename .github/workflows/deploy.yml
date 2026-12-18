@@ -1,0 +1,111 @@
+name: Deploy to DirectAdmin (desaku.store)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'desa_terpadu/**'
+      - 'admin_controllers/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build frontend assets (desa_terpadu)
+        working-directory: desa_terpadu
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Build frontend assets (admin_controllers)
+        working-directory: admin_controllers
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          SSH_PORT="${{ vars.SSH_PORT || '22' }}"
+          ssh-keyscan -p "$SSH_PORT" 43.252.137.14 >> ~/.ssh/known_hosts
+
+      - name: Sync apps & run Laravel tasks on DirectAdmin
+        env:
+          SSH_PORT: ${{ vars.SSH_PORT || '22' }}
+          TARGET: pulsadat@43.252.137.14
+          BASE_DIR: /home/pulsadat/domains/desaku.store
+        run: |
+          # Pastikan direktori target ada
+          ssh -p "$SSH_PORT" "$TARGET" "mkdir -p $BASE_DIR/admin_app $BASE_DIR/public_html $BASE_DIR/desa_app"
+
+          # 1. Deploy admin_controllers (domain utama: core di admin_app, public ke public_html)
+          rsync -avz --delete -e "ssh -p $SSH_PORT" \
+            --exclude='.env' \
+            --exclude='.git' \
+            --exclude='node_modules/' \
+            --exclude='vendor/' \
+            --exclude='storage/app/public/' \
+            --exclude='storage/logs/' \
+            --exclude='storage/framework/sessions/' \
+            --exclude='storage/framework/views/' \
+            --exclude='storage/framework/cache/' \
+            admin_controllers/ "$TARGET:$BASE_DIR/admin_app/"
+
+          rsync -avz --delete -e "ssh -p $SSH_PORT" \
+            --exclude='index.php' \
+            --exclude='storage' \
+            admin_controllers/public/ "$TARGET:$BASE_DIR/public_html/"
+
+          # 2. Deploy desa_terpadu (single multi-tenant codebase untuk semua subdomain desa)
+          rsync -avz --delete -e "ssh -p $SSH_PORT" \
+            --exclude='.env' \
+            --exclude='.git' \
+            --exclude='node_modules/' \
+            --exclude='vendor/' \
+            --exclude='storage/app/public/' \
+            --exclude='storage/logs/' \
+            --exclude='storage/framework/sessions/' \
+            --exclude='storage/framework/views/' \
+            --exclude='storage/framework/cache/' \
+            desa_terpadu/ "$TARGET:$BASE_DIR/desa_app/"
+
+          # 3. Composer install, migrate, dan cache di server
+          ssh -p "$SSH_PORT" "$TARGET" 'bash -s' << 'ENDSSH'
+            set -e
+            PHP_BIN="$(command -v php || ls -1 /usr/local/php*/bin/php /opt/alt/php*/usr/bin/php 2>/dev/null | tail -n1)"
+            COMPOSER_BIN="$(command -v composer || echo /usr/local/bin/composer)"
+
+            for APP in /home/pulsadat/domains/desaku.store/admin_app /home/pulsadat/domains/desaku.store/desa_app; do
+              cd "$APP"
+              mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+
+              if [ -f "$COMPOSER_BIN" ]; then
+                "$PHP_BIN" "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
+              else
+                composer install --no-dev --optimize-autoloader --no-interaction
+              fi
+
+              if [ -f .env ]; then
+                "$PHP_BIN" artisan migrate --force
+                "$PHP_BIN" artisan optimize:clear
+                "$PHP_BIN" artisan config:cache
+                "$PHP_BIN" artisan route:cache
+                "$PHP_BIN" artisan view:cache
+              else
+                echo "WARNING: .env belum ada di $APP — lewati migrate & cache."
+              fi
+            done
+          ENDSSH
