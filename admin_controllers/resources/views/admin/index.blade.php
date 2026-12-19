@@ -5369,7 +5369,7 @@
 
             async logoutAdmin() {
                 const token = localStorage.getItem('sid_admin_token');
-                let redirectUrl = '{{ env('FRONTEND_URL', 'https://sistem-surat-desa-digital.vercel.app') }}';
+                let redirectUrl = '{{ env('FRONTEND_URL', 'https://desaku.store') }}';
                 try {
                     const res = await fetch('/api/v1/logout', {
                         method: 'POST',

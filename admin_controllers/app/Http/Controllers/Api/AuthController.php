@@ -241,11 +241,17 @@ class AuthController extends Controller
         $isAdminRole = in_array($role, ['superadmin', 'admin', 'asisten']);
 
         if ($isAdminRole) {
+            $adminBaseUrl = rtrim((string) env('ADMIN_URL', 'https://admin.desaku.store'), '/');
+            if (!preg_match('#^https?://#i', $adminBaseUrl)) {
+                $adminBaseUrl = 'https://' . ltrim($adminBaseUrl, '/');
+            }
+            $adminPanelUrl = $adminBaseUrl . '/admin';
+
             return [
                 'is_admin' => true,
                 'tenant' => null,
-                'redirect_url' => url('/admin'),
-                'domain' => parse_url(url('/admin'), PHP_URL_HOST),
+                'redirect_url' => $adminPanelUrl,
+                'domain' => parse_url($adminPanelUrl, PHP_URL_HOST),
                 'domain_type' => 'admin',
                 'subdomain' => null,
                 'custom_domain' => null,
@@ -341,7 +347,7 @@ class AuthController extends Controller
 
         Auth::forgetGuards();
 
-        $frontendUrl = trim((string) env('FRONTEND_URL', 'https://sistem-surat-desa-digital.vercel.app'));
+        $frontendUrl = trim((string) env('FRONTEND_URL', 'https://desaku.store'));
         if (!preg_match('#^https?://#i', $frontendUrl)) {
             $frontendUrl = 'https://' . ltrim($frontendUrl, '/');
         }
