@@ -25,6 +25,7 @@ class TenantRegistration extends ControlModel
         'sk_kades_number',
         'sk_kades_file',
         'plan_id',
+        'budget_amount',
         'duration_months',
         'status', // pending, approved, rejected
         'rejection_reason',
@@ -35,6 +36,7 @@ class TenantRegistration extends ControlModel
 
     protected $casts = [
         'reviewed_at' => 'datetime',
+        'budget_amount' => 'integer',
         'duration_months' => 'integer',
     ];
 

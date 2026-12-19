@@ -19,6 +19,8 @@ interface OrderSummaryCardProps {
   pkg: PackagePricingConfig;
   duration: BillingDuration;
   onDurationChange: (duration: BillingDuration) => void;
+  budgetAmount?: string;
+  subdomain?: string;
   selectedPayment?: PaymentMethodOption;
   onPayNow: () => void; // Triggers action or WhatsApp redirect
   onBackToPricing: () => void;
@@ -33,6 +35,8 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
   pkg,
   duration,
   onDurationChange,
+  budgetAmount,
+  subdomain,
   onPayNow,
   onBackToPricing,
   onCancelOrder,
@@ -41,15 +45,7 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
   onNextStep,
   onPrevStep,
 }) => {
-  const currentPricing = pkg.pricing[duration];
-  const isEnterprise = !currentPricing || currentPricing.discountPrice === undefined;
-
-  const originalPrice = currentPricing?.originalPrice || 0;
-  const discountPrice = currentPricing?.discountPrice || 0;
-  const savings = originalPrice > discountPrice ? originalPrice - discountPrice : 0;
-  const discountPercent = originalPrice > 0 && savings > 0 
-    ? Math.round((savings / originalPrice) * 100) 
-    : 0;
+  const parsedBudget = Number((budgetAmount || '').replace(/[^0-9]/g, '')) || 0;
 
   const formatRupiah = (num: number) => {
     return 'Rp' + num.toLocaleString('id-ID');
@@ -57,131 +53,99 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-soft lg:sticky lg:top-24">
-      {/* Header Ringkasan Pesanan */}
+      {/* Header Ringkasan Pengajuan */}
       <div className="pb-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-lg font-extrabold text-forest">Ringkasan Pesanan</h3>
-          <p className="text-xs text-textMuted mt-0.5">Rincian paket & kalkulasi biaya resmi</p>
+          <h3 className="text-lg font-extrabold text-forest">Ringkasan Pengajuan</h3>
+          <p className="text-xs text-textMuted mt-0.5">Pengajuan SK &amp; Pendaftaran Tenant Desa</p>
         </div>
         <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-softGreen text-forest border border-lime/50">
-          {pkg.tierTag}
+          Multi-Tenant
         </span>
       </div>
 
-      {/* Detail Paket */}
+      {/* Detail Pengajuan */}
       <div className="py-4 border-b border-slate-100">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h4 className="text-base font-extrabold text-forest">{pkg.name}</h4>
-            <p className="text-xs text-textMuted mt-1 leading-relaxed line-clamp-2">
-              {pkg.description}
+        <div>
+          <h4 className="text-base font-extrabold text-forest">Sewa Web Sistem Desa Terpadu</h4>
+          <p className="text-xs text-textMuted mt-1 leading-relaxed">
+            Ajukan permohonan aktivasi subdomain desa dan cantumkan nilai anggaran sewa web yang dimiliki desa.
+          </p>
+          {subdomain && (
+            <p className="text-xs font-mono font-bold text-emerald-700 mt-2">
+              {subdomain}.desaku.store
             </p>
-          </div>
+          )}
         </div>
 
-        {/* Pilihan Durasi Berlangganan Interaktif (3, 6, 12 Bulan) */}
-        {!isEnterprise && (
-          <div className="mt-4">
-            <label className="text-xs font-bold text-forest block mb-2">
-              Pilihan Durasi Berlangganan:
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => onDurationChange('3')}
-                className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
-                  duration === '3'
-                    ? 'bg-forest text-lime border-2 border-forest shadow-sm'
-                    : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <div>3 Bulan</div>
-                <div className="text-[10px] font-normal opacity-80">Triwulan</div>
-              </button>
+        {/* Pilihan Durasi Sewa (3, 6, 12 Bulan) */}
+        <div className="mt-4">
+          <label className="text-xs font-bold text-forest block mb-2">
+            Pilihan Durasi Sewa Web:
+          </label>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => onDurationChange('3')}
+              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
+                duration === '3'
+                  ? 'bg-forest text-lime border-2 border-forest shadow-sm'
+                  : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              <div>3 Bulan</div>
+              <div className="text-[10px] font-normal opacity-80">Triwulan</div>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => onDurationChange('6')}
-                className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
-                  duration === '6'
-                    ? 'bg-forest text-lime border-2 border-forest shadow-sm'
-                    : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <div>6 Bulan</div>
-                <div className="text-[10px] font-normal opacity-80">Semester</div>
-              </button>
+            <button
+              type="button"
+              onClick={() => onDurationChange('6')}
+              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
+                duration === '6'
+                  ? 'bg-forest text-lime border-2 border-forest shadow-sm'
+                  : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              <div>6 Bulan</div>
+              <div className="text-[10px] font-normal opacity-80">Semester</div>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => onDurationChange('12')}
-                className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center relative ${
-                  duration === '12'
-                    ? 'bg-forest text-lime border-2 border-forest shadow-sm'
-                    : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <div>12 Bulan</div>
-                <div className="text-[9px] text-lime font-extrabold">Hemat 25%</div>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => onDurationChange('12')}
+              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center relative ${
+                duration === '12'
+                  ? 'bg-forest text-lime border-2 border-forest shadow-sm'
+                  : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              <div>12 Bulan</div>
+              <div className="text-[9px] text-lime font-extrabold">Tahunan</div>
+            </button>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Rincian Perhitungan Biaya */}
+      {/* Rincian Anggaran Sewa Web */}
       <div className="py-4 border-b border-slate-100 space-y-2.5 text-xs">
-        {!isEnterprise ? (
-          <>
-            {/* Harga Asli */}
-            <div className="flex justify-between items-center text-textMuted">
-              <span>Biaya Lisensi ({duration} Bulan)</span>
-              <span className={originalPrice > discountPrice ? 'line-through text-slate-400' : 'font-semibold text-forest'}>
-                {formatRupiah(originalPrice)}
-              </span>
-            </div>
+        <div className="flex justify-between items-center text-textMuted">
+          <span>Durasi Pengajuan</span>
+          <span className="font-semibold text-forest">{duration} Bulan</span>
+        </div>
 
-            {/* Diskon Paket jika ada */}
-            {savings > 0 && (
-              <div className="flex justify-between items-center text-emerald-600 font-semibold">
-                <span className="flex items-center gap-1">
-                  <BadgePercent className="w-3.5 h-3.5" />
-                  <span>Diskon Promo Hemat ({discountPercent}%)</span>
-                </span>
-                <span>-{formatRupiah(savings)}</span>
-              </div>
-            )}
+        <div className="flex justify-between items-center text-textMuted">
+          <span>Konsultasi &amp; Setup Instansi SID</span>
+          <span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
+            GRATIS
+          </span>
+        </div>
 
-            {/* Konsultasi & Setup Tim Ahli */}
-            <div className="flex justify-between items-center text-textMuted">
-              <span>Konsultasi & Setup Instansi SID</span>
-              <span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
-                GRATIS
-              </span>
-            </div>
-
-            {/* Pajak / PPN */}
-            <div className="flex justify-between items-center text-textMuted">
-              <span>PPN & Administrasi Resmi</span>
-              <span className="text-slate-500">Termasuk</span>
-            </div>
-
-            {/* Garis Pemisah Subtotal */}
-            <div className="pt-2 border-t border-dashed border-slate-200 flex justify-between items-baseline">
-              <span className="text-sm font-extrabold text-forest">Total Pembayaran</span>
-              <span className="text-xl sm:text-2xl font-black text-forest">
-                {formatRupiah(discountPrice)}
-              </span>
-            </div>
-          </>
-        ) : (
-          <div className="py-3 text-center bg-purple-50 rounded-xl p-3 border border-purple-200">
-            <span className="text-xs font-bold text-purple-900 block">Kustomisasi Paket Dinas / Multi-Desa</span>
-            <span className="text-[11px] text-purple-700 mt-1 block">
-              Biaya akan disesuaikan dengan MoU, Perbup, dan kebutuhan khusus instansi Anda.
-            </span>
-          </div>
-        )}
+        <div className="pt-2 border-t border-dashed border-slate-200 flex justify-between items-baseline">
+          <span className="text-sm font-extrabold text-forest">Nilai Anggaran Desa</span>
+          <span className="text-xl sm:text-2xl font-black text-forest">
+            {parsedBudget > 0 ? formatRupiah(parsedBudget) : 'Rp0'}
+          </span>
+        </div>
 
         {/* Metode Saluran: WhatsApp Official */}
         <div className="mt-3 p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between">

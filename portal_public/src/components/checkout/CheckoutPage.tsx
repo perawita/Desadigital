@@ -16,7 +16,7 @@ import { PaymentMethodsSelector } from './PaymentMethodsSelector';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { WhatsAppOrderSuccessScreen } from './WhatsAppOrderSuccessScreen';
 import { registerUserApi, updateUserPasswordApi } from '../../services/authService';
-import { createInstansiTenantApi } from '../../services/instansiService';
+import { submitVillageRegistrationApi } from '../../services/instansiService';
 import { 
   ArrowLeft, 
   CheckCircle2, 
@@ -59,6 +59,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     customDomain: '',
     headOfVillage: '',
     fullName: '',
+    budgetAmount: '',
+    skNumber: '',
+    skFile: null,
   });
 
   const [formErrors, setFormErrors] = useState<Partial<Record<keyof BuyerInfo, string>>>({});
@@ -94,6 +97,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         return next;
       });
     }
+  };
+
+  const handleFileChange = (file: File | null) => {
+    setBuyerInfo(prev => ({ ...prev, skFile: file }));
   };
 
   const handleAutoFill = (presetData: Partial<BuyerInfo>) => {
@@ -161,6 +168,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     }
     if (!buyerInfo.province.trim()) {
       errors.province = 'Provinsi wajib diisi';
+    }
+    const parsedBudget = Number((buyerInfo.budgetAmount || '').replace(/[^0-9]/g, ''));
+    if (!parsedBudget || parsedBudget <= 0) {
+      errors.budgetAmount = 'Nilai anggaran sewa web desa wajib diisi';
     }
 
     setFormErrors(errors);
@@ -231,50 +242,51 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     setServerVillageError(null);
 
     const fullUserName = buyerInfo.fullName || `${buyerInfo.firstName} ${buyerInfo.lastName || ''}`.trim();
-    const cleanSubdomain = (buyerInfo.subdomain || buyerInfo.villageName.toLowerCase().replace(/desa\s+/i, '').replace(/[^a-z0-9]/g, '')).toLowerCase().replace(/\.desadigital\.id$/i, '');
+    const cleanSubdomain = (buyerInfo.subdomain || buyerInfo.villageName.toLowerCase().replace(/desa\s+/i, '').replace(/[^a-z0-9]/g, '')).toLowerCase().replace(/\.(desaku\.store|desadigital\.id)$/i, '');
 
     try {
-      const instansiResult = await createInstansiTenantApi({
-        nama_desa: buyerInfo.villageName,
-        usulan_subdomain: cleanSubdomain,
-        custom_domain: buyerInfo.customDomain || null,
-        kecamatan: buyerInfo.district,
-        kabupaten: buyerInfo.regency,
-        provinsi: buyerInfo.province,
-        alamat: buyerInfo.address || null,
-        nama_kades: buyerInfo.headOfVillage || null,
-        nama_pemesan: fullUserName,
-        email_resmi: buyerInfo.email,
-        nomor_whatsapp: buyerInfo.whatsapp,
-        plan_code: selectedPackage.code || selectedPackage.id || 'starter',
-        durasi: Number(selectedDuration) || 12,
-        duration_months: Number(selectedDuration) || 12,
-      });
+      const formData = new FormData();
+      formData.append('village_name', buyerInfo.villageName);
+      formData.append('requested_subdomain', cleanSubdomain);
+      if (buyerInfo.customDomain) formData.append('custom_domain', buyerInfo.customDomain);
+      formData.append('district', buyerInfo.district);
+      formData.append('regency', buyerInfo.regency);
+      formData.append('province', buyerInfo.province);
+      if (buyerInfo.address) formData.append('address', buyerInfo.address);
+      if (buyerInfo.headOfVillage) formData.append('kades_name', buyerInfo.headOfVillage);
+      formData.append('applicant_name', fullUserName);
+      formData.append('applicant_email', buyerInfo.email);
+      formData.append('applicant_phone', buyerInfo.whatsapp);
+      formData.append('budget_amount', String(Number((buyerInfo.budgetAmount || '').replace(/[^0-9]/g, '')) || 0));
+      formData.append('duration_months', String(Number(selectedDuration) || 12));
+      if (buyerInfo.skNumber) formData.append('sk_kades_number', buyerInfo.skNumber);
+      if (buyerInfo.skFile) formData.append('sk_kades_file', buyerInfo.skFile);
 
-      if (instansiResult.success) {
+      const regResult = await submitVillageRegistrationApi(formData);
+
+      if (regResult.success) {
         setBuyerInfo(prev => ({
           ...prev,
-          createdTenant: instansiResult.data,
+          createdTenant: regResult.data,
         }));
-        // Setelah instansi sukses terdaftar, arahkan ke Tahap 4 (Buat Password)
         setCurrentStep(4);
         window.scrollTo({ top: 100, behavior: 'smooth' });
       } else {
-        if (instansiResult.errors) {
+        if (regResult.errors) {
           const errors: Partial<Record<keyof BuyerInfo, string>> = {};
-          if (instansiResult.errors.nama_desa) errors.villageName = instansiResult.errors.nama_desa[0];
-          if (instansiResult.errors.usulan_subdomain) errors.subdomain = instansiResult.errors.usulan_subdomain[0];
-          if (instansiResult.errors.custom_domain) errors.customDomain = instansiResult.errors.custom_domain[0];
-          if (instansiResult.errors.kecamatan) errors.district = instansiResult.errors.kecamatan[0];
-          if (instansiResult.errors.kabupaten) errors.regency = instansiResult.errors.kabupaten[0];
-          if (instansiResult.errors.provinsi) errors.province = instansiResult.errors.provinsi[0];
+          if (regResult.errors.village_name) errors.villageName = regResult.errors.village_name[0];
+          if (regResult.errors.requested_subdomain) errors.subdomain = regResult.errors.requested_subdomain[0];
+          if (regResult.errors.district) errors.district = regResult.errors.district[0];
+          if (regResult.errors.regency) errors.regency = regResult.errors.regency[0];
+          if (regResult.errors.province) errors.province = regResult.errors.province[0];
+          if (regResult.errors.budget_amount) errors.budgetAmount = regResult.errors.budget_amount[0];
           setFormErrors(prev => ({ ...prev, ...errors }));
         }
-        setServerVillageError(instansiResult.message || 'Gagal mendaftarkan instansi tenant desa.');
+        setServerVillageError(regResult.message || 'Gagal mengirim pengajuan pendaftaran tenant desa.');
         window.scrollTo({ top: 120, behavior: 'smooth' });
       }
     } catch (err: any) {
-      setServerVillageError(err.message || 'Terjadi kesalahan sistem saat mendaftarkan instansi.');
+      setServerVillageError(err.message || 'Terjadi kesalahan sistem saat mengirim pengajuan.');
     } finally {
       setIsProcessing(false);
     }
@@ -303,8 +315,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       if (passwordResult.success) {
         setBuyerInfo(prev => ({ ...prev, password: newPassword }));
 
-        const currentPricing = selectedPackage.pricing[selectedDuration];
-        const totalAmount = buyerInfo.createdTenant?.subscription?.total_amount || currentPricing?.discountPrice || currentPricing?.originalPrice || 1500000;
+        const parsedBudget = Number((buyerInfo.budgetAmount || '').replace(/[^0-9]/g, ''));
+        const totalAmount = parsedBudget || buyerInfo.createdTenant?.subscription?.total_amount || 0;
         const orderRef = buyerInfo.createdTenant?.subscription?.invoice_number || `INV-TENA-${Date.now().toString().slice(-6)}`;
         const tenantDomain = buyerInfo.createdTenant?.tenant?.full_domain || `${cleanSubdomain}.desaku.store`;
 
@@ -624,6 +636,7 @@ Instansi tenant dan password akun telah berhasil dikonfigurasi di sistem backend
                     <BuyerInfoForm
                       buyerInfo={buyerInfo}
                       onChange={handleFieldChange}
+                      onFileChange={handleFileChange}
                       errors={formErrors}
                       onAutoFill={handleAutoFill}
                       onEditUserData={handleBackToStep2}
@@ -660,6 +673,8 @@ Instansi tenant dan password akun telah berhasil dikonfigurasi di sistem backend
                   pkg={selectedPackage}
                   duration={selectedDuration}
                   onDurationChange={(d) => setSelectedDuration(d)}
+                  budgetAmount={buyerInfo.budgetAmount}
+                  subdomain={buyerInfo.subdomain}
                   selectedPayment={selectedPayment}
                   step={currentStep === 2 ? 2 : currentStep === 3 ? 3 : 4}
                   onNextStep={currentStep === 2 ? handleNextToStep3 : currentStep === 3 ? handleNextToStep4 : undefined}

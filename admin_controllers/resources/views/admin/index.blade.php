@@ -1634,7 +1634,7 @@
                                     <th class="py-3 px-4">Wilayah &amp; Alamat</th>
                                     <th class="py-3 px-4">Kepala Desa &amp; Pemesan</th>
                                     <th class="py-3 px-4">Kontak Pemesan</th>
-                                    <th class="py-3 px-4">Paket Dipesan</th>
+                                    <th class="py-3 px-4">Anggaran Sewa Web</th>
                                     <th class="py-3 px-4">Status</th>
                                     <th class="py-3 px-4 text-right">Aksi Verifikasi</th>
                                 </tr>
@@ -1674,10 +1674,12 @@
                                             <p class="text-[10px] text-emerald-700 font-bold" x-text="reg.applicant_phone"></p>
                                         </td>
 
-                                        <!-- Column 5: Paket Dipesan -->
+                                        <!-- Column 5: Anggaran Sewa Web -->
                                         <td class="py-3.5 px-4">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-soft text-forest" x-text="reg.plan ? reg.plan.name : 'Paket Standar'"></span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-soft text-forest"
+                                                  x-text="reg.budget_amount ? ('Rp ' + Number(reg.budget_amount).toLocaleString('id-ID')) : (reg.plan ? reg.plan.name : '-')"></span>
                                             <p class="text-[9px] text-textMuted mt-0.5" x-text="(reg.duration_months || 12) + ' Bulan'"></p>
+                                            <p x-show="reg.sk_kades_file" class="text-[9px] font-bold text-emerald-700 mt-0.5">SK Terlampir</p>
                                         </td>
 
                                         <!-- Column 6: Status -->
@@ -2418,14 +2420,25 @@
                             </div>
                         </div>
 
-                        <div class="pt-2 border-t border-emerald-200/60 flex items-center justify-between">
+                        <div class="pt-2 border-t border-emerald-200/60 grid grid-cols-2 gap-3">
                             <div>
-                                <span class="text-[10px] font-bold text-textMuted">Paket Berlangganan:</span>
-                                <span class="font-extrabold text-forest text-xs ml-1" x-text="selectedRegistration?.plan ? selectedRegistration?.plan.name : 'Paket Standar'"></span>
+                                <span class="text-[10px] font-bold text-textMuted">Anggaran Sewa Web:</span>
+                                <span class="font-extrabold text-forest text-xs ml-1"
+                                      x-text="selectedRegistration?.budget_amount ? ('Rp ' + Number(selectedRegistration.budget_amount).toLocaleString('id-ID')) : (selectedRegistration?.plan ? selectedRegistration.plan.name : '-')"></span>
                             </div>
                             <div>
-                                <span class="text-[10px] font-bold text-textMuted">Durasi Langganan:</span>
+                                <span class="text-[10px] font-bold text-textMuted">Durasi Sewa:</span>
                                 <span class="font-extrabold text-forest text-xs ml-1" x-text="(selectedRegistration?.duration_months || 12) + ' Bulan'"></span>
+                            </div>
+                            <div x-show="selectedRegistration?.sk_kades_number">
+                                <span class="text-[10px] font-bold text-textMuted">Nomor SK:</span>
+                                <span class="font-bold text-forest text-xs ml-1" x-text="selectedRegistration?.sk_kades_number"></span>
+                            </div>
+                            <div x-show="selectedRegistration?.sk_kades_file">
+                                <a :href="'/storage/' + selectedRegistration?.sk_kades_file" target="_blank" rel="noopener"
+                                   class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Lihat Berkas SK / Pengajuan
+                                </a>
                             </div>
                         </div>
                     </div>

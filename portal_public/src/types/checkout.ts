@@ -122,7 +122,12 @@ export interface BuyerInfo {
   headOfVillage?: string; // Nama Kepala Desa (Opsional)
   fullName?: string; // Nama Lengkap Pemesan / Operator SID (gabungan nama depan & belakang)
 
-  // Hasil respon aktivasi tenant instansi dari POST /api/v1/instansi
+  // Pengajuan Anggaran Sewa Web & Berkas SK (pengganti pilihan paket)
+  budgetAmount?: string; // Nilai anggaran sewa web yang dimiliki desa (Rp)
+  skNumber?: string; // Nomor SK Kepala Desa / Surat Permohonan (Opsional)
+  skFile?: File | null; // File upload SK / Dokumen Permohonan (PDF/JPG/PNG)
+
+  // Hasil respon aktivasi tenant instansi dari POST /api/v1/instansi / register-village
   createdTenant?: InstansiCreationResponse['data'];
 }
 

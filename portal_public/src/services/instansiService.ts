@@ -205,6 +205,42 @@ export interface RegistrationStatusResult {
   };
 }
 
+export async function submitVillageRegistrationApi(formData: FormData): Promise<{
+  success: boolean;
+  message?: string;
+  data?: any;
+  errors?: Record<string, string[]>;
+}> {
+  try {
+    const baseUrl = getApiBaseUrl();
+    const res = await fetch(`${baseUrl}/api/v1/register-village`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+      },
+      body: formData,
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      return {
+        success: false,
+        message: json?.message || 'Gagal mengirim permohonan pendaftaran desa.',
+        errors: json?.errors,
+      };
+    }
+    return {
+      success: true,
+      message: json?.message || 'Permohonan pendaftaran desa berhasil dikirim.',
+      data: json?.data,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      message: err?.message || 'Gagal terhubung ke server API.',
+    };
+  }
+}
+
 export async function checkRegistrationStatus(query: string): Promise<RegistrationStatusResult> {
   try {
     const baseUrl = getApiBaseUrl();

@@ -36,6 +36,10 @@ class PublicRegistrationController extends Controller
         $applicantPhone = $input['applicant_phone'] ?? $input['whatsapp_number'] ?? $input['nomor_whatsapp'] ?? $input['phone'] ?? null;
 
         $planId = $input['plan_id'] ?? null;
+        $rawBudget = $input['budget_amount'] ?? $input['nilai_anggaran'] ?? $input['anggaran_sewa'] ?? null;
+        $budgetAmount = $rawBudget !== null && $rawBudget !== ''
+            ? (int) preg_replace('/[^0-9]/', '', (string) $rawBudget)
+            : null;
         $durationMonths = (int) ($input['duration_months'] ?? 12);
 
         // Validasi field utama sesuai form "Informasi Pemesan & Data Tenant Desa"
@@ -47,6 +51,7 @@ class PublicRegistrationController extends Controller
             'applicant_name' => $applicantName,
             'applicant_email' => $applicantEmail,
             'applicant_phone' => $applicantPhone,
+            'budget_amount' => $budgetAmount,
         ]);
 
         $validated = $request->validate([
@@ -58,7 +63,14 @@ class PublicRegistrationController extends Controller
             'applicant_email' => 'required|email|max:255',
             'applicant_phone' => 'required|string|max:50',
             'plan_id' => 'nullable|exists:control.plans,id',
+            'budget_amount' => 'nullable|integer|min:0',
+            'sk_kades_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
+
+        $skFilePath = null;
+        if ($request->hasFile('sk_kades_file')) {
+            $skFilePath = $request->file('sk_kades_file')->store('sk_registrations', 'public');
+        }
 
         $registration = TenantRegistration::create([
             'village_name' => $validated['village_name'],
@@ -74,7 +86,9 @@ class PublicRegistrationController extends Controller
             'applicant_email' => $validated['applicant_email'],
             'applicant_phone' => $validated['applicant_phone'],
             'sk_kades_number' => $input['sk_kades_number'] ?? null,
+            'sk_kades_file' => $skFilePath,
             'plan_id' => $planId,
+            'budget_amount' => $validated['budget_amount'] ?? null,
             'duration_months' => $durationMonths,
             'status' => 'pending',
         ]);
@@ -92,6 +106,7 @@ class PublicRegistrationController extends Controller
                 'email' => $registration->applicant_email,
                 'whatsapp' => $registration->applicant_phone,
                 'plan_id' => $registration->plan_id,
+                'budget_amount' => $registration->budget_amount,
             ]
         );
 
@@ -116,7 +131,7 @@ class PublicRegistrationController extends Controller
             ], 422);
         }
 
-        $cleanSub = Str::slug(preg_replace('/\.desadigital\.id$/i', '', $query));
+        $cleanSub = Str::slug(preg_replace('/\.(desaku\.store|desadigital\.id)$/i', '', $query));
         $reg = TenantRegistration::with('plan:id,name')
             ->whereRaw('LOWER(applicant_email) = ?', [strtolower($query)])
             ->orWhere('requested_subdomain', $cleanSub)
