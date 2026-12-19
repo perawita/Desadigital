@@ -17,7 +17,7 @@ fi
 if [ -n "${DB_HOST:-}" ]; then
     echo "Waiting for database at ${DB_HOST}:${DB_PORT:-3306}..."
     for i in $(seq 1 30); do
-        if mysqladmin ping -h"${DB_HOST}" -P"${DB_PORT:-3306}" -u"${DB_USERNAME:-root}" -p"${DB_PASSWORD:-}" --silent 2>/dev/null; then
+        if mysqladmin ping --skip-ssl -h"${DB_HOST}" -P"${DB_PORT:-3306}" -u"${DB_USERNAME:-root}" -p"${DB_PASSWORD:-}" --silent 2>/dev/null; then
             echo "Database is ready."
             break
         fi

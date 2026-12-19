@@ -306,7 +306,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         const currentPricing = selectedPackage.pricing[selectedDuration];
         const totalAmount = buyerInfo.createdTenant?.subscription?.total_amount || currentPricing?.discountPrice || currentPricing?.originalPrice || 1500000;
         const orderRef = buyerInfo.createdTenant?.subscription?.invoice_number || `INV-TENA-${Date.now().toString().slice(-6)}`;
-        const tenantDomain = buyerInfo.createdTenant?.tenant?.full_domain || `${cleanSubdomain}.desadigital.id`;
+        const tenantDomain = buyerInfo.createdTenant?.tenant?.full_domain || `${cleanSubdomain}.desaku.store`;
 
         const text = `Halo Admin Layanan Sistem Desa Terpadu (SID),
 

@@ -34,7 +34,7 @@ export async function createInstansiTenantApi(payload: CreateInstansiPayload): P
   const baseUrl = getApiBaseUrl();
   const endpoint = `${baseUrl}/api/v1/instansi`;
 
-  // Normalisasi usulan subdomain (bersihkan .desadigital.id jika pengguna mengetiknya)
+  // Normalisasi usulan subdomain (bersihkan .desaku.store / .desadigital.id jika pengguna mengetiknya)
   const cleanSubdomain = payload.usulan_subdomain
     .toLowerCase()
     .replace(/\.desadigital\.id$/i, '')
@@ -124,7 +124,7 @@ export async function createInstansiTenantApi(payload: CreateInstansiPayload): P
           name: payload.nama_desa,
           code: `tenant-${simulatedSubdomain}`,
           subdomain: simulatedSubdomain,
-          full_domain: `${simulatedSubdomain}.desadigital.id`,
+          full_domain: `${simulatedSubdomain}.desaku.store`,
           custom_domain: cleanCustomDomain,
           status: 'active',
           district: payload.kecamatan,
@@ -185,10 +185,10 @@ export async function checkSubdomainAvailability(subdomain: string): Promise<{ a
     return {
       available: Boolean(json?.available),
       subdomain: json?.subdomain || clean,
-      message: json?.message || (json?.available ? `${clean}.desadigital.id tersedia.` : `${clean}.desadigital.id sudah digunakan.`),
+      message: json?.message || (json?.available ? `${clean}.desaku.store tersedia.` : `${clean}.desaku.store sudah digunakan.`),
     };
   } catch {
-    return { available: true, subdomain: clean, message: `${clean}.desadigital.id` };
+    return { available: true, subdomain: clean, message: `${clean}.desaku.store` };
   }
 }
 

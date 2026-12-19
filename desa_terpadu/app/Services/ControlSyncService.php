@@ -66,6 +66,23 @@ class ControlSyncService
             }
         }
 
+        // Cocokkan berdasarkan host request atau APP_URL (custom_domain / subdomain)
+        try {
+            $host = strtolower((string) (request()->getHost() ?: parse_url((string) config('app.url'), PHP_URL_HOST)));
+            if ($host !== '' && !in_array($host, ['localhost', '127.0.0.1'], true)) {
+                $firstLabel = explode('.', $host)[0] ?? '';
+                $byHost = ControlTenant::query()
+                    ->where('custom_domain', $host)
+                    ->when($firstLabel !== '', fn ($q) => $q->orWhere('subdomain', $firstLabel))
+                    ->first();
+                if ($byHost) {
+                    return $byHost;
+                }
+            }
+        } catch (Throwable) {
+            // Abaikan jika di luar konteks HTTP
+        }
+
         return ControlTenant::query()
             ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
             ->orderByDesc('id')

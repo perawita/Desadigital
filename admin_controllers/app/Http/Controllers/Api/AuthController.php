@@ -280,7 +280,7 @@ class AuthController extends Controller
                     $targetDomain = parse_url($localBase, PHP_URL_HOST) . (parse_url($localBase, PHP_URL_PORT) ? ':' . parse_url($localBase, PHP_URL_PORT) : '');
                     $targetUrl = $localBase;
                 } else {
-                    $targetDomain = $cleanSub . '.desadigital.id';
+                    $targetDomain = $cleanSub . '.desaku.store';
                     $targetUrl = 'https://' . $targetDomain;
                 }
             }

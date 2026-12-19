@@ -81,7 +81,7 @@ class PublicRegistrationController extends Controller
 
         SystemActivity::log(
             'REGISTRATION_SUBMITTED',
-            "Permohonan pendaftaran baru dari {$registration->village_name} ({$registration->regency}). Usulan domain: {$registration->requested_subdomain}.desadigital.id",
+            "Permohonan pendaftaran baru dari {$registration->village_name} ({$registration->regency}). Usulan domain: {$registration->requested_subdomain}.desaku.store",
             null,
             null,
             TenantRegistration::class,
@@ -168,7 +168,7 @@ class PublicRegistrationController extends Controller
             'success'   => true,
             'available' => $available,
             'subdomain' => $slug,
-            'message'   => $available ? "{$slug}.desadigital.id tersedia." : "{$slug}.desadigital.id sudah digunakan atau sedang diproses.",
+            'message'   => $available ? "{$slug}.desaku.store tersedia." : "{$slug}.desaku.store sudah digunakan atau sedang diproses.",
         ]);
     }
 }

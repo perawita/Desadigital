@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { Hero } from '../components/Hero';
 import { Stats } from '../components/Stats';
@@ -7,15 +6,12 @@ import { About } from '../components/About';
 import { Features } from '../components/Features';
 import { Advantages } from '../components/Advantages';
 import { Workflow } from '../components/Workflow';
-import { Pricing } from '../components/Pricing';
-import { PackagePricingConfig, BillingDuration } from '../types/pricing';
 import { CTA } from '../components/CTA';
 import { Footer } from '../components/Footer';
 import { LoginModal } from '../components/LoginModal';
 import { fetchPortalDesaData, PortalDesaData } from '../services/portalService';
 
 export const LandingPage: React.FC = () => {
-  const navigate = useNavigate();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [portalData, setPortalData] = useState<PortalDesaData | null>(null);
 
@@ -38,11 +34,6 @@ export const LandingPage: React.FC = () => {
 
   const handleCloseLogin = () => {
     setIsLoginModalOpen(false);
-  };
-
-  const handleSelectPackage = (pkg: PackagePricingConfig, duration: BillingDuration) => {
-    navigate('/checkout', { state: { selectedPackage: pkg, selectedDuration: duration } });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -72,10 +63,7 @@ export const LandingPage: React.FC = () => {
         {/* 6. Alur Sistem */}
         <Workflow />
 
-        {/* 7. Paket Berlangganan (SaaS Multi-Tenant Pricing) */}
-        <Pricing onSelectPackage={handleSelectPackage} />
-
-        {/* 8. Call To Action */}
+        {/* 7. Call To Action */}
         <CTA />
       </main>
 

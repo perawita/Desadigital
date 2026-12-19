@@ -194,7 +194,7 @@ export const WhatsAppOrderSuccessScreen: React.FC<WhatsAppOrderSuccessScreenProp
               <div className="flex justify-between">
                 <span className="text-textMuted">Subdomain Tenant:</span>
                 <span className="font-mono text-emerald-700 font-bold">
-                  {buyerInfo.createdTenant?.tenant?.full_domain || (buyerInfo.subdomain ? `${buyerInfo.subdomain}.desadigital.id` : '-')}
+                  {buyerInfo.createdTenant?.tenant?.full_domain || (buyerInfo.subdomain ? `${buyerInfo.subdomain}.desaku.store` : '-')}
                 </span>
               </div>
               {buyerInfo.customDomain && (

@@ -63,7 +63,7 @@ export const CTA: React.FC = () => {
               {/* CTA Buttons: 2 tombol (Mulai Sekarang & Hubungi Dukungan) */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
                 <a
-                  href="#paket"
+                  href="/checkout"
                   className="w-full sm:w-auto px-8 py-4 rounded-xl bg-lime text-forest font-extrabold text-sm sm:text-base hover:bg-lime-hover hover:-translate-y-0.5 transition-all duration-200 shadow-glow-lime flex items-center justify-center gap-2.5 group cursor-pointer"
                 >
                   <span>Mulai Sekarang</span>

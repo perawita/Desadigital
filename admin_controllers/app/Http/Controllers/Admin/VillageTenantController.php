@@ -301,7 +301,7 @@ class VillageTenantController extends Controller
                         $t->id_tenant ?? $t->id,
                         $t->code,
                         $t->name,
-                        $t->subdomain ? $t->subdomain . '.desadigital.id' : '-',
+                        $t->subdomain ? $t->subdomain . '.desaku.store' : '-',
                         $t->custom_domain ?: '-',
                         $t->status,
                         $t->kades_name ?: $t->contact_person,

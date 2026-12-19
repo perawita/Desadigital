@@ -43,7 +43,7 @@ export const PasswordCreationForm: React.FC<PasswordCreationFormProps> = ({
                  '12';
 
   const tenantDomain = buyerInfo.createdTenant?.tenant?.full_domain || 
-                       (buyerInfo.subdomain ? `${buyerInfo.subdomain}.desadigital.id` : 'sukamaju.desadigital.id');
+                       (buyerInfo.subdomain ? `${buyerInfo.subdomain}.desaku.store` : 'namadesa.desaku.store');
 
   const displayName = buyerInfo.fullName || 
                       `${buyerInfo.firstName || ''} ${buyerInfo.lastName || ''}`.trim() || 

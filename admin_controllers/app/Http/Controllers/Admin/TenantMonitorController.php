@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Control\SystemActivity;
 use App\Models\Control\Tenant;
 use App\Models\User;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 
 class TenantMonitorController extends Controller
@@ -138,7 +140,10 @@ class TenantMonitorController extends Controller
         $onlineUsersCount = max($onlineControlUsers, $onlineWebCount);
         $suspendedUsersCount = User::where('status', 'suspended')->when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId))->count();
 
-        $tenantRows = $tenants->map(function (Tenant $t) use ($activities, $tokensByUser, $onlineWebByTenant, $webByTenant, $onlineCutoff) {
+        // Live HTTP uptime check paralel untuk tenant yang memiliki custom_domain
+        $uptimeResults = $this->checkTenantsHttpUptime($tenants);
+
+        $tenantRows = $tenants->map(function (Tenant $t) use ($activities, $tokensByUser, $onlineWebByTenant, $webByTenant, $onlineCutoff, $uptimeResults) {
             $sub = $t->currentSubscription;
             $latestActivity = $activities->firstWhere('tenant_id', $t->id);
             $tenantWebSessions = $webByTenant->get($t->id, collect());
@@ -164,6 +169,13 @@ class TenantMonitorController extends Controller
             $securityStatus = ($suspendedCount > 0 || $subExpired || $tenantSecurityAlerts > 0 || $t->status === 'suspended')
                 ? 'perlu_perhatian'
                 : 'aman';
+
+            $uptime = $uptimeResults[$t->id] ?? [
+                'http_status'      => 'unconfigured',
+                'http_code'        => null,
+                'response_time_ms' => null,
+                'endpoint_url'     => null,
+            ];
 
             return [
                 'id'                    => $t->id,
@@ -194,6 +206,10 @@ class TenantMonitorController extends Controller
                 'active_tokens_count'   => $activeTokensCount,
                 'security_alerts_count' => $tenantSecurityAlerts,
                 'security_status'       => $securityStatus,
+                'http_status'           => $uptime['http_status'],
+                'http_code'             => $uptime['http_code'],
+                'response_time_ms'      => $uptime['response_time_ms'],
+                'endpoint_url'          => $uptime['endpoint_url'],
                 'users'                 => $t->users->map(function ($u) use ($tokensByUser, $tenantWebSessions, $onlineCutoff) {
                     $webForUser = $tenantWebSessions->filter(fn ($ws) => $ws->control_user_id === $u->id || ($ws->user_email && $ws->user_email === $u->email));
                     $webOnline = $webForUser->contains(fn ($ws) => $ws->last_active_at && $ws->last_active_at >= $onlineCutoff->toDateTimeString());
@@ -508,5 +524,61 @@ class TenantMonitorController extends Controller
         }
 
         return response()->json(['success' => true, 'message' => "Failed job #{$id} dihapus."]);
+    }
+
+    /**
+     * Cek HTTP uptime secara paralel untuk tenant yang memiliki custom_domain.
+     */
+    protected function checkTenantsHttpUptime($tenants): array
+    {
+        $targets = [];
+        foreach ($tenants as $t) {
+            $domain = trim((string) ($t->custom_domain ?? ''));
+            if ($domain !== '') {
+                $base = preg_match('/^https?:\/\//i', $domain) ? $domain : 'https://' . $domain;
+                $targets[$t->id] = rtrim($base, '/');
+            }
+        }
+
+        if ($targets === []) {
+            return [];
+        }
+
+        $startedAt = [];
+        $responses = Http::pool(function ($pool) use ($targets, &$startedAt) {
+            foreach ($targets as $id => $baseUrl) {
+                $startedAt[$id] = microtime(true);
+                $pool->as((string) $id)
+                    ->timeout(2)
+                    ->connectTimeout(1.5)
+                    ->withoutVerifying()
+                    ->get($baseUrl . '/up');
+            }
+        });
+
+        $results = [];
+        foreach ($targets as $id => $baseUrl) {
+            $res = $responses[(string) $id] ?? null;
+            $elapsedMs = isset($startedAt[$id]) ? (int) round((microtime(true) - $startedAt[$id]) * 1000) : null;
+
+            if ($res instanceof Response) {
+                $code = $res->status();
+                $results[$id] = [
+                    'http_status'      => ($code >= 200 && $code < 400) ? 'online' : 'offline',
+                    'http_code'        => $code,
+                    'response_time_ms' => $elapsedMs,
+                    'endpoint_url'     => $baseUrl,
+                ];
+            } else {
+                $results[$id] = [
+                    'http_status'      => 'offline',
+                    'http_code'        => null,
+                    'response_time_ms' => $elapsedMs,
+                    'endpoint_url'     => $baseUrl,
+                ];
+            }
+        }
+
+        return $results;
     }
 }

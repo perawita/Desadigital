@@ -57,7 +57,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenLogin, portalData }) => {
             {/* Tombol CTA: Mulai Sekarang & Masuk ke Aplikasi */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-1">
               <a
-                href="#paket"
+                href="/checkout"
                 className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-lime text-forest font-extrabold text-sm sm:text-base hover:bg-lime-hover transition-all duration-200 shadow-glow-lime flex items-center justify-center gap-2.5 group cursor-pointer"
               >
                 <span>Mulai Sekarang</span>

@@ -123,7 +123,7 @@ class Tenant extends ControlModel
         if (empty($this->subdomain)) {
             return null;
         }
-        return 'https://' . $this->subdomain . '.desadigital.id';
+        return 'https://' . $this->subdomain . '.desaku.store';
     }
 
     public function getCustomDomainUrlAttribute(): ?string

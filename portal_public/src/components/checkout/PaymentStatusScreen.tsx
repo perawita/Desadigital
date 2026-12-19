@@ -478,7 +478,7 @@ export const PaymentStatusScreen: React.FC<PaymentStatusScreenProps> = ({
                 <div className="flex justify-between">
                   <span className="text-textMuted">Subdomain Tenant</span>
                   <span className="font-mono font-bold text-emerald-700">
-                    {orderSession.buyer.subdomain}.desadigital.id
+                    {orderSession.buyer.subdomain}.desaku.store
                   </span>
                 </div>
               )}

@@ -63,7 +63,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
     { label: 'Tentang', href: '#tentang', id: 'tentang' },
     { label: 'Fitur', href: '#fitur', id: 'fitur' },
     { label: 'Statistik', href: '#statistik', id: 'statistik' },
-    { label: 'Paket', href: '#paket', id: 'paket' },
     { label: 'Kontak', href: '#kontak', id: 'kontak' },
   ];
 
@@ -182,7 +181,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
             </button>
 
             <a
-              href="#paket"
+              href="/checkout"
               className={`group flex items-center gap-2 px-4 lg:px-5 py-2 lg:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 shadow-sm ${
                 isScrolled
                   ? 'bg-forest text-lime hover:bg-forest-light hover:shadow-md'
@@ -250,7 +249,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
               </button>
 
               <a
-                href="#paket"
+                href="/checkout"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-lime text-forest font-bold rounded-xl text-sm shadow-md hover:bg-lime-hover transition-all"
               >

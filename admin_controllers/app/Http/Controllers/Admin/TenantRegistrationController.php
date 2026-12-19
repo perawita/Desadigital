@@ -116,7 +116,7 @@ class TenantRegistrationController extends Controller
                 'name' => $name,
                 'kades_name' => $registration->kades_name,
                 'subdomain' => $cleanSubdomain,
-                'custom_domain' => $cleanSubdomain . '.desadigital.id',
+                'custom_domain' => $cleanSubdomain . '.desaku.store',
                 'status' => 'active',
                 'contact_person' => $registration->applicant_name,
                 'contact_email' => $registration->applicant_email,

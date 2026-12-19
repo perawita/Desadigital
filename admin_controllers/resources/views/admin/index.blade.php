@@ -98,32 +98,6 @@
                               class="px-2 py-0.5 rounded-full text-[10px] min-w-[20px] text-center transition" x-text="usersList.length"></span>
                     </button>
 
-                    <!-- Paket Layanan -->
-                    <button @click="switchTab('plans')"
-                            :class="currentTab === 'plans' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
-                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-left" title="Paket Layanan">
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
-                            <span x-show="!sidebarCollapsed" class="truncate">Paket Layanan</span>
-                        </div>
-                        <span x-show="!sidebarCollapsed"
-                              :class="currentTab === 'plans' ? 'bg-lime text-forest font-extrabold shadow-sm' : 'bg-forest-surface text-slate-300 border border-emerald-900/60'"
-                              class="px-2 py-0.5 rounded-full text-[10px] min-w-[20px] text-center transition" x-text="plansList.length"></span>
-                    </button>
-
-                    <!-- Langganan & Faktur (SSOT) -->
-                    <button @click="switchTab('subscriptions')"
-                            :class="(currentTab === 'subscriptions' || currentTab === 'subscribe') ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
-                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition text-left" title="Langganan &amp; Faktur">
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-                            <span x-show="!sidebarCollapsed" class="truncate">Langganan &amp; Faktur</span>
-                        </div>
-                        <span x-show="!sidebarCollapsed"
-                              :class="(currentTab === 'subscriptions' || currentTab === 'subscribe') ? 'bg-lime text-forest font-extrabold shadow-sm' : 'bg-forest-surface text-slate-300 border border-emerald-900/60'"
-                              class="px-2 py-0.5 rounded-full text-[10px] min-w-[20px] text-center transition" x-text="subscriptionsList.length"></span>
-                    </button>
-
                     <!-- Permohonan Pendaftaran -->
                     <button @click="switchTab('registrations')"
                             :class="currentTab === 'registrations' ? 'bg-lime/15 text-lime font-bold shadow-sm ring-1 ring-lime/30' : 'text-slate-300 hover:bg-forest-surface hover:text-white font-medium'"
@@ -444,11 +418,8 @@
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-emerald-800/60">
-                        <button type="button" @click="switchTab('monitor')" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5">
+                        <button type="button" @click="switchTab('monitor')" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5 col-span-2">
                             <i data-lucide="shield-check" class="w-4 h-4 text-lime"></i> Pantau Desa
-                        </button>
-                        <button type="button" @click="switchTab('plans'); openCreatePlanModal();" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5">
-                            <i data-lucide="plus" class="w-4 h-4 text-lime"></i> Tambah Paket
                         </button>
                         <a href="/api/v1/admin/villages/export/csv" class="p-2.5 rounded-box bg-forest-surface hover:bg-forest-light text-left transition font-bold text-white flex items-center gap-1.5 col-span-2">
                             <i data-lucide="download" class="w-4 h-4 text-lime"></i> Ekspor Seluruh Master Data Desa (CSV)
@@ -897,7 +868,7 @@
                                                     <p class="font-extrabold text-forest text-xs truncate max-w-[165px]" x-text="v.name"></p>
                                                     <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                                         <span class="px-1.5 py-0.5 rounded font-mono text-[9px] bg-slate-100 text-slate-700 whitespace-nowrap" x-text="v.code"></span>
-                                                        <span class="text-[10px] text-textMuted truncate max-w-[130px]" x-text="v.subdomain ? v.subdomain + '.desadigital.id' : (v.contact_email || '-')"></span>
+                                                        <span class="text-[10px] text-textMuted truncate max-w-[130px]" x-text="v.subdomain ? v.subdomain + '.desaku.store' : (v.contact_email || '-')"></span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1151,7 +1122,7 @@
                                             <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                                 <span class="font-mono text-[10px] font-bold text-emerald-700 bg-bgMint px-1.5 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
                                                     <i data-lucide="link" class="w-3 h-3 text-emerald-600"></i>
-                                                    <span x-text="v.subdomain ? v.subdomain + '.desadigital.id' : (v.code || '-')"></span>
+                                                    <span x-text="v.subdomain ? v.subdomain + '.desaku.store' : (v.code || '-')"></span>
                                                 </span>
                                                 <template x-if="v.custom_domain">
                                                     <span class="font-mono text-[10px] font-bold text-forest bg-lime/30 px-1.5 py-0.5 rounded border border-lime/40 flex items-center gap-1" title="Custom Domain Khusus">
@@ -1361,7 +1332,7 @@
                                             <template x-if="u.tenant">
                                                 <div>
                                                     <p class="font-bold text-forest text-xs" x-text="u.tenant.name"></p>
-                                                    <span class="font-mono text-[10px] text-emerald-700" x-text="u.tenant.subdomain ? u.tenant.subdomain + '.desadigital.id' : u.tenant.code"></span>
+                                                    <span class="font-mono text-[10px] text-emerald-700" x-text="u.tenant.subdomain ? u.tenant.subdomain + '.desaku.store' : u.tenant.code"></span>
                                                 </div>
                                             </template>
                                             <template x-if="!u.tenant">
@@ -1518,7 +1489,7 @@
                                             <template x-if="s.tenant">
                                                 <div class="mt-1.5">
                                                     <p class="font-extrabold text-forest text-xs leading-tight" x-text="s.tenant.name"></p>
-                                                    <span class="font-mono text-[10px] text-emerald-700 font-semibold" x-text="s.tenant.subdomain ? s.tenant.subdomain + '.desadigital.id' : s.tenant.code"></span>
+                                                    <span class="font-mono text-[10px] text-emerald-700 font-semibold" x-text="s.tenant.subdomain ? s.tenant.subdomain + '.desaku.store' : s.tenant.code"></span>
                                                 </div>
                                             </template>
                                             <template x-if="!s.tenant">
@@ -1651,7 +1622,7 @@
                                 <h3 class="text-base font-extrabold text-forest">Daftar Pengajuan SK &amp; Permohonan Pendaftaran Tenant Desa</h3>
                                 <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-lime/30 text-forest border border-lime/50">SAAS MULTI-TENANT</span>
                             </div>
-                            <p class="text-xs text-textMuted mt-0.5">Verifikasi berkas instansi desa, usulan subdomain .desadigital.id, dan data penanggung jawab pemesan.</p>
+                            <p class="text-xs text-textMuted mt-0.5">Verifikasi berkas instansi desa, usulan subdomain .desaku.store, dan data penanggung jawab pemesan.</p>
                         </div>
                     </div>
                     
@@ -1674,7 +1645,7 @@
                                         <!-- Column 1: Nama Desa & Subdomain -->
                                         <td class="py-3.5 px-4 font-bold text-textPrimary">
                                             <p class="font-extrabold text-forest text-xs" x-text="reg.village_name"></p>
-                                            <p class="font-mono text-[10px] text-emerald-700 font-bold mt-0.5" x-text="(reg.requested_subdomain || reg.subdomain || '-') + '.desadigital.id'"></p>
+                                            <p class="font-mono text-[10px] text-emerald-700 font-bold mt-0.5" x-text="(reg.requested_subdomain || reg.subdomain || '-') + '.desaku.store'"></p>
                                         </td>
 
                                         <!-- Column 2: Wilayah & Alamat -->
@@ -2012,6 +1983,14 @@
                                                     <i :data-lucide="t.security_status === 'aman' ? 'shield-check' : 'shield-alert'" class="w-3 h-3 shrink-0"></i>
                                                     <span x-text="t.security_status === 'aman' ? 'Keamanan Aman' : 'Perlu Perhatian'"></span>
                                                 </span>
+                                                <template x-if="t.http_status && t.http_status !== 'unconfigured'">
+                                                    <a :href="t.endpoint_url" target="_blank" rel="noopener"
+                                                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap hover:underline"
+                                                       :class="t.http_status === 'online' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">
+                                                        <span class="w-1.5 h-1.5 rounded-full" :class="t.http_status === 'online' ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                                                        <span x-text="t.http_status === 'online' ? ('Web Online' + (t.response_time_ms ? ' (' + t.response_time_ms + ' ms)' : '')) : 'Web Offline'"></span>
+                                                    </a>
+                                                </template>
                                             </div>
                                         </td>
                                         <td class="py-3 px-4 text-right whitespace-nowrap">
@@ -2292,7 +2271,7 @@
                             </div>
                             <div>
                                 <p class="text-[10px] font-bold text-textMuted">Subdomain Tenant Cloud</p>
-                                <p class="font-mono font-extrabold text-emerald-700 text-xs mt-0.5" x-text="selectedVillage?.subdomain + '.desadigital.id'"></p>
+                                <p class="font-mono font-extrabold text-emerald-700 text-xs mt-0.5" x-text="selectedVillage?.subdomain + '.desaku.store'"></p>
                             </div>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
@@ -2381,7 +2360,7 @@
                             </div>
                             <div>
                                 <p class="text-[10px] font-bold text-textMuted">Usulan Subdomain Tenant (Domain Khusus SID)</p>
-                                <p class="font-mono font-extrabold text-emerald-700 text-xs mt-0.5" x-text="(selectedRegistration?.requested_subdomain || selectedRegistration?.subdomain || '-') + '.desadigital.id'"></p>
+                                <p class="font-mono font-extrabold text-emerald-700 text-xs mt-0.5" x-text="(selectedRegistration?.requested_subdomain || selectedRegistration?.subdomain || '-') + '.desaku.store'"></p>
                                 <p class="text-[9px] text-textMuted">URL login tenant mandiri aparatur dan warga desa</p>
                             </div>
                         </div>
@@ -2486,7 +2465,7 @@
                             <label class="block font-bold text-textPrimary mb-1">Subdomain Tenant</label>
                             <div class="flex items-center">
                                 <input type="text" x-model="editVillageForm.subdomain" class="w-full px-3 py-2 rounded-l-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary font-mono">
-                                <span class="px-2 py-2 bg-softGreen border border-l-0 border-emerald-200 rounded-r-box font-mono text-forest font-bold text-[10px]">.desadigital.id</span>
+                                <span class="px-2 py-2 bg-softGreen border border-l-0 border-emerald-200 rounded-r-box font-mono text-forest font-bold text-[10px]">.desaku.store</span>
                             </div>
                         </div>
                     </div>
@@ -2578,7 +2557,7 @@
                         <p class="text-textMuted">Tentukan subdomain resmi desa untuk auto-provisioning database tenant:</p>
                         <div class="flex items-center">
                             <input type="text" x-model="confirmSubdomainInput" class="w-full px-3 py-2 rounded-l-box border border-emerald-200 font-mono text-xs focus:outline-none">
-                            <span class="px-3 py-2 bg-softGreen border border-l-0 border-emerald-200 rounded-r-box font-mono text-forest font-bold text-xs">.desadigital.id</span>
+                            <span class="px-3 py-2 bg-softGreen border border-l-0 border-emerald-200 rounded-r-box font-mono text-forest font-bold text-xs">.desaku.store</span>
                         </div>
                     </div>
                 </template>
@@ -3124,7 +3103,7 @@
                                 <label class="block font-bold text-textPrimary mb-1">Usulan Subdomain Tenant <span class="text-rose-500">*</span></label>
                                 <div class="flex items-center">
                                     <input type="text" x-model="newTenantForm.subdomain" required placeholder="sukamaju" class="w-full px-3 py-2 text-xs rounded-l-box border border-emerald-200 bg-white text-textPrimary font-mono">
-                                    <span class="px-2.5 py-2 bg-softGreen border border-l-0 border-emerald-200 rounded-r-box font-mono text-forest font-bold text-[11px]">.desadigital.id</span>
+                                    <span class="px-2.5 py-2 bg-softGreen border border-l-0 border-emerald-200 rounded-r-box font-mono text-forest font-bold text-[11px]">.desaku.store</span>
                                 </div>
                             </div>
                         </div>
@@ -3294,7 +3273,7 @@
                         <select x-model="userForm.tenant_id" :required="userForm.role !== 'admin' && userForm.role !== 'superadmin' && userForm.role !== 'asisten'" class="w-full px-3 py-2 text-xs rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary">
                             <option value="">-- Pilih Tenant Desa --</option>
                             <template x-for="v in villagesList" :key="v.id">
-                                <option :value="v.id" x-text="v.name + ' (' + (v.subdomain ? v.subdomain + '.desadigital.id' : v.code) + ')'"></option>
+                                <option :value="v.id" x-text="v.name + ' (' + (v.subdomain ? v.subdomain + '.desaku.store' : v.code) + ')'"></option>
                             </template>
                         </select>
                         <p class="text-[10px] text-textMuted mt-1">Akun pengguna ini akan bertindak sebagai member pengelola data tenant desa terkait.</p>
@@ -3340,7 +3319,7 @@
                         <select x-model="subscriptionForm.tenant_id" :disabled="isEditingSubscription" required class="w-full px-3 py-2 text-xs rounded-box border border-emerald-200 bg-bgMint focus:bg-white text-textPrimary disabled:opacity-60">
                             <option value="">-- Pilih Desa --</option>
                             <template x-for="v in villagesList" :key="v.id">
-                                <option :value="v.id" x-text="v.name + ' (' + (v.subdomain ? v.subdomain + '.desadigital.id' : v.code) + ')'"></option>
+                                <option :value="v.id" x-text="v.name + ' (' + (v.subdomain ? v.subdomain + '.desaku.store' : v.code) + ')'"></option>
                             </template>
                         </select>
                     </div>
@@ -3447,7 +3426,7 @@
                             <div>
                                 <p class="text-[10px] text-textMuted">Tenant Desa</p>
                                 <p class="font-extrabold text-forest text-sm" x-text="selectedSubscription?.tenant?.name || ('Tenant #' + selectedSubscription?.tenant_id)"></p>
-                                <p class="font-mono text-[10px] text-emerald-700 font-bold" x-text="selectedSubscription?.tenant?.subdomain ? selectedSubscription.tenant.subdomain + '.desadigital.id' : ''"></p>
+                                <p class="font-mono text-[10px] text-emerald-700 font-bold" x-text="selectedSubscription?.tenant?.subdomain ? selectedSubscription.tenant.subdomain + '.desaku.store' : ''"></p>
                                 <p x-show="selectedSubscription?.tenant?.custom_domain" class="font-mono text-[10px] text-textMuted" x-text="'Custom: ' + selectedSubscription?.tenant?.custom_domain"></p>
                             </div>
                             <div>
@@ -3594,7 +3573,7 @@
                                           x-text="monitorSelected.onboarding_ready ? 'Profil Siap' : 'Lengkapi Profil'"></span>
                                 </div>
                                 <h3 class="text-lg font-black text-forest mt-2" x-text="'Pantau: ' + monitorSelected.name"></h3>
-                                <p class="text-xs font-mono text-textMuted" x-text="(monitorSelected.subdomain ? monitorSelected.subdomain + '.desadigital.id' : monitorSelected.code) + (monitorSelected.last_seen_at ? ' • Aktif terakhir: ' + new Date(monitorSelected.last_seen_at).toLocaleString('id-ID') : '')"></p>
+                                <p class="text-xs font-mono text-textMuted" x-text="(monitorSelected.subdomain ? monitorSelected.subdomain + '.desaku.store' : monitorSelected.code) + (monitorSelected.last_seen_at ? ' • Aktif terakhir: ' + new Date(monitorSelected.last_seen_at).toLocaleString('id-ID') : '')"></p>
                             </div>
                             <button type="button" @click="modalMonitorTenantOpen = false" class="p-2 rounded-lg text-textMuted hover:text-forest hover:bg-softGreen transition" title="Tutup">
                                 <i data-lucide="x" class="w-4 h-4"></i>
@@ -4873,7 +4852,7 @@
                         });
                         if (res.ok) {
                             this.confirmActionTarget.status = 'approved';
-                            this.showToast('Persetujuan Berhasil', `Tenant untuk ${this.confirmActionTarget.village_name} telah aktif di subdomain ${this.confirmSubdomainInput}.desadigital.id`, 'success');
+                            this.showToast('Persetujuan Berhasil', `Tenant untuk ${this.confirmActionTarget.village_name} telah aktif di subdomain ${this.confirmSubdomainInput}.desaku.store`, 'success');
                             this.modalConfirmAction = false;
                             setTimeout(() => window.location.reload(), 1000);
                         }

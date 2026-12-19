@@ -227,13 +227,13 @@ export const BuyerInfoForm: React.FC<BuyerInfoFormProps> = ({
                 disabled={isSubmitting}
                 value={buyerInfo.subdomain || ''}
                 onChange={(e) => onChange('subdomain', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                placeholder="sukamaju"
+                placeholder="namadesa"
                 className={`w-full px-3.5 py-2.5 rounded-l-xl border border-r-0 ${
                   errors.subdomain ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200'
                 } focus:border-forest focus:ring-2 focus:ring-lime/30 bg-slate-50/50 focus:bg-white text-xs sm:text-sm font-mono outline-none text-forest font-bold disabled:opacity-60`}
               />
-              <span className="px-3 py-2.5 rounded-r-xl border border-l-0 border-slate-200 bg-slate-100 text-xs font-mono text-textMuted whitespace-nowrap">
-                .desadigital.id
+              <span className="px-3 py-2.5 rounded-r-xl border border-l-0 border-slate-200 bg-slate-100 text-xs font-mono font-bold text-forest whitespace-nowrap">
+                .desaku.store
               </span>
             </div>
             {errors.subdomain ? (
@@ -245,7 +245,7 @@ export const BuyerInfoForm: React.FC<BuyerInfoFormProps> = ({
                 {subCheck.message}
               </p>
             ) : (
-              <p className="text-[10px] text-textMuted">Unik di sistem multi-tenant. Otomatis dibersihkan dari ekstensi domain.</p>
+              <p className="text-[10px] text-textMuted">Alamat portal desa Anda akan menjadi <span className="font-mono font-semibold text-forest">{(buyerInfo.subdomain || 'namadesa')}.desaku.store</span> (hanya huruf kecil, angka, dan tanda hubung).</p>
             )}
           </div>
 
