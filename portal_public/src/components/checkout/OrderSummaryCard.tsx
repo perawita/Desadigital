@@ -19,7 +19,6 @@ interface OrderSummaryCardProps {
   duration: BillingDuration;
   onDurationChange: (duration: BillingDuration) => void;
   budgetAmount?: string;
-  onBudgetChange?: (value: string) => void;
   subdomain?: string;
   selectedPayment?: PaymentMethodOption;
   onPayNow: () => void; // Triggers action or WhatsApp redirect
@@ -36,7 +35,6 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
   duration,
   onDurationChange: _onDurationChange,
   budgetAmount,
-  onBudgetChange,
   subdomain,
   onPayNow,
   onBackToPricing,
@@ -105,28 +103,11 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
           </span>
         </div>
 
-        <div className="pt-2 border-t border-dashed border-slate-200 space-y-2">
-          <div className="flex justify-between items-baseline">
-            <span className="text-sm font-extrabold text-forest">Nilai Anggaran Desa</span>
-            <span className="text-xl sm:text-2xl font-black text-forest">
-              {parsedBudget > 0 ? formatRupiah(parsedBudget) : 'Rp0'}
-            </span>
-          </div>
-          {onBudgetChange && (
-            <div className="flex items-center">
-              <span className="px-2.5 py-2 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-xs font-bold text-forest">
-                Rp
-              </span>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={budgetAmount ? Number(budgetAmount).toLocaleString('id-ID') : ''}
-                onChange={(e) => onBudgetChange(e.target.value.replace(/[^0-9]/g, ''))}
-                placeholder="Masukkan nominal anggaran sewa"
-                className="w-full px-3 py-2 rounded-r-xl border border-slate-200 focus:border-forest focus:ring-2 focus:ring-lime/30 bg-slate-50/50 focus:bg-white text-xs font-mono font-bold outline-none text-forest"
-              />
-            </div>
-          )}
+        <div className="pt-2 border-t border-dashed border-slate-200 flex justify-between items-baseline">
+          <span className="text-sm font-extrabold text-forest">Nilai Anggaran Desa</span>
+          <span className="text-xl sm:text-2xl font-black text-forest">
+            {parsedBudget > 0 ? formatRupiah(parsedBudget) : 'Rp0'}
+          </span>
         </div>
 
         {/* Metode Saluran: WhatsApp Official */}

@@ -665,7 +665,6 @@ Instansi tenant dan password akun telah berhasil dikonfigurasi di sistem backend
                   duration={selectedDuration}
                   onDurationChange={(d) => setSelectedDuration(d)}
                   budgetAmount={buyerInfo.budgetAmount}
-                  onBudgetChange={(val) => handleFieldChange('budgetAmount', val)}
                   subdomain={buyerInfo.subdomain}
                   selectedPayment={selectedPayment}
                   step={currentStep === 2 ? 2 : currentStep === 3 ? 3 : 4}
