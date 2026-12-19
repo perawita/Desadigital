@@ -462,7 +462,7 @@ export const UnifiedLoginPortal: React.FC<UnifiedLoginPortalProps> = ({
             </span>
             <a
               href="/checkout"
-              onClick={() => onCloseModal?.()}
+              onClick={() => onClose?.()}
               className="font-bold text-forest hover:text-emerald-700 underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
             >
               <span>Daftar</span>
