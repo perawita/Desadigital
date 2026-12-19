@@ -592,25 +592,16 @@ Instansi tenant dan password akun telah berhasil dikonfigurasi di sistem backend
                 </div>
                 <div>
                   <p className="text-xs sm:text-sm font-bold text-forest">
-                    Anda memilih <span className="underline decoration-lime decoration-2">{selectedPackage.name}</span> ({selectedPackage.tierTag})
+                    Pengajuan Pendaftaran Tenant &amp; Sewa Web Desa
                   </p>
                   <p className="text-[11px] sm:text-xs text-textMuted">
                     {currentStep === 2
                       ? 'Tahap 2 dari 5: Isi data identitas pemohon dan kontak resmi penanggung jawab.'
                       : currentStep === 3
-                        ? 'Tahap 3 dari 5: Lengkapi data instansi desa & konfigurasi subdomain tenant cloud.'
-                        : 'Tahap 4 dari 5: Tetapkan kata sandi baru untuk login administrator tenant SID desa Anda.'}
+                        ? 'Tahap 3 dari 5: Lengkapi data instansi desa, subdomain tenant, & nilai anggaran sewa web.'
+                        : 'Tahap 4 dari 5: Tetapkan kata sandi baru untuk login administrator tenant desa Anda.'}
                   </p>
                 </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <span className="text-[11px] font-bold px-2.5 py-1 bg-bgMint text-forest border border-softGreen rounded-lg">
-                  SPJ & LPJ Siap Cetak
-                </span>
-                <span className="text-[11px] font-bold px-2.5 py-1 bg-lime/20 text-forest rounded-lg">
-                  Kuitansi Resmi
-                </span>
               </div>
             </div>
 
@@ -674,6 +665,7 @@ Instansi tenant dan password akun telah berhasil dikonfigurasi di sistem backend
                   duration={selectedDuration}
                   onDurationChange={(d) => setSelectedDuration(d)}
                   budgetAmount={buyerInfo.budgetAmount}
+                  onBudgetChange={(val) => handleFieldChange('budgetAmount', val)}
                   subdomain={buyerInfo.subdomain}
                   selectedPayment={selectedPayment}
                   step={currentStep === 2 ? 2 : currentStep === 3 ? 3 : 4}

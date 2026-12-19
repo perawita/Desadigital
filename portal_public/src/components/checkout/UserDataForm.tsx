@@ -3,15 +3,12 @@ import {
   User, 
   Mail, 
   Phone, 
-  Sparkles, 
   ArrowRight, 
   ArrowLeft,
   ShieldCheck,
-  AlertCircle,
-  Database
+  AlertCircle
 } from 'lucide-react';
 import { BuyerInfo } from '../../types/checkout';
-import { MOCK_DEMO_PRESETS } from '../../data/mockData';
 
 interface UserDataFormProps {
   buyerInfo: BuyerInfo;
@@ -30,22 +27,10 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
   errors = {},
   onNext,
   onBackToPricing,
-  onAutoFill,
+  onAutoFill: _onAutoFill,
   isSubmitting = false,
   serverError = null,
 }) => {
-  const demoPresets = MOCK_DEMO_PRESETS;
-
-  const handleSelectPreset = (presetData: Partial<BuyerInfo>) => {
-    if (onAutoFill) {
-      onAutoFill(presetData);
-    } else {
-      Object.entries(presetData).forEach(([k, v]) => {
-        onChange(k as keyof BuyerInfo, v as string);
-      });
-    }
-  };
-
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 lg:p-7 shadow-soft space-y-5 sm:space-y-6">
       {/* Header Tahap 2 */}
@@ -60,14 +45,8 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
             </span>
           </div>
           <p className="text-xs text-textMuted mt-1 leading-relaxed">
-            Lengkapi data identitas pemohon untuk registrasi akun pengguna SID (<code className="text-forest font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">sid_control.users</code>).
+            Lengkapi data identitas pemohon untuk registrasi akun pengguna pengelola desa.
           </p>
-        </div>
-
-        {/* Database Endpoint Indicator Badge */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-medium w-fit">
-          <Database className="w-3.5 h-3.5 text-forest" />
-          <span className="font-mono text-[10px]">POST /api/v1/register-user</span>
         </div>
       </div>
 
@@ -81,27 +60,6 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
           </div>
         </div>
       )}
-
-      {/* Quick Autofill Buttons for Testing Demo */}
-      <div className="p-3.5 rounded-xl bg-bgMint/70 border border-softGreen space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-forest">
-          <Sparkles className="w-3.5 h-3.5 text-forest" />
-          <span>Contoh Data Cepat (Simulasi Data Pengguna):</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {demoPresets.map((preset, idx) => (
-            <button
-              key={idx}
-              type="button"
-              disabled={isSubmitting}
-              onClick={() => handleSelectPreset(preset.data)}
-              className="px-2.5 py-1 rounded-lg bg-white hover:bg-forest hover:text-lime border border-slate-200 text-forest text-[11px] font-semibold transition-all cursor-pointer shadow-xs disabled:opacity-50"
-            >
-              {preset.data.firstName} {preset.data.lastName || ''} ({preset.data.whatsapp})
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* Formulir Data User */}
       <div className="space-y-4 pt-1">

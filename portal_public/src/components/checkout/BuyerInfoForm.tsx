@@ -5,12 +5,10 @@ import {
   Landmark, 
   Globe, 
   UserCheck, 
-  Sparkles,
   Edit3,
   CheckCircle2,
   ArrowLeft,
   ArrowRight,
-  Database,
   AlertCircle,
   Link2,
   Wallet,
@@ -18,7 +16,6 @@ import {
   FileText
 } from 'lucide-react';
 import { BuyerInfo } from '../../types/checkout';
-import { MOCK_DEMO_PRESETS } from '../../data/mockData';
 import { checkSubdomainAvailability } from '../../services/instansiService';
 
 interface BuyerInfoFormProps {
@@ -39,7 +36,7 @@ export const BuyerInfoForm: React.FC<BuyerInfoFormProps> = ({
   onChange,
   onFileChange,
   errors = {},
-  onAutoFill,
+  onAutoFill: _onAutoFill,
   onEditUserData,
   onPrevStep,
   onSubmitOrder,
@@ -61,17 +58,6 @@ export const BuyerInfoForm: React.FC<BuyerInfoFormProps> = ({
     }, 450);
     return () => clearTimeout(timer);
   }, [buyerInfo.subdomain]);
-  const demoPresets = MOCK_DEMO_PRESETS;
-
-  const handleSelectPreset = (presetData: Partial<BuyerInfo>) => {
-    if (onAutoFill) {
-      onAutoFill(presetData);
-    } else {
-      Object.entries(presetData).forEach(([k, v]) => {
-        onChange(k as keyof BuyerInfo, v as string);
-      });
-    }
-  };
 
   const displayName = buyerInfo.fullName || `${buyerInfo.firstName || ''} ${buyerInfo.lastName || ''}`.trim() || 'Belum diisi';
 
@@ -89,14 +75,8 @@ export const BuyerInfoForm: React.FC<BuyerInfoFormProps> = ({
             </span>
           </div>
           <p className="text-xs text-textMuted mt-1 leading-relaxed">
-            Lengkapi data desa untuk penerbitan instansi tenant baru, konfigurasi subdomain resmi, dan faktur penagihan APBDes.
+            Lengkapi data desa untuk pengajuan subdomain resmi dan pendaftaran tenant desa.
           </p>
-        </div>
-
-        {/* Database Endpoint Indicator Badge */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-medium w-fit">
-          <Database className="w-3.5 h-3.5 text-forest" />
-          <span className="font-mono text-[10px]">POST /api/v1/instansi</span>
         </div>
       </div>
 
@@ -153,27 +133,6 @@ export const BuyerInfoForm: React.FC<BuyerInfoFormProps> = ({
             <span className="text-[10px] text-textMuted uppercase font-bold block">No. Kontak / WA</span>
             <span className="font-bold text-forest truncate block">{buyerInfo.whatsapp || '-'}</span>
           </div>
-        </div>
-      </div>
-
-      {/* Quick Autofill Buttons for Testing Demo */}
-      <div className="p-3.5 rounded-xl bg-bgMint/70 border border-softGreen space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-forest">
-          <Sparkles className="w-3.5 h-3.5 text-forest" />
-          <span>Contoh Data Cepat (Simulasi Data Desa):</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {demoPresets.map((preset, idx) => (
-            <button
-              key={idx}
-              type="button"
-              disabled={isSubmitting}
-              onClick={() => handleSelectPreset(preset.data)}
-              className="px-2.5 py-1 rounded-lg bg-white hover:bg-forest hover:text-lime border border-slate-200 text-forest text-[11px] font-semibold transition-all cursor-pointer shadow-xs disabled:opacity-50"
-            >
-              {preset.label}
-            </button>
-          ))}
         </div>
       </div>
 

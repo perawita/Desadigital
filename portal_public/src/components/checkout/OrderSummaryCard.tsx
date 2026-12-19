@@ -19,6 +19,7 @@ interface OrderSummaryCardProps {
   duration: BillingDuration;
   onDurationChange: (duration: BillingDuration) => void;
   budgetAmount?: string;
+  onBudgetChange?: (value: string) => void;
   subdomain?: string;
   selectedPayment?: PaymentMethodOption;
   onPayNow: () => void; // Triggers action or WhatsApp redirect
@@ -33,8 +34,9 @@ interface OrderSummaryCardProps {
 export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
   pkg: _pkg,
   duration,
-  onDurationChange,
+  onDurationChange: _onDurationChange,
   budgetAmount,
+  onBudgetChange,
   subdomain,
   onPayNow,
   onBackToPricing,
@@ -77,50 +79,14 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
           )}
         </div>
 
-        {/* Pilihan Durasi Sewa (3, 6, 12 Bulan) */}
+        {/* Durasi Sewa: Hanya Per Tahun */}
         <div className="mt-4">
           <label className="text-xs font-bold text-forest block mb-2">
-            Pilihan Durasi Sewa Web:
+            Durasi Sewa Web:
           </label>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => onDurationChange('3')}
-              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
-                duration === '3'
-                  ? 'bg-forest text-lime border-2 border-forest shadow-sm'
-                  : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              <div>3 Bulan</div>
-              <div className="text-[10px] font-normal opacity-80">Triwulan</div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onDurationChange('6')}
-              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
-                duration === '6'
-                  ? 'bg-forest text-lime border-2 border-forest shadow-sm'
-                  : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              <div>6 Bulan</div>
-              <div className="text-[10px] font-normal opacity-80">Semester</div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onDurationChange('12')}
-              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center relative ${
-                duration === '12'
-                  ? 'bg-forest text-lime border-2 border-forest shadow-sm'
-                  : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              <div>12 Bulan</div>
-              <div className="text-[9px] text-lime font-extrabold">Tahunan</div>
-            </button>
+          <div className="py-2.5 px-3 rounded-xl text-xs font-bold bg-forest text-lime border-2 border-forest shadow-sm flex items-center justify-between">
+            <span>12 Bulan (Per Tahun)</span>
+            <span className="text-[10px] font-extrabold uppercase">Tahunan</span>
           </div>
         </div>
       </div>
@@ -129,7 +95,7 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
       <div className="py-4 border-b border-slate-100 space-y-2.5 text-xs">
         <div className="flex justify-between items-center text-textMuted">
           <span>Durasi Pengajuan</span>
-          <span className="font-semibold text-forest">{duration} Bulan</span>
+          <span className="font-semibold text-forest">{duration === '12' ? '12 Bulan (Tahunan)' : `${duration} Bulan`}</span>
         </div>
 
         <div className="flex justify-between items-center text-textMuted">
@@ -139,11 +105,28 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
           </span>
         </div>
 
-        <div className="pt-2 border-t border-dashed border-slate-200 flex justify-between items-baseline">
-          <span className="text-sm font-extrabold text-forest">Nilai Anggaran Desa</span>
-          <span className="text-xl sm:text-2xl font-black text-forest">
-            {parsedBudget > 0 ? formatRupiah(parsedBudget) : 'Rp0'}
-          </span>
+        <div className="pt-2 border-t border-dashed border-slate-200 space-y-2">
+          <div className="flex justify-between items-baseline">
+            <span className="text-sm font-extrabold text-forest">Nilai Anggaran Desa</span>
+            <span className="text-xl sm:text-2xl font-black text-forest">
+              {parsedBudget > 0 ? formatRupiah(parsedBudget) : 'Rp0'}
+            </span>
+          </div>
+          {onBudgetChange && (
+            <div className="flex items-center">
+              <span className="px-2.5 py-2 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-xs font-bold text-forest">
+                Rp
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={budgetAmount ? Number(budgetAmount).toLocaleString('id-ID') : ''}
+                onChange={(e) => onBudgetChange(e.target.value.replace(/[^0-9]/g, ''))}
+                placeholder="Masukkan nominal anggaran sewa"
+                className="w-full px-3 py-2 rounded-r-xl border border-slate-200 focus:border-forest focus:ring-2 focus:ring-lime/30 bg-slate-50/50 focus:bg-white text-xs font-mono font-bold outline-none text-forest"
+              />
+            </div>
+          )}
         </div>
 
         {/* Metode Saluran: WhatsApp Official */}
@@ -271,15 +254,15 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
         </div>
       </div>
 
-      {/* Keamanan & Legalitas SPJ */}
+      {/* Informasi Layanan Platform */}
       <div className="mt-5 pt-4 border-t border-slate-100 space-y-2 text-[11px] text-textMuted">
         <div className="flex items-center gap-2 text-emerald-700 font-medium">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>Terhubung langsung dengan Tim Layanan & Pendamping Desa Resmi</span>
+          <span>Terhubung langsung dengan Tim Teknis &amp; Layanan Desaku</span>
         </div>
         <div className="flex items-center gap-2 text-slate-600 font-medium">
           <FileText className="w-4 h-4 text-slate-500 shrink-0" />
-          <span>Faktur pajak resmi & dokumen SPJ APBDes langsung diterbitkan</span>
+          <span>Invoice &amp; bukti transaksi layanan diterbitkan oleh penyedia platform</span>
         </div>
       </div>
     </div>
