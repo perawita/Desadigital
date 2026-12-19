@@ -10,8 +10,7 @@ import {
   X, 
   ShieldCheck, 
   MessageCircle, 
-  FileText,
-  BadgePercent
+  FileText
 } from 'lucide-react';
 import { PaymentMethodOption } from '../../types/checkout';
 
@@ -32,7 +31,7 @@ interface OrderSummaryCardProps {
 }
 
 export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
-  pkg,
+  pkg: _pkg,
   duration,
   onDurationChange,
   budgetAmount,
@@ -223,7 +222,7 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
             ) : (
               <>
                 <MessageCircle className="w-5 h-5 fill-white text-[#25D366]" />
-                <span>Simpan & Pesan ({formatRupiah(discountPrice)})</span>
+                <span>Simpan &amp; Ajukan ({formatRupiah(parsedBudget)})</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </>
             )}
