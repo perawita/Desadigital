@@ -6,7 +6,8 @@ import {
   ArrowRight, 
   ArrowLeft,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  Wallet
 } from 'lucide-react';
 import { BuyerInfo } from '../../types/checkout';
 
@@ -181,9 +182,43 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
             {errors.whatsapp ? (
               <p className="text-[11px] text-rose-500 font-medium">{errors.whatsapp}</p>
             ) : (
-              <p className="text-[10px] text-textMuted">Disimpan ke kolom <code className="font-mono">nomer</code> (maks. 50 karakter)</p>
+              <p className="text-[10px] text-textMuted">Nomor aktif untuk koordinasi aktivasi layanan</p>
             )}
           </div>
+        </div>
+
+        {/* Row 3: Nilai Anggaran Sewa Web Desa */}
+        <div className="space-y-1.5 pt-1">
+          <label className="text-xs font-bold text-forest flex items-center justify-between">
+            <span className="flex items-center gap-1.5">
+              <Wallet className="w-3.5 h-3.5 text-textMuted" />
+              <span>Nilai Anggaran Sewa Web Desa (Rp) <span className="text-rose-500">*</span></span>
+            </span>
+            <span className="text-[10px] font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded">Wajib</span>
+          </label>
+          <div className="flex items-center">
+            <span className="px-3 py-2.5 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-xs font-bold text-forest whitespace-nowrap">
+              Rp
+            </span>
+            <input
+              type="text"
+              inputMode="numeric"
+              disabled={isSubmitting}
+              value={buyerInfo.budgetAmount ? Number(buyerInfo.budgetAmount).toLocaleString('id-ID') : ''}
+              onChange={(e) => onChange('budgetAmount', e.target.value.replace(/[^0-9]/g, ''))}
+              placeholder="Contoh: 5.000.000"
+              className={`w-full px-3.5 py-2.5 rounded-r-xl border text-xs sm:text-sm font-mono font-bold focus:outline-none focus:ring-2 transition-all ${
+                errors.budgetAmount
+                  ? 'border-rose-400 bg-rose-50/30 focus:ring-rose-200'
+                  : 'border-slate-200 focus:border-forest focus:ring-lime/30 bg-slate-50/50 focus:bg-white text-forest'
+              } disabled:opacity-60`}
+            />
+          </div>
+          {errors.budgetAmount ? (
+            <p className="text-[11px] text-rose-500 font-medium">{errors.budgetAmount}</p>
+          ) : (
+            <p className="text-[10px] text-textMuted">Masukkan nilai anggaran yang dimiliki desa untuk menyewa web (per tahun).</p>
+          )}
         </div>
       </div>
 
@@ -204,7 +239,7 @@ export const UserDataForm: React.FC<UserDataFormProps> = ({
           className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Kembali Pilih Paket</span>
+          <span>Kembali ke Beranda</span>
         </button>
 
         <button
