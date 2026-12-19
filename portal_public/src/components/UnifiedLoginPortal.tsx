@@ -460,14 +460,14 @@ export const UnifiedLoginPortal: React.FC<UnifiedLoginPortalProps> = ({
             <span className="text-center sm:text-left">
               Belum mendaftarkan instansi desa Anda?
             </span>
-            <button
-              type="button"
-              onClick={() => handleSectionLink('#paket')}
+            <a
+              href="/checkout"
+              onClick={() => onCloseModal?.()}
               className="font-bold text-forest hover:text-emerald-700 underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
             >
-              <span>Pilih Paket Langganan</span>
+              <span>Daftar</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            </a>
           </div>
         </div>
       </div>

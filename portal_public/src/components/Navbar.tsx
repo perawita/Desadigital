@@ -63,6 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogin }) => {
     { label: 'Tentang', href: '#tentang', id: 'tentang' },
     { label: 'Fitur', href: '#fitur', id: 'fitur' },
     { label: 'Statistik', href: '#statistik', id: 'statistik' },
+    { label: 'Daftar', href: '/checkout', id: 'daftar' },
     { label: 'Kontak', href: '#kontak', id: 'kontak' },
   ];
 

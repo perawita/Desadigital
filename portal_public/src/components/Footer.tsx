@@ -101,10 +101,10 @@ export const Footer: React.FC<FooterProps> = ({ portalData }) => {
               </li>
               <li>
                 <a 
-                  href="#paket" 
+                  href="/checkout" 
                   className="text-emerald-100/80 hover:text-white hover:translate-x-1 inline-flex items-center gap-1 transition-all"
                 >
-                  <span>Paket Berlangganan</span>
+                  <span>Daftar Desa</span>
                 </a>
               </li>
             </ul>
@@ -122,7 +122,7 @@ export const Footer: React.FC<FooterProps> = ({ portalData }) => {
                   <span className="font-semibold block text-white">Alamat:</span>
                   <span>
                     {portalData?.footer?.alamat ||
-                      'Jl. Raya Praja Desa No. 12, Kecamatan Sukamaju, Kabupaten Indonesia 40123'}
+                      'Cakranegara, Bandarusin, Banjar Pande Selatan'}
                   </span>
                 </div>
               </li>
@@ -131,10 +131,10 @@ export const Footer: React.FC<FooterProps> = ({ portalData }) => {
                 <div>
                   <span className="font-semibold block text-white">Email Resmi:</span>
                   <a
-                    href={`mailto:${portalData?.footer?.email || 'kontak@desa.go.id'}`}
+                    href={`mailto:${portalData?.footer?.email || 'kontak@desaku.store'}`}
                     className="hover:text-lime transition-colors"
                   >
-                    {portalData?.footer?.email || 'kontak@desa.go.id'}
+                    {portalData?.footer?.email || 'kontak@desaku.store'}
                   </a>
                 </div>
               </li>
@@ -143,10 +143,12 @@ export const Footer: React.FC<FooterProps> = ({ portalData }) => {
                 <div>
                   <span className="font-semibold block text-white">Layanan Dukungan:</span>
                   <a
-                    href={`tel:${(portalData?.footer?.telepon || '02187654321').replace(/[^0-9+]/g, '')}`}
+                    href={`https://wa.me/${(portalData?.footer?.telepon || '6285111247285').replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="hover:text-lime transition-colors"
                   >
-                    {portalData?.footer?.telepon || '(021) 8765-4321'}
+                    {portalData?.footer?.telepon || '6285111247285'}
                   </a>
                 </div>
               </li>
