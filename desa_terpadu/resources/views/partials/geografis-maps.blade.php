@@ -118,7 +118,9 @@
     $namaDesa      = $portal->nama_desa ?? 'Desa Karombo';
     $latStr        = number_format($lat, 6, '.', '');
     $lngStr        = number_format($lng, 6, '.', '');
-    $officePhotoUrl = asset('images/hero/kantor-desa-eksterior.jpg');
+    $officePhotoPath = 'images/hero/kantor-desa-eksterior.jpg';
+    $officePhotoVer = @filemtime(public_path($officePhotoPath));
+    $officePhotoUrl = asset($officePhotoPath) . ($officePhotoVer ? '?v=' . $officePhotoVer : '');
 
     $luasLabel      = $portal->geografis_luas ?: null;
     $captionWilayah = $luasLabel ? 'Batas wilayah, ± ' . $luasLabel : 'Batas wilayah';
