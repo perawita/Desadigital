@@ -59,7 +59,7 @@
                         @forelse($madings as $m)
                             <tr>
                                 <td style="font-weight:600;color:#07352D">
-                                    <a href="{{ route('portal.mading.show', $m->id_mading) }}" target="_blank" style="color:inherit;text-decoration:none">
+                                    <a href="{{ route('portal.mading.show', $m->slug) }}" target="_blank" style="color:inherit;text-decoration:none">
                                         {{ \Illuminate\Support\Str::limit($m->judul, 48) }}
                                     </a>
                                 </td>

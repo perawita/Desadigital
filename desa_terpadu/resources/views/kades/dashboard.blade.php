@@ -209,7 +209,7 @@
                     <div style="font-size:.76rem;font-weight:700;color:#07352D;margin-bottom:10px">Pengumuman Mading Terbaru</div>
                     <div style="display:flex;flex-direction:column;gap:10px">
                         @forelse($recentMading as $m)
-                            <a href="{{ route('portal.mading.show', $m->id_mading) }}" target="_blank" style="text-decoration:none;color:inherit;display:block;padding:8px 10px;border-radius:8px;background:#F6FBF7">
+                            <a href="{{ route('portal.mading.show', $m->slug) }}" target="_blank" style="text-decoration:none;color:inherit;display:block;padding:8px 10px;border-radius:8px;background:#F6FBF7">
                                 <div style="font-size:.8rem;font-weight:700;color:#07352D;line-height:1.35">{{ \Illuminate\Support\Str::limit($m->judul, 52) }}</div>
                                 <div style="font-size:.7rem;color:#64748b;margin-top:2px">{{ $m->kategori }} · {{ optional($m->tanggal_terbit)->format('d M Y') }}</div>
                             </a>

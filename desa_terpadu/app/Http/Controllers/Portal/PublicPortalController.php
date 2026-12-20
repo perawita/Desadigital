@@ -84,10 +84,20 @@ class PublicPortalController extends Controller
         ));
     }
 
-    public function umkmShow(int $id)
+    public function umkmShow(string $slug)
     {
         $portal = PortalSetting::getSettings();
-        $umkm = Umkm::published()->findOrFail($id);
+        if (ctype_digit($slug)) {
+            $umkm = Umkm::published()->findOrFail((int) $slug);
+            return redirect()->route('portal.umkm.show', $umkm->slug, 301);
+        }
+
+        $umkm = Umkm::published()
+            ->orderByDesc('id_umkm')
+            ->get()
+            ->first(fn (Umkm $u) => $u->slug === $slug);
+
+        abort_if(!$umkm, 404);
 
         return view('portal.umkm.show', compact('portal', 'umkm'));
     }
@@ -140,10 +150,21 @@ class PublicPortalController extends Controller
         ));
     }
 
-    public function pariwisataShow(int $id)
+    public function pariwisataShow(string $slug)
     {
         $portal = PortalSetting::getSettings();
-        $pariwisata = Pariwisata::published()->findOrFail($id);
+        if (ctype_digit($slug)) {
+            $pariwisata = Pariwisata::published()->findOrFail((int) $slug);
+            return redirect()->route('portal.pariwisata.show', $pariwisata->slug, 301);
+        }
+
+        $pariwisata = Pariwisata::published()
+            ->orderByDesc('id_pariwisata')
+            ->get()
+            ->first(fn (Pariwisata $p) => $p->slug === $slug);
+
+        abort_if(!$pariwisata, 404);
+
         $otherDestinations = Pariwisata::published()
             ->where('id_pariwisata', '!=', $pariwisata->id_pariwisata)
             ->latest('id_pariwisata')
@@ -181,10 +202,20 @@ class PublicPortalController extends Controller
         return view('portal.desa.mading-index', compact('portal', 'madings'));
     }
 
-    public function madingShow(int $id)
+    public function madingShow(string $slug)
     {
         $portal = PortalSetting::getSettings();
-        $mading = MadingDesa::published()->findOrFail($id);
+        if (ctype_digit($slug)) {
+            $mading = MadingDesa::published()->findOrFail((int) $slug);
+            return redirect()->route('portal.mading.show', $mading->slug, 301);
+        }
+
+        $mading = MadingDesa::published()
+            ->orderByDesc('id_mading')
+            ->get()
+            ->first(fn (MadingDesa $m) => $m->slug === $slug);
+
+        abort_if(!$mading, 404);
 
         return view('portal.desa.mading-show', compact('portal', 'mading'));
     }

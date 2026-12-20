@@ -35,7 +35,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 {{-- Featured Headline Story --}}
                 <div class="{{ $listMadings->isNotEmpty() ? 'lg:col-span-7' : 'lg:col-span-12' }}">
-                    <x-portal-card :href="route('portal.mading.show', $leadMading->id_mading)" padding="p-0" class="group overflow-hidden flex flex-col h-full">
+                    <x-portal-card :href="route('portal.mading.show', $leadMading->slug)" padding="p-0" class="group overflow-hidden flex flex-col h-full">
                         <div class="relative aspect-[16/9] bg-gradient-to-br from-[#005A24] to-[#006B2C] overflow-hidden">
                             @if($leadImg)
                                 <img src="{{ $leadImg }}"
@@ -95,7 +95,7 @@
                                                 : optional($item->created_at)->translatedFormat('d M Y');
                                             $itemSummary = $item->ringkasan ?: \Illuminate\Support\Str::limit(strip_tags((string) ($item->konten ?? '')), 85);
                                         @endphp
-                                        <a href="{{ route('portal.mading.show', $item->id_mading) }}"
+                                        <a href="{{ route('portal.mading.show', $item->slug) }}"
                                            class="group flex items-start gap-4 py-4 first:pt-4 last:pb-2 focus:outline-none">
                                             <div class="w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 ring-1 ring-slate-200/80">
                                                 <img src="{{ $itemImg }}"

@@ -107,12 +107,12 @@ Route::get('/verifikasi/{kode}', [VerifikasiSuratController::class, 'show'])->na
 Route::get('/profil-desa', [PublicPortalController::class, 'profilDesa'])->name('portal.desa');
 Route::get('/transparansi', [PublicPortalController::class, 'transparansi'])->name('portal.transparansi');
 Route::get('/mading', [PublicPortalController::class, 'madingIndex'])->name('portal.mading.index');
-Route::get('/mading/{id}', [PublicPortalController::class, 'madingShow'])->whereNumber('id')->name('portal.mading.show');
+Route::get('/mading/{slug}', [PublicPortalController::class, 'madingShow'])->name('portal.mading.show');
 Route::get('/galeri', [PublicPortalController::class, 'galeri'])->name('portal.galeri.index');
 Route::get('/umkm', [PublicPortalController::class, 'umkmIndex'])->name('portal.umkm.index');
-Route::get('/umkm/{id}', [PublicPortalController::class, 'umkmShow'])->whereNumber('id')->name('portal.umkm.show');
+Route::get('/umkm/{slug}', [PublicPortalController::class, 'umkmShow'])->name('portal.umkm.show');
 Route::get('/pariwisata', [PublicPortalController::class, 'pariwisataIndex'])->name('portal.pariwisata.index');
-Route::get('/pariwisata/{id}', [PublicPortalController::class, 'pariwisataShow'])->whereNumber('id')->name('portal.pariwisata.show');
+Route::get('/pariwisata/{slug}', [PublicPortalController::class, 'pariwisataShow'])->name('portal.pariwisata.show');
 Route::get('/kontak-darurat', [PublicPortalController::class, 'kontakDarurat'])->name('portal.kontak_darurat');
 
 Route::get('/chat', [PublicChatController::class, 'index'])->name('portal.chat');

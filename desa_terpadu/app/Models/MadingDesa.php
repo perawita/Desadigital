@@ -28,6 +28,12 @@ class MadingDesa extends Model
         'is_published'   => 'boolean',
     ];
 
+    public function getSlugAttribute(): string
+    {
+        $slug = Str::slug((string) ($this->judul ?? ''));
+        return $slug !== '' ? $slug : (string) $this->id_mading;
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true);

@@ -151,6 +151,12 @@ class Umkm extends Model
      *
      * @return array<string, mixed>
      */
+    public function getSlugAttribute(): string
+    {
+        $slug = \Illuminate\Support\Str::slug((string) ($this->nama_usaha ?? ''));
+        return $slug !== '' ? $slug : (string) $this->id_umkm;
+    }
+
     public function toShowcasePayload(int $index = 0): array
     {
         $prods = is_array($this->produk) ? array_values($this->produk) : [];
@@ -220,7 +226,7 @@ class Umkm extends Model
                     1       => 'Populer',
                     default => 'Terbaru',
                 },
-            'url'          => route('portal.umkm.show', $this->id_umkm),
+            'url'          => route('portal.umkm.show', $this->slug),
         ];
     }
 }

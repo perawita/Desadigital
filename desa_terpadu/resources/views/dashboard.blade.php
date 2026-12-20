@@ -246,7 +246,7 @@
                         <p class="rd-announcement-date">
                             {{ $latestAnnouncement->tanggal_terbit?->translatedFormat('d F Y') ?? 'Tanggal tidak tersedia' }}
                             <span aria-hidden="true"> · </span>
-                            <a class="rd-text-link" href="{{ route('portal.mading.show', $latestAnnouncement->id_mading) }}">Baca informasi</a>
+                            <a class="rd-text-link" href="{{ route('portal.mading.show', $latestAnnouncement->slug) }}">Baca informasi</a>
                         </p>
                     </article>
                 @else

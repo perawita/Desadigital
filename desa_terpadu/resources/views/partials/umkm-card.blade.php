@@ -75,7 +75,7 @@
                             Disembunyikan di Web Publik
                         </span>
                     @endif
-                    <a href="{{ route('portal.umkm.show', $umkm->id_umkm) }}" target="{{ $wysiwygMode ? '_blank' : '_self' }}" class="block focus:outline-none">
+                    <a href="{{ route('portal.umkm.show', $umkm->slug) }}" target="{{ $wysiwygMode ? '_blank' : '_self' }}" class="block focus:outline-none">
                         <h4 class="pd-display {{ $isFeatured ? 'text-xl sm:text-2xl' : 'text-lg' }} font-extrabold text-[#008035] group-hover:text-[#006B2C] transition-colors leading-snug">
                             {{ $umkm->nama_usaha }}
                         </h4>
@@ -139,7 +139,7 @@
                 </a>
             @endif
 
-            <a href="{{ route('portal.umkm.show', $umkm->id_umkm) }}" target="{{ $wysiwygMode ? '_blank' : '_self' }}"
+            <a href="{{ route('portal.umkm.show', $umkm->slug) }}" target="{{ $wysiwygMode ? '_blank' : '_self' }}"
                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-extrabold transition shadow-2xs">
                 <span>Lihat Detail</span>
                 <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>

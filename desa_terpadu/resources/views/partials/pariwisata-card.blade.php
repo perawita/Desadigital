@@ -64,7 +64,7 @@
                     Disembunyikan di Web Publik
                 </span>
             @endif
-            <a href="{{ route('portal.pariwisata.show', $wisata->id_pariwisata) }}" target="{{ $wysiwygMode ? '_blank' : '_self' }}" class="block focus:outline-none">
+            <a href="{{ route('portal.pariwisata.show', $wisata->slug) }}" target="{{ $wysiwygMode ? '_blank' : '_self' }}" class="block focus:outline-none">
                 <h4 class="pd-display {{ $isFeatured ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl' }} font-extrabold text-[#008035] group-hover:text-[#006B2C] transition-colors leading-snug mb-2">
                     {{ $wisata->nama_wisata }}
                 </h4>
@@ -126,7 +126,7 @@
                 <span class="text-xs font-medium text-slate-500 truncate">Wisata Resmi Desa</span>
             @endif
 
-            <a href="{{ route('portal.pariwisata.show', $wisata->id_pariwisata) }}"
+            <a href="{{ route('portal.pariwisata.show', $wisata->slug) }}"
                target="{{ $wysiwygMode ? '_blank' : '_self' }}"
                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#008035] hover:bg-[#006B2C] text-[#FEC700] text-xs font-extrabold transition shadow-2xs shrink-0">
                 <span>Lihat Detail</span>

@@ -489,7 +489,7 @@
                                             ? (\Illuminate\Support\Str::startsWith($wGaleri[0], ['http://', 'https://', '/']) ? $wGaleri[0] : asset('storage/' . ltrim($wGaleri[0], '/')))
                                             : asset($wisataFallbacks[$loop->index % count($wisataFallbacks)]);
                                     @endphp
-                                    <x-portal-card :href="route('portal.pariwisata.show', $wisata->id_pariwisata)" padding="p-0" class="group overflow-hidden flex flex-col">
+                                    <x-portal-card :href="route('portal.pariwisata.show', $wisata->slug)" padding="p-0" class="group overflow-hidden flex flex-col">
                                         <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
                                             <img src="{{ $wImg }}"
                                                  alt="{{ $wisata->nama_wisata }}"
@@ -538,7 +538,7 @@
                                             ? (\Illuminate\Support\Str::startsWith($uGaleri[0], ['http://', 'https://', '/']) ? $uGaleri[0] : asset('storage/' . ltrim($uGaleri[0], '/')))
                                             : asset($umkmFallbacks[$loop->index % count($umkmFallbacks)]);
                                     @endphp
-                                    <x-portal-card :href="route('portal.umkm.show', $umkm->id_umkm)" padding="p-0" class="group overflow-hidden flex flex-col">
+                                    <x-portal-card :href="route('portal.umkm.show', $umkm->slug)" padding="p-0" class="group overflow-hidden flex flex-col">
                                         <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
                                             <img src="{{ $uImg }}"
                                                  alt="{{ $umkm->nama_usaha }}"

@@ -152,6 +152,12 @@ class Pariwisata extends Model
      *
      * @return array<string, mixed>
      */
+    public function getSlugAttribute(): string
+    {
+        $slug = \Illuminate\Support\Str::slug((string) ($this->nama_wisata ?? ''));
+        return $slug !== '' ? $slug : (string) $this->id_pariwisata;
+    }
+
     public function toShowcasePayload(): array
     {
         return [
@@ -164,7 +170,7 @@ class Pariwisata extends Model
             'video_url' => $this->resolveVideoUrl(),
             'jam_buka'  => $this->jam_buka ?: 'Buka setiap hari',
             'tiket'     => $this->harga_tiket ?: 'Gratis',
-            'url'       => route('portal.pariwisata.show', $this->id_pariwisata),
+            'url'       => route('portal.pariwisata.show', $this->slug),
         ];
     }
 
