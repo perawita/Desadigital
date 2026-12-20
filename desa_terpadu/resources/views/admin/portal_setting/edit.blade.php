@@ -1320,6 +1320,64 @@
                 showToast('Hasil foto AI Portrait siap. Klik Simpan Perubahan atau Publikasikan untuk menyimpan.');
             });
 
+            document.getElementById('ai-btn-use-nocrop')?.addEventListener('click', () => {
+                if (!currentAiResult || !currentAiResult.bgRemovedBlob || !kadesFileInput) return;
+                const baseName = (currentSourceFile?.name || 'kades-portrait').replace(/\.[^.]+$/, '');
+                const noCropFile = new File([currentAiResult.bgRemovedBlob], `${baseName}-nobg.png`, { type: 'image/png' });
+
+                const dtNoCrop = new DataTransfer();
+                dtNoCrop.items.add(noCropFile);
+                isApplyingAi = true;
+                kadesFileInput.files = dtNoCrop.files;
+                isApplyingAi = false;
+
+                if (kadesOriginalInput && currentSourceFile) {
+                    const origBlob = currentAiResult.optimizedOriginalFile || currentSourceFile;
+                    const origExt = origBlob.type === 'image/png' ? 'png' : 'jpg';
+                    const origFile = new File([origBlob], `${baseName}-original.${origExt}`, { type: origBlob.type || 'image/jpeg' });
+                    const dtOrig = new DataTransfer();
+                    dtOrig.items.add(origFile);
+                    kadesOriginalInput.files = dtOrig.files;
+                }
+
+                document.querySelectorAll('[data-wy-kades-foto="1"]').forEach((img) => { img.src = currentAiResult.bgRemovedUrl; });
+
+                const delChk = form?.querySelector('input[name="hapus_sambutan_foto"]');
+                if (delChk) delChk.checked = false;
+
+                markDirty(true);
+                closeAiModal(false);
+                showToast('Foto tanpa crop (background dihapus) siap. Klik Simpan Perubahan untuk menyimpan.');
+            });
+
+            document.getElementById('ai-btn-use-original')?.addEventListener('click', () => {
+                if (!kadesFileInput) return;
+                if (currentSourceFile) {
+                    const dt = new DataTransfer();
+                    dt.items.add(currentSourceFile);
+                    isApplyingAi = true;
+                    kadesFileInput.files = dt.files;
+                    isApplyingAi = false;
+
+                    if (kadesOriginalInput) {
+                        const dtOrig = new DataTransfer();
+                        dtOrig.items.add(currentSourceFile);
+                        kadesOriginalInput.files = dtOrig.files;
+                    }
+                }
+
+                if (currentAiResult?.originalUrl) {
+                    document.querySelectorAll('[data-wy-kades-foto="1"]').forEach((img) => { img.src = currentAiResult.originalUrl; });
+                }
+
+                const delChk = form?.querySelector('input[name="hapus_sambutan_foto"]');
+                if (delChk) delChk.checked = false;
+
+                markDirty(true);
+                closeAiModal(false);
+                showToast('Foto asli dipertahankan tanpa crop & tanpa hapus background.');
+            });
+
             document.getElementById('ai-err-use-original')?.addEventListener('click', () => {
                 if (!currentSourceFile || !kadesFileInput) {
                     closeAiModal(true);
@@ -1474,6 +1532,38 @@
                 markDirty(true);
                 closeLogoAiModal(false);
                 showToast('Logo transparan siap. Klik Simpan Perubahan atau Publikasikan untuk menerapkan ke seluruh sistem.');
+            });
+
+            document.getElementById('ai-logo-btn-use-original')?.addEventListener('click', () => {
+                if (!logoFileInput) return;
+                if (currentLogoSourceFile) {
+                    const dt = new DataTransfer();
+                    dt.items.add(currentLogoSourceFile);
+                    isApplyingLogoAi = true;
+                    logoFileInput.files = dt.files;
+                    isApplyingLogoAi = false;
+
+                    if (logoOriginalInput) {
+                        const dtOrig = new DataTransfer();
+                        dtOrig.items.add(currentLogoSourceFile);
+                        logoOriginalInput.files = dtOrig.files;
+                    }
+                }
+
+                if (currentLogoResult?.originalUrl) {
+                    const thumb = document.getElementById('wy-logo-thumb');
+                    const thumbFb = document.getElementById('wy-logo-thumb-fallback');
+                    if (thumb) { thumb.src = currentLogoResult.originalUrl; thumb.classList.remove('hidden'); }
+                    if (thumbFb) thumbFb.classList.add('hidden');
+                    document.querySelectorAll('[data-wy-logo-img]').forEach((img) => { img.src = currentLogoResult.originalUrl; });
+                }
+
+                const delLogoChk = form?.querySelector('input[name="hapus_logo_desa"]');
+                if (delLogoChk) delLogoChk.checked = false;
+
+                markDirty(true);
+                closeLogoAiModal(false);
+                showToast('Logo asli dipertahankan tanpa crop & tanpa hapus background.');
             });
 
             const triggerLogoReupload = () => {

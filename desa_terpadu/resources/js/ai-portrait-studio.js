@@ -90,6 +90,26 @@ function hasMeaningfulTransparency(canvas) {
     const { width: w, height: h } = canvas;
     const data = ctx.getImageData(0, 0, w, h).data;
 
+    // 1. Cek 4 sudut gambar: jika >= 3 sudut transparan (alpha < 250), gambar sudah tanpa background
+    const padX = Math.min(w - 1, 2);
+    const padY = Math.min(h - 1, 2);
+    const corners = [
+        [padX, padY],
+        [Math.max(0, w - 1 - padX), padY],
+        [padX, Math.max(0, h - 1 - padY)],
+        [Math.max(0, w - 1 - padX), Math.max(0, h - 1 - padY)],
+    ];
+    let transparentCorners = 0;
+    for (const [cx, cy] of corners) {
+        if (data[(cy * w + cx) * 4 + 3] < 250) {
+            transparentCorners++;
+        }
+    }
+    if (transparentCorners >= 3) {
+        return true;
+    }
+
+    // 2. Cek rasio transparansi di area tepi & keseluruhan (ambang alpha < 250)
     let transparentBorder = 0;
     let totalBorder = 0;
     let totalTransparent = 0;
@@ -102,7 +122,7 @@ function hasMeaningfulTransparency(canvas) {
         for (let x = 0; x < w; x += 2) {
             const idx = (y * w + x) * 4;
             const a = data[idx + 3];
-            const isTrans = a < 240;
+            const isTrans = a < 250;
             if (isTrans) totalTransparent += 4;
             if (x < borderX || x >= w - borderX || y < borderY || y >= h - borderY) {
                 totalBorder += 4;
@@ -113,7 +133,7 @@ function hasMeaningfulTransparency(canvas) {
 
     const borderRatio = totalBorder > 0 ? transparentBorder / totalBorder : 0;
     const overallRatio = totalPixels > 0 ? totalTransparent / totalPixels : 0;
-    return borderRatio > 0.12 && overallRatio > 0.03;
+    return borderRatio > 0.03 && overallRatio > 0.01;
 }
 
 /**
@@ -457,6 +477,7 @@ export async function processKadesPortrait(fileOrUrl, onStage = () => {}) {
         alreadyTransparent,
         originalUrl: originalDataUrl,
         bgRemovedUrl: URL.createObjectURL(bgRemovedBlob),
+        bgRemovedBlob,
         croppedUrl: URL.createObjectURL(finalBlob),
         finalBlob,
     };

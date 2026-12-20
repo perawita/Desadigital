@@ -114,6 +114,9 @@
                 <button type="button" id="ai-logo-btn-cancel" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer transition">
                     Batalkan
                 </button>
+                <button type="button" id="ai-logo-btn-use-original" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer transition">
+                    Pertahankan Logo Asli
+                </button>
                 <button type="button" id="ai-logo-btn-apply" class="px-5 py-2 rounded-xl bg-[#FEC700] hover:bg-[#FFD426] text-[#052E16] text-xs font-extrabold cursor-pointer shadow-xs transition">
                     Gunakan Logo
                 </button>
