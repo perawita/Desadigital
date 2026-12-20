@@ -90,6 +90,19 @@ class PortalSettingController extends Controller
         $activeTab = (string) $request->input('_tab', 'beranda');
 
         if ($section === 'wysiwyg') {
+            $normCoord = function ($val) {
+                if ($val === null || $val === '') {
+                    return null;
+                }
+                return str_replace(',', '.', trim((string) $val));
+            };
+            if ($request->has('lokasi_latitude')) {
+                $request->merge(['lokasi_latitude' => $normCoord($request->input('lokasi_latitude'))]);
+            }
+            if ($request->has('lokasi_longitude')) {
+                $request->merge(['lokasi_longitude' => $normCoord($request->input('lokasi_longitude'))]);
+            }
+
             $validated = $request->validate([
                 'nama_desa'               => 'required|string|max:150',
                 'logo_desa'               => 'nullable|image|mimes:png,jpg,jpeg,webp,svg|max:5120',
@@ -159,6 +172,12 @@ class PortalSettingController extends Controller
                 'footer_nama'             => 'nullable|string|max:255',
                 'footer_alamat'           => 'nullable|string|max:255',
                 'footer_copyright'        => 'nullable|string|max:255',
+            ], [
+                'lokasi_latitude.numeric'  => 'Latitude harus berupa angka desimal (contoh: -8.413056).',
+                'lokasi_latitude.between'  => 'Latitude harus berada di antara -90 sampai 90 (gunakan titik desimal, contoh: -8.413056).',
+                'lokasi_longitude.numeric' => 'Longitude harus berupa angka desimal (contoh: 116.110000).',
+                'lokasi_longitude.between' => 'Longitude harus berada di antara -180 sampai 180 (gunakan titik desimal, contoh: 116.110000).',
+                'max.string'               => 'Teks pada salah satu kolom melebihi batas karakter yang diizinkan.',
             ]);
 
             $logoDesa = $portal->logo_desa;
