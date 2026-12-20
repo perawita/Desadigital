@@ -350,6 +350,12 @@ Route::middleware(['auth:web,admin', 'role:staf_desa'])->prefix('staf-desa')->na
             ->middleware('perm:warga_data.view')
             ->name('list');
         Route::post('/data', [WargaResidentController::class, 'action'])->name('list.action');
+        Route::post('/data/extract-document', [WargaResidentController::class, 'extractDocument'])
+            ->middleware('perm:warga_data.create')
+            ->name('list.extract_document');
+        Route::post('/data/import-extracted', [WargaResidentController::class, 'importExtracted'])
+            ->middleware('perm:warga_data.create')
+            ->name('list.import_extracted');
         Route::post('/data/{id}/pindah', [WargaResidentController::class, 'tandaiPindah'])
             ->middleware('perm:warga_data.pindah')
             ->name('pindah');

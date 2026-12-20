@@ -8,8 +8,10 @@ use App\Http\Controllers\DataWarga\Concerns\HandlesLiveDuplicateCheck;
 use App\Http\Controllers\DataWarga\Concerns\ResolvesWargaRoleContext;
 use App\Models\Penduduk;
 use App\Repositories\ResidentRepository;
+use App\Services\KtpKkExtractionService;
 use App\Services\ResidentService;
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -176,5 +178,85 @@ class ResidentController extends Controller
 
         return redirect()->route($this->wargaRoutePrefix() . '.list')
             ->with('dw_success', "Status warga <strong>" . e($penduduk->nama) . '</strong> telah dikembalikan ke Aktif.');
+    }
+
+    public function extractDocument(Request $request, KtpKkExtractionService $extractor): JsonResponse
+    {
+        $this->abortIfWargaReadOnly();
+        $this->authorizeWargaAction('warga_data.create');
+
+        $request->validate([
+            'document' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+        ], [
+            'document.required' => 'Pilih file foto atau PDF KTP/KK terlebih dahulu.',
+            'document.mimes'    => 'Format dokumen harus JPG, PNG, WEBP, atau PDF.',
+            'document.max'      => 'Ukuran dokumen maksimal 10 MB.',
+        ]);
+
+        try {
+            $result = $extractor->extractAndPurge($request->file('document'));
+
+            return response()->json([
+                'success'            => true,
+                'document_type'      => $result['document_type'],
+                'members'            => $result['members'],
+                'deleted_after_scan' => true,
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    public function importExtracted(Request $request): JsonResponse
+    {
+        $this->abortIfWargaReadOnly();
+        $this->authorizeWargaAction('warga_data.create');
+
+        $validated = $request->validate([
+            'members'          => 'required|array|min:1',
+            'members.*.nama'   => 'required|string|max:150',
+            'members.*.no_nik' => 'nullable|string|max:30',
+        ]);
+
+        $savedCount = 0;
+        $skippedCount = 0;
+        $errors = [];
+
+        foreach ($request->input('members', []) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $nik = preg_replace('/\D+/', '', (string) ($row['no_nik'] ?? ''));
+            if ($nik !== '' && Penduduk::where('no_nik', $nik)->exists()) {
+                $skippedCount++;
+                $errors[] = ($row['nama'] ?? 'Warga') . " (NIK {$nik} sudah terdaftar)";
+                continue;
+            }
+
+            try {
+                $noKk = preg_replace('/\D+/', '', (string) ($row['no_kk'] ?? ''));
+                $row['no_nik'] = $nik;
+                $row['no_kk'] = $noKk;
+                if ($noKk !== '' && empty($row['jumlah_jiwa'])) {
+                    $row['jumlah_jiwa'] = Penduduk::where('no_kk', $noKk)->count() + 1;
+                }
+                $this->residentService->addResident($row);
+                $savedCount++;
+            } catch (Exception $e) {
+                $skippedCount++;
+                $errors[] = ($row['nama'] ?? 'Warga') . ': ' . $e->getMessage();
+            }
+        }
+
+        return response()->json([
+            'success'       => $savedCount > 0,
+            'saved_count'   => $savedCount,
+            'skipped_count' => $skippedCount,
+            'errors'        => $errors,
+            'message'       => "Berhasil menyimpan {$savedCount} data warga" . ($skippedCount > 0 ? " ({$skippedCount} dilewati)." : '.'),
+        ], $savedCount > 0 ? 200 : 422);
     }
 }

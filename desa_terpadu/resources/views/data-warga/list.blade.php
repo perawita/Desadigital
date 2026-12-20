@@ -128,6 +128,52 @@
                 <h2 class="text-base font-bold text-emerald-900">Form Tambah Data Penduduk Baru</h2>
                 <button type="button" onclick="toggleAddForm()" class="text-xs text-emerald-700 hover:underline font-semibold">Tutup Form</button>
             </div>
+
+            {{-- Scan / Upload KTP atau KK (Auto-Fill & Auto-Hapus Foto) --}}
+            <div class="mb-5 p-4 rounded-xl bg-white border border-emerald-200/80 shadow-2xs space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-extrabold text-emerald-900">Isi Otomatis dari Foto / PDF KTP atau KK</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Foto langsung dihapus setelah dibaca</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Upload foto atau PDF KTP/KK untuk mengisi seluruh kolom di bawah secara otomatis (atau seluruh anggota keluarga jika KK).</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0f4c2a] hover:bg-emerald-800 text-yellow-300 text-xs font-bold cursor-pointer transition shrink-0">
+                        <input type="file" id="ktp-kk-upload-input" accept=".jpg,.jpeg,.png,.webp,.pdf" class="hidden" onchange="handleKtpKkScan(this)">
+                        <span>Pilih Foto / PDF KTP atau KK</span>
+                    </label>
+                </div>
+
+                <div id="ktp-kk-scan-status" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
+
+                {{-- Preview Tabel Multi-Anggota KK --}}
+                <div id="kk-batch-preview" class="hidden space-y-3 pt-2 border-t border-emerald-100">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-emerald-900" id="kk-batch-title">Hasil Pembacaan KK</span>
+                        <button type="button" id="btn-save-kk-batch" onclick="saveKkBatchMembers()" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                            Simpan Anggota Terpilih ke Data Warga
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold">
+                                <tr>
+                                    <th class="p-2">Pilih</th>
+                                    <th class="p-2">NIK</th>
+                                    <th class="p-2">Nama</th>
+                                    <th class="p-2">L/P</th>
+                                    <th class="p-2">Tgl Lahir</th>
+                                    <th class="p-2">Status Keluarga</th>
+                                    <th class="p-2">Pekerjaan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kk-batch-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <form method="POST" action="{{ route($wargaRoutePrefix . '.list.action', request()->query()) }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 @csrf
                 <input type="hidden" name="action" value="add">
@@ -669,6 +715,159 @@
             document.getElementById('pindah-nama').textContent = nama;
             form.action = @js(route($wargaRoutePrefix . '.pindah', ['id' => '__ID__'])).replace('__ID__', id);
             window.openSideDrawer(modal);
+        }
+    </script>
+    @endif
+
+    @if($canWargaCreate)
+    <script>
+        let lastExtractedKkMembers = [];
+
+        function setScanStatus(msg, type = 'info') {
+            const el = document.getElementById('ktp-kk-scan-status');
+            if (!el) return;
+            el.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800', 'bg-amber-100', 'text-amber-800');
+            if (type === 'success') el.classList.add('bg-emerald-100', 'text-emerald-800');
+            else if (type === 'error') el.classList.add('bg-rose-100', 'text-rose-800');
+            else el.classList.add('bg-amber-100', 'text-amber-800');
+            el.textContent = msg;
+        }
+
+        function fillAddFormFromMember(m) {
+            const form = document.querySelector('#addFormPanel form');
+            if (!form || !m) return;
+            const fields = [
+                'no_kk', 'no_nik', 'nama', 'tempat_lahir', 'tgl_lahir', 'umur',
+                'jenis_kelamin', 'agama', 'pendidikan', 'golongan_darah',
+                'status_perkawinan', 'tanggal_perkawinan', 'kewarganegaraan',
+                'pekerjaan', 'status_dalam_keluarga', 'ayah', 'ibu',
+                'dusun', 'desa', 'kecamatan', 'alamat'
+            ];
+            fields.forEach((f) => {
+                const val = m[f];
+                if (val === undefined || val === null || val === '') return;
+                const el = form.querySelector(`[name="${f}"]`);
+                if (!el) return;
+                el.value = val;
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            if (m.no_kk && typeof cekJumlahJiwa === 'function') {
+                cekJumlahJiwa(m.no_kk);
+            }
+        }
+
+        function renderKkBatchPreview(members) {
+            lastExtractedKkMembers = members;
+            const wrap = document.getElementById('kk-batch-preview');
+            const tbody = document.getElementById('kk-batch-tbody');
+            const title = document.getElementById('kk-batch-title');
+            if (!wrap || !tbody) return;
+
+            title.textContent = `Terdeteksi ${members.length} Anggota Keluarga dari KK (Centang & Periksa Sebelum Simpan)`;
+            tbody.innerHTML = '';
+            members.forEach((m, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2"><input type="checkbox" class="kk-row-check" data-idx="${idx}" checked></td>
+                    <td class="p-2"><input type="text" class="form-control text-xs py-1 px-2 kk-field" data-idx="${idx}" data-field="no_nik" value="${(m.no_nik || '').replace(/"/g, '&quot;')}"></td>
+                    <td class="p-2"><input type="text" class="form-control text-xs py-1 px-2 kk-field" data-idx="${idx}" data-field="nama" value="${(m.nama || '').replace(/"/g, '&quot;')}"></td>
+                    <td class="p-2 text-xs">${m.jenis_kelamin === 'Perempuan' ? 'P' : 'L'}</td>
+                    <td class="p-2"><input type="date" class="form-control text-xs py-1 px-2 kk-field" data-idx="${idx}" data-field="tgl_lahir" value="${m.tgl_lahir || ''}"></td>
+                    <td class="p-2 text-xs">${m.status_dalam_keluarga || '-'}</td>
+                    <td class="p-2"><input type="text" class="form-control text-xs py-1 px-2 kk-field" data-idx="${idx}" data-field="pekerjaan" value="${(m.pekerjaan || '').replace(/"/g, '&quot;')}"></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            wrap.classList.remove('hidden');
+        }
+
+        async function handleKtpKkScan(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            setScanStatus('Membaca dokumen KTP/KK dan menghapus file sementara setelah scan...', 'info');
+            document.getElementById('kk-batch-preview')?.classList.add('hidden');
+
+            const fd = new FormData();
+            fd.append('document', file);
+
+            try {
+                const res = await fetch(@js(route($wargaRoutePrefix . '.list.extract_document')), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    },
+                    body: fd,
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    setScanStatus(json.message || 'Gagal membaca dokumen KTP/KK.', 'error');
+                    return;
+                }
+
+                const members = json.members || [];
+                if (members.length === 1) {
+                    fillAddFormFromMember(members[0]);
+                    setScanStatus(`Berhasil membaca ${json.document_type}: kolom form telah diisi otomatis & gambar sudah dihapus dari server. Silakan periksa lalu klik Simpan.`, 'success');
+                } else {
+                    fillAddFormFromMember(members[0]);
+                    renderKkBatchPreview(members);
+                    setScanStatus(`Berhasil membaca KK (${members.length} anggota) & gambar sudah dihapus dari server. Periksa tabel di bawah lalu klik Simpan Anggota Terpilih.`, 'success');
+                }
+            } catch (err) {
+                setScanStatus('Terjadi kesalahan koneksi saat memproses dokumen KTP/KK.', 'error');
+            } finally {
+                input.value = '';
+            }
+        }
+
+        async function saveKkBatchMembers() {
+            document.querySelectorAll('.kk-field').forEach((inp) => {
+                const idx = Number(inp.dataset.idx);
+                const f = inp.dataset.field;
+                if (lastExtractedKkMembers[idx]) {
+                    lastExtractedKkMembers[idx][f] = inp.value;
+                }
+            });
+
+            const selected = [];
+            document.querySelectorAll('.kk-row-check:checked').forEach((chk) => {
+                const idx = Number(chk.dataset.idx);
+                if (lastExtractedKkMembers[idx]) selected.push(lastExtractedKkMembers[idx]);
+            });
+
+            if (selected.length === 0) {
+                setScanStatus('Pilih minimal satu anggota keluarga untuk disimpan.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-kk-batch');
+            if (btn) btn.disabled = true;
+            setScanStatus(`Menyimpan ${selected.length} data warga ke database...`, 'info');
+
+            try {
+                const res = await fetch(@js(route($wargaRoutePrefix . '.list.import_extracted')), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    },
+                    body: JSON.stringify({ members: selected }),
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    setScanStatus((json.message || 'Gagal menyimpan data.') + (json.errors?.length ? ' ' + json.errors.join(', ') : ''), 'error');
+                    return;
+                }
+                setScanStatus(json.message + ' Memuat ulang daftar warga...', 'success');
+                setTimeout(() => window.location.reload(), 900);
+            } catch (err) {
+                setScanStatus('Gagal menyimpan data hasil scan KK.', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
     </script>
     @endif

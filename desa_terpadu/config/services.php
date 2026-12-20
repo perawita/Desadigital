@@ -39,4 +39,9 @@ return [
         'secret' => env('TENANT_SSO_SECRET', 'sid-tenant-sso-bridge-2026'),
     ],
 
+    'gemini' => [
+        'key'   => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_VISION_MODEL', 'gemini-2.5-flash'),
+    ],
+
 ];
