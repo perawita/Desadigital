@@ -454,7 +454,7 @@
                         <div>
                             <label for="wy-lokasi-lat" class="block text-xs font-bold text-[#008035] mb-1">Latitude</label>
                             <input id="wy-lokasi-lat" type="text" inputmode="decimal" name="lokasi_latitude"
-                                   value="{{ number_format($mapCfg['lat'], 6, '.', '') }}"
+                                   value="{{ number_format($mapCfg['lat'], 7, '.', '') }}"
                                    placeholder="-8.413056"
                                    oninput="this.value=this.value.replace(',', '.').replace(/[^0-9.\-]/g, '')"
                                    class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:border-[#008035]">
@@ -462,7 +462,7 @@
                         <div>
                             <label for="wy-lokasi-lng" class="block text-xs font-bold text-[#008035] mb-1">Longitude</label>
                             <input id="wy-lokasi-lng" type="text" inputmode="decimal" name="lokasi_longitude"
-                                   value="{{ number_format($mapCfg['lng'], 6, '.', '') }}"
+                                   value="{{ number_format($mapCfg['lng'], 7, '.', '') }}"
                                    placeholder="116.110000"
                                    oninput="this.value=this.value.replace(',', '.').replace(/[^0-9.\-]/g, '')"
                                    class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:border-[#008035]">

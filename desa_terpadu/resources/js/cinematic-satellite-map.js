@@ -63,19 +63,14 @@ function buildSatelliteStyle(lat, lng) {
             'esri-satellite': {
                 type: 'raster',
                 tiles: [
-                    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                    'https://mt0.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+                    'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+                    'https://mt2.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+                    'https://mt3.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
                 ],
                 tileSize: 256,
-                maxzoom: 19,
-                attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
-            },
-            'esri-labels': {
-                type: 'raster',
-                tiles: [
-                    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-                ],
-                tileSize: 256,
-                maxzoom: 16,
+                maxzoom: 20,
+                attribution: 'Imagery &copy; Google',
             },
             'desa-boundary': {
                 type: 'geojson',
@@ -103,14 +98,6 @@ function buildSatelliteStyle(lat, lng) {
                 paint: {
                     'raster-saturation': 0.08,
                     'raster-contrast': 0.04,
-                },
-            },
-            {
-                id: 'esri-labels-layer',
-                type: 'raster',
-                source: 'esri-labels',
-                paint: {
-                    'raster-opacity': 0.88,
                 },
             },
             {
@@ -309,9 +296,44 @@ export function mountCinematicSatelliteMap(rootEl) {
                 }
             });
 
+            const latInput = document.getElementById('wy-lokasi-lat');
+            const lngInput = document.getElementById('wy-lokasi-lng');
+            const isEditorMode = !!(latInput && lngInput);
+
             const markerEl = createPinElement(nama);
-            const marker = new MapLibreMarker({ element: markerEl, anchor: 'bottom' }).setLngLat([lng, lat]);
+            const marker = new MapLibreMarker({
+                element: markerEl,
+                anchor: 'bottom',
+                draggable: isEditorMode,
+            }).setLngLat([lng, lat]);
             let markerAdded = false;
+
+            if (isEditorMode) {
+                const syncCoordsToInputs = (newLngLat) => {
+                    latInput.value = newLngLat.lat.toFixed(7);
+                    lngInput.value = newLngLat.lng.toFixed(7);
+                    latInput.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+                marker.on('dragend', () => syncCoordsToInputs(marker.getLngLat()));
+                map.on('click', (e) => {
+                    marker.setLngLat(e.lngLat);
+                    if (!markerAdded) {
+                        marker.addTo(map);
+                        markerAdded = true;
+                    }
+                    syncCoordsToInputs(e.lngLat);
+                });
+                const syncInputsToMap = () => {
+                    const nLat = parseFloat(String(latInput.value).replace(',', '.'));
+                    const nLng = parseFloat(String(lngInput.value).replace(',', '.'));
+                    if (Number.isFinite(nLat) && Number.isFinite(nLng) && nLat >= -90 && nLat <= 90 && nLng >= -180 && nLng <= 180) {
+                        marker.setLngLat([nLng, nLat]);
+                        map.easeTo({ center: [nLng, nLat], duration: 450 });
+                    }
+                };
+                latInput.addEventListener('change', syncInputsToMap);
+                lngInput.addEventListener('change', syncInputsToMap);
+            }
 
             const dropPin = () => {
                 if (!markerAdded) {
