@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $portal->hero_judul }} — {{ $portal->nama_desa }}</title>
+    @include('partials.dynamic-favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -330,7 +331,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <ol class="grid grid-cols-1 md:grid-cols-3 md:items-end">
                     @foreach($sejarahFase as $idx => $fase)
-                        @php $st = $faseStyles[$idx] ?? $faseStyles[2]; @endphp
+                        @php $st = $faseStyles[$idx % 3]; @endphp
                         <li class="{{ $st['li'] }}">
                             <h3 class="{{ $st['h3'] }}">{{ $fase['title'] }}</h3>
                             <p class="{{ $st['p'] }}">{{ $fase['desc'] }}</p>

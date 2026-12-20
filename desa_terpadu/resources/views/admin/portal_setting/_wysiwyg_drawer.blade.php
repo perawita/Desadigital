@@ -333,19 +333,31 @@
                               class="w-full p-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:border-[#008035]">{{ implode("\n\n", $portal->getSejarahParagraphs()) }}</textarea>
                 </div>
 
-                @foreach($portal->getSejarahFaseList() as $fIdx => $fase)
-                    <div class="p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 space-y-2">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#006B2C]">Fase {{ $fIdx + 1 }}</span>
-                        <input type="text" name="sejarah_fase[{{ $fIdx }}][title]"
-                               data-wy-input="sejarah_fase_{{ $fIdx }}_title"
-                               value="{{ $fase['title'] }}"
-                               class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-[#008035]">
-                        <textarea name="sejarah_fase[{{ $fIdx }}][desc]"
-                                  data-wy-input="sejarah_fase_{{ $fIdx }}_desc"
-                                  rows="2"
-                                  class="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-700 focus:outline-none focus:border-[#008035]">{{ $fase['desc'] }}</textarea>
-                    </div>
-                @endforeach
+                <div id="wy-sejarah-fase-list" class="space-y-3">
+                    @foreach($portal->getSejarahFaseList() as $fIdx => $fase)
+                        <div class="wy-sejarah-fase-card p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 space-y-2" data-fase-idx="{{ $fIdx }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="wy-sejarah-fase-label text-[10px] font-extrabold uppercase tracking-wider text-[#006B2C]">Fase {{ $fIdx + 1 }}</span>
+                                <button type="button" class="wy-sejarah-fase-remove text-[10px] font-bold text-rose-600 hover:text-rose-800 px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 transition cursor-pointer">Hapus</button>
+                            </div>
+                            <input type="text" name="sejarah_fase[{{ $fIdx }}][title]"
+                                   data-wy-input="sejarah_fase_{{ $fIdx }}_title"
+                                   value="{{ $fase['title'] }}"
+                                   placeholder="Judul fase (contoh: Awal Mula Permukiman)"
+                                   class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-[#008035]">
+                            <textarea name="sejarah_fase[{{ $fIdx }}][desc]"
+                                      data-wy-input="sejarah_fase_{{ $fIdx }}_desc"
+                                      rows="3"
+                                      placeholder="Uraian singkat fase sejarah..."
+                                      class="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-700 focus:outline-none focus:border-[#008035]">{{ $fase['desc'] }}</textarea>
+                        </div>
+                    @endforeach
+                </div>
+
+                <button type="button" id="wy-sejarah-fase-add"
+                        class="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#008035]/40 bg-[#F6FBF7] hover:bg-[#E3EFE6] text-xs font-extrabold text-[#008035] transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>+ Tambah Fase Sejarah</span>
+                </button>
             </div>
         </div>
 

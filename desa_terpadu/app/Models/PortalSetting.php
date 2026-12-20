@@ -729,13 +729,20 @@ class PortalSetting extends Model
         $raw = is_array($this->sejarah_fase) ? array_values($this->sejarah_fase) : [];
 
         $result = [];
-        for ($i = 0; $i < 3; $i++) {
-            $title = trim((string) ($raw[$i]['title'] ?? ''));
-            $desc = trim((string) ($raw[$i]['desc'] ?? ''));
+        foreach ($raw as $i => $item) {
+            $title = trim((string) ($item['title'] ?? ''));
+            $desc = trim((string) ($item['desc'] ?? ''));
+            if ($title === '' && $desc === '') {
+                continue;
+            }
             $result[] = [
-                'title' => $title !== '' ? $title : $defaults[$i]['title'],
-                'desc'  => $desc !== '' ? $desc : $defaults[$i]['desc'],
+                'title' => $title !== '' ? $title : ($defaults[$i]['title'] ?? ('Fase ' . (count($result) + 1))),
+                'desc'  => $desc !== '' ? $desc : ($defaults[$i]['desc'] ?? ''),
             ];
+        }
+
+        if (empty($result)) {
+            return $defaults;
         }
 
         return $result;

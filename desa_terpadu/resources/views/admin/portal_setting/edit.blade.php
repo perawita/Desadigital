@@ -430,10 +430,10 @@
                             <div data-wy-open="sejarah" data-wy-click-hint data-wy-bind="sejarah_konten"
                                  class="lg:col-span-7 space-y-4 text-[15px] text-slate-600 leading-[1.8] max-w-2xl whitespace-pre-line">{{ implode("\n\n", $sejarahParagraf) }}</div>
                         </div>
-                        <ol class="grid grid-cols-1 md:grid-cols-3 md:items-end">
+                        <ol id="wy-sejarah-fase-ol" class="grid grid-cols-1 md:grid-cols-3 md:items-end">
                             @foreach($sejarahFase as $fIdx => $fase)
-                                @php $fs = $faseStyles[$fIdx] ?? $faseStyles[2]; @endphp
-                                <li data-wy-open="sejarah" data-wy-click-hint class="{{ $fs['li'] }}">
+                                @php $fs = $faseStyles[$fIdx % 3]; @endphp
+                                <li data-wy-open="sejarah" data-wy-click-hint data-wy-fase-item="{{ $fIdx }}" class="{{ $fs['li'] }}">
                                     <h3 data-wy-bind="sejarah_fase_{{ $fIdx }}_title" class="{{ $fs['h3'] }}">{{ $fase['title'] }}</h3>
                                     <p data-wy-bind="sejarah_fase_{{ $fIdx }}_desc" class="{{ $fs['p'] }}">{{ $fase['desc'] }}</p>
                                 </li>
@@ -922,16 +922,83 @@
                 });
             }
 
-            form?.querySelectorAll('[data-wy-input]').forEach((input) => {
-                input.addEventListener('input', function () {
-                    const key = input.getAttribute('data-wy-input');
-                    syncFieldToCanvas(key, input.value);
-                    const kadesSyncEl = form.querySelector('[data-wy-kades-name-sync]');
-                    if (kadesSyncEl && key === `perangkat_nama_${kadesSyncEl.getAttribute('data-wy-kades-name-sync')}`) {
-                        kadesSyncEl.value = input.value;
-                    }
-                    markDirty(true);
+            form?.addEventListener('input', function (e) {
+                const input = e.target.closest('[data-wy-input]');
+                if (!input) return;
+                const key = input.getAttribute('data-wy-input');
+                syncFieldToCanvas(key, input.value);
+                const kadesSyncEl = form.querySelector('[data-wy-kades-name-sync]');
+                if (kadesSyncEl && key === `perangkat_nama_${kadesSyncEl.getAttribute('data-wy-kades-name-sync')}`) {
+                    kadesSyncEl.value = input.value;
+                }
+                markDirty(true);
+            });
+
+            // Dynamic Sejarah Fase Add / Remove
+            const faseListEl = document.getElementById('wy-sejarah-fase-list');
+            const faseOlEl = document.getElementById('wy-sejarah-fase-ol');
+            const faseStylesJs = [
+                { li: 'bg-[#E3EFE6] border-t-4 border-[#006B2C]/40 p-6 sm:p-8 md:min-h-[200px]', h3: 'pd-display text-xl font-bold text-[#008035]', p: 'mt-2 text-sm text-slate-600 leading-relaxed' },
+                { li: 'bg-[#006B2C] border-t-4 border-[#FEC700]/60 p-6 sm:p-8 md:min-h-[280px]', h3: 'pd-display text-xl font-bold text-white', p: 'mt-2 text-sm text-white/90 leading-relaxed' },
+                { li: 'bg-[#008035] border-t-4 border-[#FEC700] p-6 sm:p-8 md:min-h-[360px]', h3: 'pd-display text-xl font-bold text-[#FEC700]', p: 'mt-2 text-sm text-white/90 leading-relaxed' },
+            ];
+            let nextFaseIdx = faseListEl ? faseListEl.querySelectorAll('.wy-sejarah-fase-card').length : 3;
+
+            function refreshFaseLabels() {
+                if (!faseListEl) return;
+                const cards = faseListEl.querySelectorAll('.wy-sejarah-fase-card');
+                cards.forEach((card, i) => {
+                    const lbl = card.querySelector('.wy-sejarah-fase-label');
+                    if (lbl) lbl.textContent = `Fase ${i + 1}`;
+                    const rm = card.querySelector('.wy-sejarah-fase-remove');
+                    if (rm) rm.classList.toggle('hidden', cards.length <= 1);
                 });
+            }
+            refreshFaseLabels();
+
+            document.getElementById('wy-sejarah-fase-add')?.addEventListener('click', () => {
+                if (!faseListEl) return;
+                const idx = nextFaseIdx++;
+                const card = document.createElement('div');
+                card.className = 'wy-sejarah-fase-card p-3 rounded-xl bg-[#F6FBF7] border border-slate-200 space-y-2';
+                card.setAttribute('data-fase-idx', String(idx));
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="wy-sejarah-fase-label text-[10px] font-extrabold uppercase tracking-wider text-[#006B2C]">Fase</span>
+                        <button type="button" class="wy-sejarah-fase-remove text-[10px] font-bold text-rose-600 hover:text-rose-800 px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 transition cursor-pointer">Hapus</button>
+                    </div>
+                    <input type="text" name="sejarah_fase[${idx}][title]" data-wy-input="sejarah_fase_${idx}_title" value="" placeholder="Judul fase baru" class="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-[#008035]">
+                    <textarea name="sejarah_fase[${idx}][desc]" data-wy-input="sejarah_fase_${idx}_desc" rows="3" placeholder="Uraian singkat fase sejarah..." class="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-700 focus:outline-none focus:border-[#008035]"></textarea>
+                `;
+                faseListEl.appendChild(card);
+
+                if (faseOlEl) {
+                    const st = faseStylesJs[faseOlEl.children.length % 3];
+                    const li = document.createElement('li');
+                    li.setAttribute('data-wy-open', 'sejarah');
+                    li.setAttribute('data-wy-click-hint', '');
+                    li.setAttribute('data-wy-fase-item', String(idx));
+                    li.className = st.li;
+                    li.innerHTML = `<h3 data-wy-bind="sejarah_fase_${idx}_title" class="${st.h3}">Fase Baru</h3><p data-wy-bind="sejarah_fase_${idx}_desc" class="${st.p}"></p>`;
+                    faseOlEl.appendChild(li);
+                }
+
+                refreshFaseLabels();
+                markDirty(true);
+            });
+
+            faseListEl?.addEventListener('click', (e) => {
+                const rmBtn = e.target.closest('.wy-sejarah-fase-remove');
+                if (!rmBtn) return;
+                if (faseListEl.querySelectorAll('.wy-sejarah-fase-card').length <= 1) return;
+                const card = rmBtn.closest('.wy-sejarah-fase-card');
+                const idx = card?.getAttribute('data-fase-idx');
+                card?.remove();
+                if (idx && faseOlEl) {
+                    faseOlEl.querySelector(`[data-wy-fase-item="${idx}"]`)?.remove();
+                }
+                refreshFaseLabels();
+                markDirty(true);
             });
 
             form?.querySelectorAll('[data-wy-kades-name-sync]').forEach((kadesInput) => {

@@ -120,10 +120,10 @@ class PortalSettingController extends Controller
                 'tentang_gambar'          => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
                 'hapus_tentang_gambar'    => 'nullable|boolean',
                 'sejarah_judul'           => 'nullable|string|max:255',
-                'sejarah_konten'          => 'nullable|string|max:5000',
-                'sejarah_fase'            => 'nullable|array',
-                'sejarah_fase.*.title'    => 'nullable|string|max:120',
-                'sejarah_fase.*.desc'     => 'nullable|string|max:500',
+                'sejarah_konten'          => 'nullable|string|max:20000',
+                'sejarah_fase'            => 'nullable|array|max:20',
+                'sejarah_fase.*.title'    => 'nullable|string|max:255',
+                'sejarah_fase.*.desc'     => 'nullable|string|max:10000',
                 'visi'                    => 'nullable|string|max:2000',
                 'misi'                    => 'nullable|string|max:5000',
                 'geografis_judul'         => 'nullable|string|max:255',
@@ -275,9 +275,14 @@ class PortalSettingController extends Controller
             if ($request->has('sejarah_fase') && is_array($validated['sejarah_fase'] ?? null)) {
                 $sejarahFase = [];
                 foreach (array_values($validated['sejarah_fase']) as $item) {
+                    $title = trim((string) ($item['title'] ?? ''));
+                    $desc = trim((string) ($item['desc'] ?? ''));
+                    if ($title === '' && $desc === '') {
+                        continue;
+                    }
                     $sejarahFase[] = [
-                        'title' => trim((string) ($item['title'] ?? '')),
-                        'desc'  => trim((string) ($item['desc'] ?? '')),
+                        'title' => $title,
+                        'desc'  => $desc,
                     ];
                 }
             }
@@ -638,10 +643,10 @@ class PortalSettingController extends Controller
                 'tentang_konten_kanan'    => 'nullable|string|max:5000',
                 'tentang_gambar'          => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
                 'sejarah_judul'           => 'nullable|string|max:255',
-                'sejarah_konten'          => 'nullable|string|max:5000',
-                'sejarah_fase'            => 'nullable|array',
-                'sejarah_fase.*.title'    => 'nullable|string|max:120',
-                'sejarah_fase.*.desc'     => 'nullable|string|max:500',
+                'sejarah_konten'          => 'nullable|string|max:20000',
+                'sejarah_fase'            => 'nullable|array|max:20',
+                'sejarah_fase.*.title'    => 'nullable|string|max:255',
+                'sejarah_fase.*.desc'     => 'nullable|string|max:10000',
                 'geografis_judul'         => 'required|string|max:255',
                 'geografis_konten'        => 'nullable|string|max:5000',
                 'geografis_luas'          => 'nullable|string|max:100',
@@ -673,9 +678,14 @@ class PortalSettingController extends Controller
             if ($request->has('sejarah_fase') && is_array($validated['sejarah_fase'] ?? null)) {
                 $sejarahFase = [];
                 foreach (array_values($validated['sejarah_fase']) as $item) {
+                    $title = trim((string) ($item['title'] ?? ''));
+                    $desc = trim((string) ($item['desc'] ?? ''));
+                    if ($title === '' && $desc === '') {
+                        continue;
+                    }
                     $sejarahFase[] = [
-                        'title' => trim((string) ($item['title'] ?? '')),
-                        'desc'  => trim((string) ($item['desc'] ?? '')),
+                        'title' => $title,
+                        'desc'  => $desc,
                     ];
                 }
             }
