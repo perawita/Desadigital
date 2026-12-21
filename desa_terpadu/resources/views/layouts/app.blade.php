@@ -48,12 +48,43 @@
             outline-offset: -2px;
         }
         .side-drawer-panel {
+            position: relative;
             overscroll-behavior: contain;
             transition: max-width 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
+        .side-drawer-panel.is-resizing {
+            transition: none !important;
+            user-select: none;
+        }
         .side-drawer-panel.is-expanded {
-            max-width: min(96vw, 1120px) !important;
-            width: min(96vw, 1120px) !important;
+            max-width: min(96vw, 1200px) !important;
+            width: min(96vw, 1200px) !important;
+        }
+        .sd-drag-handle {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            cursor: ew-resize;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+        .sd-drag-handle::after {
+            content: '';
+            width: 3px;
+            height: 44px;
+            border-radius: 9999px;
+            background: rgba(100, 116, 139, 0.35);
+            transition: background-color 150ms ease, height 150ms ease;
+        }
+        .sd-drag-handle:hover::after,
+        .side-drawer-panel.is-resizing .sd-drag-handle::after {
+            background: #16a34a;
+            height: 64px;
         }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
@@ -797,34 +828,80 @@ window.openSideDrawer = function(target) {
 
 window.ensureSideDrawerResizeToggle = function(backdrop) {
     const panel = backdrop?.querySelector('.side-drawer-panel');
-    if (!panel || panel.querySelector('.sd-resize-toggle')) return;
-    const header = panel.firstElementChild;
-    if (!header) return;
-    const closeBtn = header.querySelector('button');
+    if (!panel) return;
+
+    // Left-edge draggable resize handle
+    if (!panel.querySelector('.sd-drag-handle')) {
+        const handle = document.createElement('div');
+        handle.className = 'sd-drag-handle';
+        handle.title = 'Geser kiri/kanan untuk mengubah ukuran pop-up';
+        handle.setAttribute('aria-label', 'Geser untuk mengubah ukuran pop-up');
+
+        handle.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            handle.setPointerCapture(e.pointerId);
+            const startX = e.clientX;
+            const startWidth = panel.getBoundingClientRect().width;
+            panel.classList.add('is-resizing');
+            panel.classList.remove('is-expanded');
+
+            const onMove = function(ev) {
+                const delta = startX - ev.clientX;
+                const minW = Math.min(360, window.innerWidth * 0.9);
+                const maxW = Math.floor(window.innerWidth * 0.96);
+                const nextW = Math.max(minW, Math.min(maxW, startWidth + delta));
+                panel.style.width = nextW + 'px';
+                panel.style.maxWidth = nextW + 'px';
+            };
+
+            const onUp = function() {
+                panel.classList.remove('is-resizing');
+                handle.removeEventListener('pointermove', onMove);
+                handle.removeEventListener('pointerup', onUp);
+                handle.removeEventListener('pointercancel', onUp);
+                const toggleBtn = panel.querySelector('.sd-resize-toggle');
+                if (toggleBtn) {
+                    const isWide = panel.getBoundingClientRect().width >= Math.min(980, window.innerWidth * 0.85);
+                    toggleBtn.title = isWide ? 'Perkecil pop-up' : 'Perbesar pop-up';
+                    toggleBtn.innerHTML = isWide ? '&#x2750;' : '&#x26F6;';
+                }
+            };
+
+            handle.addEventListener('pointermove', onMove);
+            handle.addEventListener('pointerup', onUp);
+            handle.addEventListener('pointercancel', onUp);
+        });
+
+        panel.insertBefore(handle, panel.firstChild);
+    }
+
+    if (panel.querySelector('.sd-resize-toggle')) return;
+    const header = panel.querySelector('.g-card-header') || panel.children[1] || panel.firstElementChild;
+    if (!header || header.classList.contains('sd-drag-handle')) return;
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'sd-resize-toggle inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer';
+    btn.className = 'sd-resize-toggle inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer shrink-0 mr-2';
     btn.title = 'Perbesar pop-up';
     btn.setAttribute('aria-label', 'Perbesar atau perkecil pop-up');
     btn.innerHTML = '&#x26F6;';
     btn.addEventListener('click', function() {
+        panel.style.width = '';
+        panel.style.maxWidth = '';
         const expanded = panel.classList.toggle('is-expanded');
         btn.title = expanded ? 'Perkecil pop-up' : 'Perbesar pop-up';
         btn.innerHTML = expanded ? '&#x2750;' : '&#x26F6;';
     });
-    if (closeBtn && closeBtn.parentElement) {
-        let wrap = closeBtn.parentElement;
-        if (wrap === header) {
-            wrap = document.createElement('div');
-            wrap.className = 'flex items-center gap-2 shrink-0';
-            header.insertBefore(wrap, closeBtn);
-            wrap.appendChild(btn);
-            wrap.appendChild(closeBtn);
-        } else {
-            wrap.insertBefore(btn, closeBtn);
-        }
+
+    const firstEl = header.firstElementChild;
+    if (firstEl) {
+        const leftWrap = document.createElement('div');
+        leftWrap.className = 'flex items-center gap-2 min-w-0';
+        header.insertBefore(leftWrap, firstEl);
+        leftWrap.appendChild(btn);
+        leftWrap.appendChild(firstEl);
     } else {
-        header.appendChild(btn);
+        header.insertBefore(btn, header.firstChild);
     }
 };
 
@@ -1488,34 +1565,80 @@ window.addEventListener('resize', function() {
 
 window.ensureSideDrawerResizeToggle = function(backdrop) {
     const panel = backdrop?.querySelector('.side-drawer-panel');
-    if (!panel || panel.querySelector('.sd-resize-toggle')) return;
-    const header = panel.firstElementChild;
-    if (!header) return;
-    const closeBtn = header.querySelector('button');
+    if (!panel) return;
+
+    // Left-edge draggable resize handle
+    if (!panel.querySelector('.sd-drag-handle')) {
+        const handle = document.createElement('div');
+        handle.className = 'sd-drag-handle';
+        handle.title = 'Geser kiri/kanan untuk mengubah ukuran pop-up';
+        handle.setAttribute('aria-label', 'Geser untuk mengubah ukuran pop-up');
+
+        handle.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            handle.setPointerCapture(e.pointerId);
+            const startX = e.clientX;
+            const startWidth = panel.getBoundingClientRect().width;
+            panel.classList.add('is-resizing');
+            panel.classList.remove('is-expanded');
+
+            const onMove = function(ev) {
+                const delta = startX - ev.clientX;
+                const minW = Math.min(360, window.innerWidth * 0.9);
+                const maxW = Math.floor(window.innerWidth * 0.96);
+                const nextW = Math.max(minW, Math.min(maxW, startWidth + delta));
+                panel.style.width = nextW + 'px';
+                panel.style.maxWidth = nextW + 'px';
+            };
+
+            const onUp = function() {
+                panel.classList.remove('is-resizing');
+                handle.removeEventListener('pointermove', onMove);
+                handle.removeEventListener('pointerup', onUp);
+                handle.removeEventListener('pointercancel', onUp);
+                const toggleBtn = panel.querySelector('.sd-resize-toggle');
+                if (toggleBtn) {
+                    const isWide = panel.getBoundingClientRect().width >= Math.min(980, window.innerWidth * 0.85);
+                    toggleBtn.title = isWide ? 'Perkecil pop-up' : 'Perbesar pop-up';
+                    toggleBtn.innerHTML = isWide ? '&#x2750;' : '&#x26F6;';
+                }
+            };
+
+            handle.addEventListener('pointermove', onMove);
+            handle.addEventListener('pointerup', onUp);
+            handle.addEventListener('pointercancel', onUp);
+        });
+
+        panel.insertBefore(handle, panel.firstChild);
+    }
+
+    if (panel.querySelector('.sd-resize-toggle')) return;
+    const header = panel.querySelector('.g-card-header') || panel.children[1] || panel.firstElementChild;
+    if (!header || header.classList.contains('sd-drag-handle')) return;
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'sd-resize-toggle inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer';
+    btn.className = 'sd-resize-toggle inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer shrink-0 mr-2';
     btn.title = 'Perbesar pop-up';
     btn.setAttribute('aria-label', 'Perbesar atau perkecil pop-up');
     btn.innerHTML = '&#x26F6;';
     btn.addEventListener('click', function() {
+        panel.style.width = '';
+        panel.style.maxWidth = '';
         const expanded = panel.classList.toggle('is-expanded');
         btn.title = expanded ? 'Perkecil pop-up' : 'Perbesar pop-up';
         btn.innerHTML = expanded ? '&#x2750;' : '&#x26F6;';
     });
-    if (closeBtn && closeBtn.parentElement) {
-        let wrap = closeBtn.parentElement;
-        if (wrap === header) {
-            wrap = document.createElement('div');
-            wrap.className = 'flex items-center gap-2 shrink-0';
-            header.insertBefore(wrap, closeBtn);
-            wrap.appendChild(btn);
-            wrap.appendChild(closeBtn);
-        } else {
-            wrap.insertBefore(btn, closeBtn);
-        }
+
+    const firstEl = header.firstElementChild;
+    if (firstEl) {
+        const leftWrap = document.createElement('div');
+        leftWrap.className = 'flex items-center gap-2 min-w-0';
+        header.insertBefore(leftWrap, firstEl);
+        leftWrap.appendChild(btn);
+        leftWrap.appendChild(firstEl);
     } else {
-        header.appendChild(btn);
+        header.insertBefore(btn, header.firstChild);
     }
 };
 

@@ -487,7 +487,7 @@
         @if($canWargaCreate)
         {{-- SIDE DRAWER ADD RESIDENT ANTI-DUPLICATE FORM --}}
         <div id="modal-add-resident" class="side-drawer-backdrop hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end" onclick="if(event.target===this)window.closeSideDrawer(this)">
-            <div class="side-drawer-panel bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl flex flex-col">
+            <div class="side-drawer-panel bg-white w-full max-w-4xl h-full overflow-y-auto shadow-2xl flex flex-col">
                 <div class="g-card-header" style="border-radius:0">
                     <div>
                         <h3>Form Tambah Warga Baru (Anti-Duplikat)</h3>
@@ -501,10 +501,17 @@
                 <input type="hidden" name="action" value="add_resident">
                 <input type="hidden" name="jumlah_jiwa" value="1">
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                @php
+                    $wargaFieldOptions = \App\Models\Penduduk::fieldOptions();
+                    $__portalDashDefaults = \App\Models\PortalSetting::getSettings();
+                    $__dashDefaultDesa = $__portalDashDefaults->getDefaultDesaName();
+                    $__dashDefaultKec = $__portalDashDefaults->getDefaultKecamatanName();
+                @endphp
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">No. Urut (Otomatis)</label>
-                        <input type="number" name="no_urut" value="{{ $nextNoUrut }}" class="form-control text-xs font-bold" readonly>
+                        <input type="number" name="no_urut" value="{{ $nextNoUrut }}" class="form-control text-xs font-bold bg-slate-100 cursor-not-allowed" readonly>
                     </div>
                     <div class="form-group">
                         <label class="form-label text-xs font-bold" style="color:#dc2626">No NIK (16 Digit - Wajib Unik)</label>
@@ -519,12 +526,62 @@
                         <input type="text" name="nama" placeholder="Nama Lengkap Warga" class="form-control text-xs font-bold" required>
                     </div>
                     <div class="form-group">
+                        <label class="form-label text-xs font-bold">Jenis Kelamin</label>
+                        <select name="jenis_kelamin" class="form-select text-xs font-bold">
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Tempat Lahir</label>
+                        <x-warga-select-field name="tempat_lahir" id="dw_tempat_lahir" :options="$wargaFieldOptions['tempat_lahir']" class="form-select text-xs" placeholder="Pilih tempat lahir" custom-placeholder="Ketik tempat lahir..." />
+                    </div>
+                    <div class="form-group">
                         <label class="form-label text-xs font-bold">Tanggal Lahir</label>
                         <input type="date" name="tgl_lahir" class="form-control text-xs font-semibold">
                     </div>
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Umur (Tahun)</label>
                         <input type="number" name="umur" placeholder="Contoh: 35" class="form-control text-xs font-semibold">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Golongan Darah</label>
+                        <select name="golongan_darah" class="form-select text-xs font-semibold">
+                            @foreach (['-', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $optGol)
+                                <option value="{{ $optGol }}">{{ $optGol }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Agama</label>
+                        <x-warga-select-field name="agama" id="dw_agama" :options="$wargaFieldOptions['agama']" class="form-select text-xs" placeholder="Pilih agama" custom-placeholder="Ketik agama..." />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Pendidikan</label>
+                        <select name="pendidikan" class="form-select text-xs font-semibold">
+                            <option value="TIDAK/BELUM SEKOLAH">TIDAK/BELUM SEKOLAH</option>
+                            <option value="SD/SEDERAJAT">SD/SEDERAJAT</option>
+                            <option value="SLTP/SEDERAJAT">SLTP/SEDERAJAT</option>
+                            <option value="SLTA/SEDERAJAT">SLTA/SEDERAJAT</option>
+                            <option value="DIPLOMA I / II">DIPLOMA I / II</option>
+                            <option value="AKADEMI/ DIPLOMA III/S. MUDA">AKADEMI/ DIPLOMA III/S. MUDA</option>
+                            <option value="DIPLOMA IV/ STRATA I">DIPLOMA IV/ STRATA I</option>
+                            <option value="STRATA II">STRATA II</option>
+                            <option value="STRATA III">STRATA III</option>
+                            <option value="LAINNYA">LAINNYA</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Pekerjaan</label>
+                        <x-warga-select-field name="pekerjaan" id="dw_pekerjaan" :options="$wargaFieldOptions['pekerjaan']" class="form-select text-xs" placeholder="Pilih pekerjaan" custom-placeholder="Ketik pekerjaan..." />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Status Perkawinan</label>
+                        <x-warga-select-field name="status_perkawinan" id="dw_status_perkawinan" value="Belum Kawin" :options="$wargaFieldOptions['status_perkawinan']" class="form-select text-xs" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Tanggal Perkawinan</label>
+                        <input type="date" name="tanggal_perkawinan" class="form-control text-xs font-semibold">
                     </div>
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Status Hubungan Keluarga</label>
@@ -539,42 +596,29 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label text-xs font-bold">Jenis Kelamin</label>
-                        <select name="jenis_kelamin" class="form-select text-xs font-bold">
-                            <option value="Laki-laki">Laki-laki</option>
-                            <option value="Perempuan">Perempuan</option>
-                        </select>
-                    </div>
-                    @php $wargaFieldOptions = \App\Models\Penduduk::fieldOptions(); @endphp
-                    <div class="form-group">
-                        <label class="form-label text-xs font-bold">Tempat Lahir</label>
-                        <x-warga-select-field name="tempat_lahir" id="dw_tempat_lahir" :options="$wargaFieldOptions['tempat_lahir']" class="form-select text-xs" placeholder="Pilih tempat lahir" custom-placeholder="Ketik tempat lahir..." />
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label text-xs font-bold">Agama</label>
-                        <x-warga-select-field name="agama" id="dw_agama" :options="$wargaFieldOptions['agama']" class="form-select text-xs" placeholder="Pilih agama" custom-placeholder="Ketik agama..." />
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label text-xs font-bold">Status Perkawinan</label>
-                        <x-warga-select-field name="status_perkawinan" id="dw_status_perkawinan" value="Belum Kawin" :options="$wargaFieldOptions['status_perkawinan']" class="form-select text-xs" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
-                    </div>
-                    <div class="form-group">
                         <label class="form-label text-xs font-bold">Kewarganegaraan</label>
                         <x-warga-select-field name="kewarganegaraan" id="dw_kewarganegaraan" value="WNI" :options="$wargaFieldOptions['kewarganegaraan']" class="form-select text-xs" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
                     </div>
                     <div class="form-group">
-                        <label class="form-label text-xs font-bold">Pekerjaan</label>
-                        <x-warga-select-field name="pekerjaan" id="dw_pekerjaan" :options="$wargaFieldOptions['pekerjaan']" class="form-select text-xs" placeholder="Pilih pekerjaan" custom-placeholder="Ketik pekerjaan..." />
+                        <label class="form-label text-xs font-bold">No. Paspor</label>
+                        <input type="text" name="no_paspor" placeholder="Masukkan no paspor (opsional)" class="form-control text-xs">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">No. KITAP</label>
+                        <input type="text" name="no_kitap" placeholder="Masukkan no KITAP (opsional)" class="form-control text-xs">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Nama Ayah</label>
+                        <input type="text" name="ayah" placeholder="Masukkan nama ayah" class="form-control text-xs">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-xs font-bold">Nama Ibu</label>
+                        <input type="text" name="ibu" placeholder="Masukkan nama ibu" class="form-control text-xs">
                     </div>
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Dusun</label>
                         <input type="text" name="dusun" placeholder="Nama Dusun" class="form-control text-xs">
                     </div>
-                    @php
-                        $__portalDashDefaults = \App\Models\PortalSetting::getSettings();
-                        $__dashDefaultDesa = $__portalDashDefaults->getDefaultDesaName();
-                        $__dashDefaultKec = $__portalDashDefaults->getDefaultKecamatanName();
-                    @endphp
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Desa</label>
                         <input type="text" name="desa" value="{{ $__dashDefaultDesa }}" class="form-control text-xs font-semibold">
@@ -582,6 +626,10 @@
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Kecamatan</label>
                         <input type="text" name="kecamatan" value="{{ $__dashDefaultKec }}" class="form-control text-xs font-semibold">
+                    </div>
+                    <div class="form-group sm:col-span-2 lg:col-span-3">
+                        <label class="form-label text-xs font-bold">Alamat Lengkap</label>
+                        <input type="text" name="alamat" placeholder="Masukkan alamat lengkap" class="form-control text-xs">
                     </div>
                 </div>
 
