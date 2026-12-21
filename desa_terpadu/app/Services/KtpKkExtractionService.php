@@ -43,11 +43,21 @@ class KtpKkExtractionService
         $ktpMember = $this->parseKtpLines($lines, $rawText);
         $isPartial = empty($ktpMember['nama']) || empty($ktpMember['no_nik']);
 
+        $checkedFields = ['no_nik', 'nama', 'tempat_lahir', 'tgl_lahir', 'jenis_kelamin', 'alamat', 'desa', 'kecamatan', 'agama', 'status_perkawinan', 'pekerjaan'];
+        $filledCount = 0;
+        foreach ($checkedFields as $cf) {
+            if (!empty($ktpMember[$cf])) {
+                $filledCount++;
+            }
+        }
+        $accuracyPercent = (int) round(($filledCount / count($checkedFields)) * 100);
+
         return [
-            'document_type' => $isKk ? 'KK' : 'KTP',
-            'partial'       => $isPartial,
-            'raw_ocr_text'  => $rawText,
-            'members'       => [$ktpMember],
+            'document_type'    => $isKk ? 'KK' : 'KTP',
+            'partial'          => $isPartial,
+            'accuracy_percent' => $accuracyPercent,
+            'raw_ocr_text'     => $rawText,
+            'members'          => [$ktpMember],
         ];
     }
 
@@ -95,17 +105,18 @@ class KtpKkExtractionService
             $golDarah = strtoupper($m[1]);
         }
 
-        $alamat = $this->extractAfterLabel($lines, ['Alamat', 'Alarnat']);
+        $alamat = $this->cleanOcrFieldText($this->extractAfterLabel($lines, ['Alamat', 'Alarnat']));
         $rtRw = $this->extractAfterLabel($lines, ['RT/RW', 'RT / RW', 'RTIRW']);
         if ($rtRw !== '' && $alamat !== '' && !str_contains($alamat, $rtRw)) {
-            $alamat .= ' RT/RW ' . $rtRw;
+            $alamat .= ' RT/RW ' . preg_replace('/[^0-9\/]/', '', $rtRw);
         }
-        $desa = $this->extractAfterLabel($lines, ['Kel/Desa', 'Kel / Desa', 'Desa/Kelurahan', 'Kelurahan']);
-        $kecamatan = $this->extractAfterLabel($lines, ['Kecamatan', 'Kecamalan']);
+        $desa = $this->cleanOcrFieldText($this->extractAfterLabel($lines, ['Kel/Desa', 'Kel / Desa', 'Desa/Kelurahan', 'Kelurahan']));
+        $kecamatan = $this->cleanOcrFieldText($this->extractAfterLabel($lines, ['Kecamatan', 'Kecamalan']));
         $agama = $this->extractAfterLabel($lines, ['Agama', 'Aqama']);
         $statusKawin = $this->extractAfterLabel($lines, ['Status Perkawinan', 'Status Kawin', 'Perkawinan']);
-        $pekerjaan = $this->extractAfterLabel($lines, ['Pekerjaan', 'Pekeriaan']);
-        $kwn = $this->extractAfterLabel($lines, ['Kewarganegaraan', 'Warganegara']);
+        $pekerjaan = $this->cleanPekerjaan($this->extractAfterLabel($lines, ['Pekerjaan', 'Pekeriaan']));
+        $kwnRaw = strtoupper($this->extractAfterLabel($lines, ['Kewarganegaraan', 'Warganegara']));
+        $kwn = str_contains($kwnRaw, 'WNA') ? 'WNA' : 'WNI';
 
         return $this->normalizeMember([
             'no_nik'                => substr($nik, 0, 16),
@@ -272,6 +283,38 @@ class KtpKkExtractionService
     {
         $clean = preg_replace('/[^A-Za-z\s\.,\'\-]/', '', $name) ?? '';
         return trim(preg_replace('/\s+/', ' ', $clean));
+    }
+
+    private function cleanOcrFieldText(string $val): string
+    {
+        $clean = preg_replace('/[=~"\|\*_]+/', ' ', $val) ?? '';
+        $clean = preg_replace('/\s+/', ' ', $clean) ?? '';
+        return trim($clean, " :-.,;");
+    }
+
+    private function cleanPekerjaan(string $val): string
+    {
+        $clean = strtoupper($this->cleanOcrFieldText($val));
+        if ($clean === '') {
+            return '';
+        }
+        $known = [
+            'KONSULTAN', 'WIRASWASTA', 'KARYAWAN SWASTA', 'PEGAWAI SWASTA',
+            'PNS', 'PEGAWAI NEGERI SIPIL', 'PETANI/PEKEBUN', 'PETANI',
+            'NELAYAN', 'PELAJAR/MAHASISWA', 'MENGURUS RUMAH TANGGA',
+            'BELUM/TIDAK BEKERJA', 'BURUH HARIAN LEPAS', 'PEDAGANG',
+            'GURU', 'DOSEN', 'DOKTER', 'PERAWAT', 'BIDAN', 'TNI', 'POLRI', 'PENSIUNAN',
+        ];
+        foreach ($known as $job) {
+            if (str_contains($clean, $job)) {
+                return $job;
+            }
+            similar_text($clean, $job, $pct);
+            if ($pct >= 68) {
+                return $job;
+            }
+        }
+        return preg_replace('/[^A-Z\s\/\-]/', '', $clean) ?: '';
     }
 
     private function normalizeMember(array $row): array

@@ -198,6 +198,7 @@ class ResidentController extends Controller
                 'success'            => true,
                 'document_type'      => $result['document_type'],
                 'partial'            => $result['partial'] ?? false,
+                'accuracy_percent'   => $result['accuracy_percent'] ?? null,
                 'raw_ocr_text'       => $result['raw_ocr_text'] ?? '',
                 'members'            => $result['members'],
                 'deleted_after_scan' => true,

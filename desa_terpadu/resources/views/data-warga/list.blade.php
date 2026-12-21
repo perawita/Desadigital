@@ -138,14 +138,14 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-extrabold text-emerald-900">Isi Otomatis dari Foto KTP atau KK (OCR Lokal)</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Tanpa API &amp; Foto Tidak Disimpan</span>
+                            <span class="text-xs font-extrabold text-emerald-900">Isi Otomatis dari Foto / PDF KTP atau KK (OCR Lokal)</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Tanpa API &amp; File Tidak Disimpan</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Upload foto KTP/KK untuk membaca field tertentu secara lokal di browser dan mengisi kolom otomatis.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Upload foto (JPG/PNG/WEBP) atau PDF KTP/KK untuk membaca field secara lokal di browser dan mengisi kolom otomatis.</p>
                     </div>
                     <label class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0f4c2a] hover:bg-emerald-800 text-yellow-300 text-xs font-bold cursor-pointer transition shrink-0">
-                        <input type="file" id="ktp-kk-upload-input" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="handleKtpKkScan(this)">
-                        <span>Pilih Foto KTP / KK</span>
+                        <input type="file" id="ktp-kk-upload-input" accept=".jpg,.jpeg,.png,.webp,.pdf" class="hidden" onchange="handleKtpKkScan(this)">
+                        <span>Pilih Foto / PDF KTP &amp; KK</span>
                     </label>
                 </div>
 
@@ -837,12 +837,13 @@
                 }
 
                 const members = json.members || [];
+                const accLabel = typeof json.accuracy_percent === 'number' ? ` (keterbacaan ${json.accuracy_percent}%)` : '';
                 if (members.length <= 1) {
                     if (members[0]) fillAddFormFromMember(members[0]);
                     if (json.partial) {
-                        setScanStatus(`Hasil scan ${json.document_type || 'KTP/KK'} sudah diisikan ke kolom yang terbaca (& foto langsung dihapus). Silakan lengkapi atau edit field secara manual sebelum menyimpan.`, 'info');
+                        setScanStatus(`Hasil scan ${json.document_type || 'KTP/KK'}${accLabel} sudah diisikan ke kolom yang terbaca (& file langsung dihapus). Silakan lengkapi atau edit field sebelum menyimpan.`, 'info');
                     } else {
-                        setScanStatus(`Berhasil membaca ${json.document_type}: kolom form telah diisi otomatis & foto langsung dihapus. Silakan periksa atau edit lalu klik Simpan.`, 'success');
+                        setScanStatus(`Berhasil membaca ${json.document_type}${accLabel}: kolom form telah diisi otomatis & file langsung dihapus. Silakan periksa atau edit lalu klik Simpan.`, 'success');
                     }
                 } else {
                     fillAddFormFromMember(members[0]);
