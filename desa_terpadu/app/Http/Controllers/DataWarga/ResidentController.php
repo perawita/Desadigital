@@ -186,15 +186,13 @@ class ResidentController extends Controller
         $this->authorizeWargaAction('warga_data.create');
 
         $request->validate([
-            'document' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'ocr_text' => 'required|string|min:5',
         ], [
-            'document.required' => 'Pilih file foto atau PDF KTP/KK terlebih dahulu.',
-            'document.mimes'    => 'Format dokumen harus JPG, PNG, WEBP, atau PDF.',
-            'document.max'      => 'Ukuran dokumen maksimal 10 MB.',
+            'ocr_text.required' => 'Teks OCR dari dokumen KTP/KK tidak ditemukan.',
         ]);
 
         try {
-            $result = $extractor->extractAndPurge($request->file('document'));
+            $result = $extractor->parseOcrText((string) $request->input('ocr_text'));
 
             return response()->json([
                 'success'            => true,

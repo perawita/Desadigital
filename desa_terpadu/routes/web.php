@@ -435,6 +435,9 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
     Route::prefix('warga')->name('warga.')->group(function () {
         Route::get('/', [WargaDashboardController::class, 'index'])->name('dashboard');
         Route::get('/data', [WargaResidentController::class, 'index'])->name('list');
+        Route::post('/data', [WargaResidentController::class, 'action'])->name('list.action');
+        Route::post('/data/extract-document', [WargaResidentController::class, 'extractDocument'])->name('list.extract_document');
+        Route::post('/data/import-extracted', [WargaResidentController::class, 'importExtracted'])->name('list.import_extracted');
         Route::get('/export', [WargaExportController::class, 'export'])->name('export');
     });
 

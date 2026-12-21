@@ -4,135 +4,214 @@ namespace App\Services;
 
 use Carbon\Carbon;
 use Exception;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Http;
 
 class KtpKkExtractionService
 {
     /**
-     * Ekstrak data warga dari foto/PDF KTP atau Kartu Keluarga (KK) secara in-memory,
-     * lalu langsung menghapus file upload sementara demi privasi warga.
+     * Parsing teks hasil OCR lokal (Tesseract.js) untuk KTP & KK Indonesia
+     * tanpa API eksternal (tanpa Gemini). Tidak ada gambar yang disimpan ke server.
      *
      * @return array{document_type: string, members: array<int, array<string, mixed>>}
      */
-    public function extractAndPurge(UploadedFile $file): array
+    public function parseOcrText(string $ocrText): array
     {
-        $realPath = $file->getRealPath();
-        $mimeType = $file->getMimeType() ?: 'image/jpeg';
-
-        try {
-            if (!$realPath || !is_file($realPath)) {
-                throw new Exception('Berkas upload tidak ditemukan atau sudah kedaluwarsa.');
-            }
-
-            $rawBytes = file_get_contents($realPath);
-            if ($rawBytes === false || $rawBytes === '') {
-                throw new Exception('Gagal membaca isi berkas KTP/KK.');
-            }
-
-            $base64Data = base64_encode($rawBytes);
-            unset($rawBytes);
-        } finally {
-            if ($realPath && is_file($realPath)) {
-                @unlink($realPath);
-            }
+        $rawText = str_replace(["\r\n", "\r"], "\n", trim($ocrText));
+        if ($rawText === '') {
+            throw new Exception('Teks OCR kosong. Pastikan foto KTP/KK terang, fokus, dan tidak terpotong.');
         }
 
-        $apiKey = trim((string) config('services.gemini.key', ''));
-        if ($apiKey === '') {
-            throw new Exception('GEMINI_API_KEY belum dikonfigurasi pada environment server (.env). Tambahkan GEMINI_API_KEY agar fitur scan otomatis KTP/KK aktif.');
-        }
+        $lines = array_values(array_filter(array_map(
+            static fn ($l) => trim(preg_replace('/\s+/', ' ', $l)),
+            explode("\n", $rawText)
+        ), static fn ($l) => $l !== ''));
 
-        $model = trim((string) config('services.gemini.model', 'gemini-2.5-flash'));
-        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+        $upperAll = mb_strtoupper($rawText);
+        $isKk = str_contains($upperAll, 'KARTU KELUARGA')
+            || str_contains($upperAll, 'KEPALA KELUARGA')
+            || str_contains($upperAll, 'HUBUNGAN DALAM KELUARGA');
 
-        $prompt = <<<'PROMPT'
-Anda adalah sistem ekstraksi dokumen kependudukan Indonesia (e-KTP dan Kartu Keluarga / KK).
-Baca dokumen terlampir dan kembalikan HANYA JSON valid sesuai struktur berikut:
-{
-  "document_type": "KTP" atau "KK",
-  "members": [
-    {
-      "no_kk": "16 digit nomor KK jika ada, atau null",
-      "no_nik": "16 digit NIK jika ada, atau null",
-      "nama": "Nama lengkap sesuai dokumen",
-      "tempat_lahir": "Kota/Kabupaten tempat lahir atau null",
-      "tgl_lahir": "YYYY-MM-DD atau null",
-      "jenis_kelamin": "Laki-laki" atau "Perempuan",
-      "agama": "ISLAM|KRISTEN|KATHOLIK|HINDU|BUDDHA|KHONGHUCU|LAINNYA",
-      "pendidikan": "TIDAK/BELUM SEKOLAH|SD/SEDERAJAT|SLTP/SEDERAJAT|SLTA/SEDERAJAT|DIPLOMA I / II|AKADEMI/ DIPLOMA III/S. MUDA|DIPLOMA IV/ STRATA I|STRATA II|STRATA III|LAINNYA",
-      "golongan_darah": "-|A|B|AB|O",
-      "status_perkawinan": "Belum Kawin|Kawin|Cerai Hidup|Cerai Mati",
-      "tanggal_perkawinan": "YYYY-MM-DD atau null",
-      "kewarganegaraan": "WNI atau WNA",
-      "pekerjaan": "Jenis pekerjaan sesuai dokumen atau null",
-      "status_dalam_keluarga": "KEPALA KELUARGA|ISTRI|ANAK|LAINNYA",
-      "ayah": "Nama ayah jika tercantum di KK, atau null",
-      "ibu": "Nama ibu jika tercantum di KK, atau null",
-      "dusun": "Nama dusun/lingkungan jika ada, atau null",
-      "desa": "Nama desa/kelurahan atau null",
-      "kecamatan": "Nama kecamatan atau null",
-      "alamat": "Alamat lengkap (Jalan/Dusun/RT/RW) atau null"
-    }
-  ]
-}
-Aturan ketat:
-- Jika dokumen adalah KK, ekstrak SEMUA anggota keluarga pada tabel KK (cocokkan baris atas dan baris bawah berdasarkan nomor urut).
-- Jika dokumen adalah KTP, kembalikan 1 item di dalam "members".
-- Jangan mengarang angka NIK/No. KK jika tidak terbaca; isi null bila tidak terlihat jelas.
-- Format tanggal wajib YYYY-MM-DD.
-PROMPT;
-
-        $response = Http::timeout(45)->post($endpoint, [
-            'contents' => [
-                [
-                    'parts' => [
-                        ['text' => $prompt],
-                        [
-                            'inline_data' => [
-                                'mime_type' => $mimeType,
-                                'data'      => $base64Data,
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-            'generationConfig' => [
-                'temperature'      => 0.1,
-                'responseMimeType' => 'application/json',
-            ],
-        ]);
-
-        if (!$response->successful()) {
-            $errMsg = $response->json('error.message') ?: ('HTTP ' . $response->status());
-            throw new Exception('Gagal memanggil layanan AI ekstraksi dokumen: ' . $errMsg);
-        }
-
-        $text = (string) ($response->json('candidates.0.content.parts.0.text') ?? '');
-        $decoded = json_decode($text, true);
-        if (!is_array($decoded) || !isset($decoded['members']) || !is_array($decoded['members'])) {
-            throw new Exception('Format respons ekstraksi dokumen tidak valid. Pastikan foto KTP/KK jelas dan tidak terpotong.');
-        }
-
-        $members = [];
-        foreach ($decoded['members'] as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $normalized = $this->normalizeMember($row);
-            if (!empty($normalized['nama']) || !empty($normalized['no_nik'])) {
-                $members[] = $normalized;
+        if ($isKk) {
+            $members = $this->parseKkLines($lines, $rawText);
+            if (!empty($members)) {
+                return [
+                    'document_type' => 'KK',
+                    'members'       => $members,
+                ];
             }
         }
 
-        if (empty($members)) {
-            throw new Exception('Tidak ada data warga yang berhasil dibaca dari dokumen. Gunakan foto yang lebih terang dan fokus.');
+        $ktpMember = $this->parseKtpLines($lines, $rawText);
+        if (empty($ktpMember['nama']) && empty($ktpMember['no_nik'])) {
+            throw new Exception('Field KTP/KK tidak terbaca dengan jelas. Coba foto ulang dengan pencahayaan lebih merata.');
         }
 
         return [
-            'document_type' => strtoupper((string) ($decoded['document_type'] ?? 'KTP')) === 'KK' ? 'KK' : 'KTP',
-            'members'       => $members,
+            'document_type' => $isKk ? 'KK' : 'KTP',
+            'members'       => [$ktpMember],
         ];
+    }
+
+    private function parseKtpLines(array $lines, string $rawText): array
+    {
+        $nik = '';
+        if (preg_match('/\bNIK\b\s*[:;\.\-]?\s*([0-9OlIBSG\s]{14,22})/i', $rawText, $m)) {
+            $nik = $this->fixOcrDigits($m[1]);
+        }
+        if (strlen($nik) !== 16 && preg_match('/\b([0-9OlIBSG]{16})\b/', $rawText, $m)) {
+            $nik = $this->fixOcrDigits($m[1]);
+        }
+
+        $nama = $this->extractAfterLabel($lines, ['Nama', 'Narna']);
+        $ttlRaw = $this->extractAfterLabel($lines, ['Tempat/Tgl Lahir', 'Tempat/Tgi Lahir', 'Tempat / Tgl Lahir', 'Tgl Lahir']);
+        [$tempatLahir, $tglLahir] = $this->parseTempatTanggalLahir($ttlRaw);
+
+        $jkRaw = $this->extractAfterLabel($lines, ['Jenis Kelamin', 'Jenis kelamin']);
+        if ($jkRaw === '' && preg_match('/\b(LAKI[\s\-]*LAKI|PEREMPUAN)\b/i', $rawText, $m)) {
+            $jkRaw = $m[1];
+        }
+
+        $golDarah = '-';
+        if (preg_match('/Gol\.?\s*Darah\s*[:;\.\-]?\s*(AB|A|B|O|-)/i', $rawText, $m)) {
+            $golDarah = strtoupper($m[1]);
+        }
+
+        $alamat = $this->extractAfterLabel($lines, ['Alamat']);
+        $rtRw = $this->extractAfterLabel($lines, ['RT/RW', 'RT / RW']);
+        if ($rtRw !== '' && $alamat !== '' && !str_contains($alamat, $rtRw)) {
+            $alamat .= ' RT/RW ' . $rtRw;
+        }
+        $desa = $this->extractAfterLabel($lines, ['Kel/Desa', 'Kel / Desa', 'Desa/Kelurahan']);
+        $kecamatan = $this->extractAfterLabel($lines, ['Kecamatan']);
+        $agama = $this->extractAfterLabel($lines, ['Agama']);
+        $statusKawin = $this->extractAfterLabel($lines, ['Status Perkawinan', 'Status Kawin']);
+        $pekerjaan = $this->extractAfterLabel($lines, ['Pekerjaan']);
+        $kwn = $this->extractAfterLabel($lines, ['Kewarganegaraan']);
+
+        return $this->normalizeMember([
+            'no_nik'                => substr($nik, 0, 16),
+            'nama'                  => $this->cleanPersonName($nama),
+            'tempat_lahir'          => $tempatLahir,
+            'tgl_lahir'             => $tglLahir,
+            'jenis_kelamin'         => $jkRaw,
+            'golongan_darah'        => $golDarah,
+            'alamat'                => $alamat,
+            'desa'                  => $desa,
+            'kecamatan'             => $kecamatan,
+            'agama'                 => $agama,
+            'status_perkawinan'     => $statusKawin,
+            'pekerjaan'             => $pekerjaan,
+            'kewarganegaraan'       => $kwn ?: 'WNI',
+            'status_dalam_keluarga' => 'KEPALA KELUARGA',
+        ]);
+    }
+
+    private function parseKkLines(array $lines, string $rawText): array
+    {
+        $noKk = '';
+        if (preg_match('/(?:No\.?|Nomor)\s*[:;\.\-]?\s*([0-9OlIBSG\s]{14,22})/i', $rawText, $m)) {
+            $cand = $this->fixOcrDigits($m[1]);
+            if (strlen($cand) >= 16) {
+                $noKk = substr($cand, 0, 16);
+            }
+        }
+
+        $alamat = $this->extractAfterLabel($lines, ['Alamat']);
+        $desa = $this->extractAfterLabel($lines, ['Desa/Kelurahan', 'Desa / Kelurahan', 'Kel/Desa']);
+        $kecamatan = $this->extractAfterLabel($lines, ['Kecamatan']);
+
+        // Cari semua NIK 16 digit pada baris-baris tabel KK
+        $members = [];
+        $seenNiks = [];
+        foreach ($lines as $idx => $line) {
+            if (!preg_match('/\b([0-9OlIBSG]{16})\b/', $line, $m)) {
+                continue;
+            }
+            $nik = $this->fixOcrDigits($m[1]);
+            if (strlen($nik) !== 16 || $nik === $noKk || isset($seenNiks[$nik])) {
+                continue;
+            }
+            $seenNiks[$nik] = true;
+
+            $before = trim(str_replace($m[1], '', substr($line, 0, (int) strpos($line, $m[1]))));
+            $after = trim(substr($line, (int) strpos($line, $m[1]) + strlen($m[1])));
+            $nama = $this->cleanPersonName(preg_replace('/^\d+[\.\)]\s*/', '', $before));
+
+            $jk = str_contains(mb_strtoupper($after), 'PEREMPUAN') ? 'Perempuan' : 'Laki-laki';
+            $tglLahir = null;
+            $tempatLahir = '';
+            if (preg_match('/([A-Z\s]+?)\s+(\d{2}[-\/]\d{2}[-\/]\d{4})/i', $after, $tm)) {
+                $tempatLahir = trim($tm[1]);
+                $tglLahir = $this->normalizeDate(str_replace('/', '-', $tm[2]));
+            } elseif (preg_match('/(\d{2}[-\/]\d{2}[-\/]\d{4})/', $after, $tm)) {
+                $tglLahir = $this->normalizeDate(str_replace('/', '-', $tm[1]));
+            }
+
+            // Cek apakah baris bawah pada tabel KK menyimpan status/pekerjaan untuk urutan yang sama
+            $nextLine = $lines[$idx + 1] ?? '';
+            $combined = $after . ' ' . $nextLine;
+
+            $shdk = 'ANAK';
+            if (count($members) === 0 || stripos($combined, 'KEPALA KELUARGA') !== false) {
+                $shdk = 'KEPALA KELUARGA';
+            } elseif (stripos($combined, 'ISTRI') !== false) {
+                $shdk = 'ISTRI';
+            }
+
+            $members[] = $this->normalizeMember([
+                'no_kk'                 => $noKk,
+                'no_nik'                => $nik,
+                'nama'                  => $nama ?: ('Warga ' . (count($members) + 1)),
+                'tempat_lahir'          => $tempatLahir,
+                'tgl_lahir'             => $tglLahir,
+                'jenis_kelamin'         => $jk,
+                'alamat'                => $alamat,
+                'desa'                  => $desa,
+                'kecamatan'             => $kecamatan,
+                'status_dalam_keluarga' => $shdk,
+                'kewarganegaraan'       => 'WNI',
+            ]);
+        }
+
+        return $members;
+    }
+
+    private function extractAfterLabel(array $lines, array $labels): string
+    {
+        foreach ($lines as $line) {
+            foreach ($labels as $label) {
+                $pattern = '/^' . preg_quote($label, '/') . '\s*[:;\.\-]?\s*(.+)$/i';
+                if (preg_match($pattern, $line, $m)) {
+                    return trim($m[1]);
+                }
+            }
+        }
+        return '';
+    }
+
+    private function parseTempatTanggalLahir(string $raw): array
+    {
+        if ($raw === '') {
+            return ['', null];
+        }
+        if (preg_match('/^(.+?)[,\s]+(\d{2}[-\/\.]\d{2}[-\/\.]\d{4})/', $raw, $m)) {
+            $tempat = trim($m[1], " ,.-:");
+            $tgl = $this->normalizeDate(str_replace(['/', '.'], '-', $m[2]));
+            return [$tempat, $tgl];
+        }
+        return [trim($raw), null];
+    }
+
+    private function fixOcrDigits(string $val): string
+    {
+        $map = ['O' => '0', 'o' => '0', 'I' => '1', 'l' => '1', 'B' => '8', 'S' => '5', 'G' => '6'];
+        $replaced = strtr($val, $map);
+        return preg_replace('/\D+/', '', $replaced) ?? '';
+    }
+
+    private function cleanPersonName(string $name): string
+    {
+        $clean = preg_replace('/[^A-Za-z\s\.,\'\-]/', '', $name) ?? '';
+        return trim(preg_replace('/\s+/', ' ', $clean));
     }
 
     private function normalizeMember(array $row): array
@@ -159,7 +238,7 @@ PROMPT;
         }
         $allowedAgama = ['ISLAM', 'KRISTEN', 'KATHOLIK', 'HINDU', 'BUDDHA', 'KHONGHUCU', 'LAINNYA'];
         if (!in_array($agama, $allowedAgama, true)) {
-            $agama = 'LAINNYA';
+            $agama = 'ISLAM';
         }
 
         $statusKawinRaw = mb_strtolower(trim((string) ($row['status_perkawinan'] ?? 'belum kawin')));

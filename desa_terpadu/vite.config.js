@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/ai-portrait-studio.js',
                 'resources/js/cinematic-satellite-map.js',
+                'resources/js/ktp-kk-ocr.js',
             ],
             refresh: true,
             fonts: [

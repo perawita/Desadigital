@@ -24,6 +24,10 @@
                 @if($canWargaCreate || $canWargaDelete)
                     <div class="flex items-center gap-2">
                         @if($canWargaCreate)
+                            <button type="button" onclick="openKtpKkScanner()" class="btn btn-primary">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Scan KTP / KK
+                            </button>
                             <button type="button" onclick="toggleAddForm()" class="btn btn-yellow">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                                 Tambah Data Baru
@@ -134,14 +138,14 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-extrabold text-emerald-900">Isi Otomatis dari Foto / PDF KTP atau KK</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Foto langsung dihapus setelah dibaca</span>
+                            <span class="text-xs font-extrabold text-emerald-900">Isi Otomatis dari Foto KTP atau KK (OCR Lokal)</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Tanpa API &amp; Foto Tidak Disimpan</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Upload foto atau PDF KTP/KK untuk mengisi seluruh kolom di bawah secara otomatis (atau seluruh anggota keluarga jika KK).</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Upload foto KTP/KK untuk membaca field tertentu secara lokal di browser dan mengisi kolom otomatis.</p>
                     </div>
                     <label class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0f4c2a] hover:bg-emerald-800 text-yellow-300 text-xs font-bold cursor-pointer transition shrink-0">
-                        <input type="file" id="ktp-kk-upload-input" accept=".jpg,.jpeg,.png,.webp,.pdf" class="hidden" onchange="handleKtpKkScan(this)">
-                        <span>Pilih Foto / PDF KTP atau KK</span>
+                        <input type="file" id="ktp-kk-upload-input" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="handleKtpKkScan(this)">
+                        <span>Pilih Foto KTP / KK</span>
                     </label>
                 </div>
 
@@ -720,8 +724,17 @@
     @endif
 
     @if($canWargaCreate)
+    @vite('resources/js/ktp-kk-ocr.js')
     <script>
         let lastExtractedKkMembers = [];
+
+        function openKtpKkScanner() {
+            const panel = document.getElementById('addFormPanel');
+            if (panel && panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+            }
+            document.getElementById('ktp-kk-upload-input')?.click();
+        }
 
         function setScanStatus(msg, type = 'info') {
             const el = document.getElementById('ktp-kk-scan-status');
@@ -785,38 +798,46 @@
             const file = input.files && input.files[0];
             if (!file) return;
 
-            setScanStatus('Membaca dokumen KTP/KK dan menghapus file sementara setelah scan...', 'info');
+            if (!window.KtpKkLocalOcr?.runLocalKtpKkOcr) {
+                setScanStatus('Modul OCR lokal belum siap. Silakan muat ulang halaman.', 'error');
+                input.value = '';
+                return;
+            }
+
+            setScanStatus('Memulai pembacaan foto KTP/KK secara lokal...', 'info');
             document.getElementById('kk-batch-preview')?.classList.add('hidden');
 
-            const fd = new FormData();
-            fd.append('document', file);
-
             try {
+                const ocrText = await window.KtpKkLocalOcr.runLocalKtpKkOcr(file, (msg) => setScanStatus(msg, 'info'));
+                input.value = '';
+
+                setScanStatus('Memetakan field KTP/KK ke formulir...', 'info');
                 const res = await fetch(@js(route($wargaRoutePrefix . '.list.extract_document')), {
                     method: 'POST',
                     headers: {
+                        'Content-Type': 'application/json',
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
                     },
-                    body: fd,
+                    body: JSON.stringify({ ocr_text: ocrText }),
                 });
                 const json = await res.json();
                 if (!res.ok || !json.success) {
-                    setScanStatus(json.message || 'Gagal membaca dokumen KTP/KK.', 'error');
+                    setScanStatus(json.message || 'Gagal memetakan field KTP/KK.', 'error');
                     return;
                 }
 
                 const members = json.members || [];
                 if (members.length === 1) {
                     fillAddFormFromMember(members[0]);
-                    setScanStatus(`Berhasil membaca ${json.document_type}: kolom form telah diisi otomatis & gambar sudah dihapus dari server. Silakan periksa lalu klik Simpan.`, 'success');
+                    setScanStatus(`Berhasil membaca ${json.document_type}: kolom form telah diisi otomatis & foto langsung dihapus. Silakan periksa lalu klik Simpan.`, 'success');
                 } else {
                     fillAddFormFromMember(members[0]);
                     renderKkBatchPreview(members);
-                    setScanStatus(`Berhasil membaca KK (${members.length} anggota) & gambar sudah dihapus dari server. Periksa tabel di bawah lalu klik Simpan Anggota Terpilih.`, 'success');
+                    setScanStatus(`Berhasil membaca KK (${members.length} anggota) & foto langsung dihapus. Periksa tabel di bawah lalu klik Simpan Anggota Terpilih.`, 'success');
                 }
             } catch (err) {
-                setScanStatus('Terjadi kesalahan koneksi saat memproses dokumen KTP/KK.', 'error');
+                setScanStatus(err?.message || 'Gagal membaca foto KTP/KK secara lokal.', 'error');
             } finally {
                 input.value = '';
             }
