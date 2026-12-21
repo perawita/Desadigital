@@ -1538,11 +1538,21 @@ window.setWargaFieldValue = function(fieldId, value) {
 };
 
 if (window.innerWidth < 768) {
-    document.getElementById('mob-toggle').style.display = 'flex';
+    const mobBtn = document.getElementById('mob-toggle');
+    if (mobBtn) mobBtn.style.display = 'flex';
 }
 window.addEventListener('resize', function() {
     const btn = document.getElementById('mob-toggle');
-    window.openSideDrawer = function(target) {
+    if (window.innerWidth < 768) {
+        if (btn) btn.style.display = 'flex';
+    } else {
+        if (btn) btn.style.display = 'none';
+        document.getElementById('sidebar')?.classList.remove('open');
+        document.getElementById('mob-overlay')?.classList.remove('show');
+    }
+});
+
+window.openSideDrawer = function(target) {
     const el = typeof target === 'string' ? document.getElementById(target) : target;
     if (!el) return;
     if (el._drawerTimer) {
@@ -2273,15 +2283,6 @@ window.setWargaFieldValue = function(fieldId, value) {
     hidden.dispatchEvent(new Event('input', { bubbles: true }));
     hidden.dispatchEvent(new Event('change', { bubbles: true }));
 };
-
-if (window.innerWidth < 768) {
-        btn.style.display = 'flex';
-    } else {
-        btn.style.display = 'none';
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('mob-overlay').classList.remove('show');
-    }
-});
 </script>
 
 </body>
