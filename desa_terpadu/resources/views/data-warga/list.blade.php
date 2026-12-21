@@ -22,13 +22,17 @@
                     <p>{{ $isReadOnly ? 'Lihat data warga, status kependudukan (Aktif/Pindah), deteksi duplikat, filter tingkat lanjut, serta ekspor Excel' : 'Kelola data warga, status kependudukan (Aktif/Pindah), anti-duplikat, serta filter tingkat lanjut' }}</p>
                 </div>
                 @if($canWargaCreate || $canWargaDelete)
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         @if($canWargaCreate)
-                            <button type="button" onclick="openKtpKkScanner()" class="btn btn-primary">
+                            <button type="button" onclick="openKtpKkScanner()" class="btn btn-primary" title="Upload Foto atau PDF KTP/KK untuk mengisi form otomatis">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                 Scan KTP / KK
                             </button>
-                            <button type="button" onclick="toggleAddForm()" class="btn btn-yellow">
+                            <button type="button" onclick="openImportExcelDrawer()" class="btn" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32)" title="Import data warga massal dari file Excel (.xlsx / .xls)">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                Import Excel
+                            </button>
+                            <button type="button" onclick="toggleAddForm()" class="btn btn-yellow" title="Buka form tambah warga secara manual">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                                 Tambah Data Baru
                             </button>
@@ -42,6 +46,13 @@
                     </div>
                 @endif
             </div>
+            @if($canWargaCreate)
+            <div class="px-5 py-2.5 bg-emerald-950/25 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-[11px] text-emerald-50/90">
+                <span class="inline-flex items-center gap-1.5"><strong class="text-yellow-300">Scan KTP / KK:</strong> Upload foto/PDF untuk isi kolom otomatis &amp; koreksi</span>
+                <span class="inline-flex items-center gap-1.5"><strong class="text-yellow-300">Import Excel:</strong> Unggah file <code class="px-1 rounded bg-white/10">.xlsx/.xls</code> untuk impor massal</span>
+                <span class="inline-flex items-center gap-1.5"><strong class="text-yellow-300">Tambah / Edit:</strong> Semua form terbuka di panel samping (Side Drawer)</span>
+            </div>
+            @endif
         </div>
 
         {{-- Alerts (Red / Yellow / Green) --}}
@@ -124,273 +135,6 @@
                 </div>
             </div>
         </div>
-
-        @if($canWargaCreate)
-        {{-- ADD NEW RESIDENT FORM PANEL --}}
-        <div id="addFormPanel" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-6 shadow-sm fade-in">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-base font-bold text-emerald-900">Form Tambah Data Penduduk Baru</h2>
-                <button type="button" onclick="toggleAddForm()" class="text-xs text-emerald-700 hover:underline font-semibold">Tutup Form</button>
-            </div>
-
-            {{-- Scan / Upload KTP atau KK (Auto-Fill & Auto-Hapus Foto) --}}
-            <div class="mb-5 p-4 rounded-xl bg-white border border-emerald-200/80 shadow-2xs space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-extrabold text-emerald-900">Isi Otomatis dari Foto / PDF KTP atau KK (OCR Lokal)</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Tanpa API &amp; File Tidak Disimpan</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Upload foto (JPG/PNG/WEBP) atau PDF KTP/KK untuk membaca field secara lokal di browser dan mengisi kolom otomatis.</p>
-                    </div>
-                    <label class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0f4c2a] hover:bg-emerald-800 text-yellow-300 text-xs font-bold cursor-pointer transition shrink-0">
-                        <input type="file" id="ktp-kk-upload-input" accept=".jpg,.jpeg,.png,.webp,.pdf" class="hidden" onchange="handleKtpKkScan(this)">
-                        <span>Pilih Foto / PDF KTP &amp; KK</span>
-                    </label>
-                </div>
-
-                <div id="ktp-kk-scan-status" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
-            </div>
-
-            {{-- Banner Peringatan Validasi Data di Atas 2 Panel --}}
-            <div id="ocr-validation-notice" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 flex items-start justify-between gap-3">
-                <div class="flex items-start gap-2.5">
-                    <span class="text-amber-600 text-base leading-none mt-0.5">&#9888;</span>
-                    <div>
-                        <p class="text-xs font-extrabold text-amber-900">Pastikan Data Valid Sebelum Disimpan — Perlu Dikoreksi</p>
-                        <p class="text-[11px] text-amber-800 mt-0.5">Hasil scan OCR lokal dapat memiliki kekeliruan pembacaan (mis. digit NIK, No. KK, atau ejaan nama). Bandingkan dokumen di <strong>Panel Kiri</strong> dengan hasil isian di <strong>Panel Kanan</strong>, lalu perbaiki kolom yang kurang tepat sebelum menyimpan.</p>
-                    </div>
-                </div>
-                <button type="button" onclick="clearOcrPreviewPanels()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold shrink-0 cursor-pointer">
-                    Tutup Preview
-                </button>
-            </div>
-
-            {{-- 2 Panel: Kiri = File yang Di-scan, Kanan = Hasil Scan (Editable) --}}
-            <div id="ocr-two-panel-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {{-- Panel 1 (Kiri): File yang Di-scan --}}
-                <div id="ocr-source-preview-col" class="hidden lg:col-span-5 lg:sticky lg:top-4 bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-xs font-extrabold text-slate-800">Panel 1: File yang Di-scan</h3>
-                            <p id="ocr-preview-filename" class="text-[11px] text-slate-500 truncate max-w-[260px]">Dokumen KTP / KK</p>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Preview Lokal</span>
-                    </div>
-                    <div class="rounded-lg border border-slate-200 bg-slate-50 overflow-hidden">
-                        <img id="ocr-source-preview-img" src="" alt="Preview dokumen KTP/KK yang di-scan" class="w-full h-auto max-h-[520px] object-contain mx-auto">
-                    </div>
-                    <p class="text-[10px] text-slate-400">Preview hanya tampil sementara di browser untuk membantu koreksi dan tidak disimpan ke server.</p>
-                </div>
-
-                {{-- Panel 2 (Kanan): Hasil Scan & Form Koreksi --}}
-                <div id="ocr-form-col" class="lg:col-span-12 space-y-4">
-                    {{-- Preview Tabel Multi-Anggota KK --}}
-                    <div id="kk-batch-preview" class="hidden bg-white border border-emerald-200 rounded-xl p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-emerald-900" id="kk-batch-title">Hasil Pembacaan KK</span>
-                            <button type="button" id="btn-save-kk-batch" onclick="saveKkBatchMembers()" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
-                                Simpan Anggota Terpilih ke Data Warga
-                            </button>
-                        </div>
-                        <div class="overflow-x-auto rounded-lg border border-slate-200">
-                            <table class="w-full text-left text-xs">
-                                <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold">
-                                    <tr>
-                                        <th class="p-2">Pilih</th>
-                                        <th class="p-2">NIK</th>
-                                        <th class="p-2">Nama</th>
-                                        <th class="p-2">L/P</th>
-                                        <th class="p-2">Tgl Lahir</th>
-                                        <th class="p-2">Status Keluarga</th>
-                                        <th class="p-2">Pekerjaan</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="kk-batch-tbody" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div id="ocr-result-panel-header" class="hidden flex items-center justify-between px-3.5 py-2 rounded-lg bg-emerald-100/70 border border-emerald-200">
-                        <span class="text-xs font-extrabold text-emerald-900">Panel 2: Hasil Scan (Silakan Periksa &amp; Koreksi)</span>
-                        <span class="text-[11px] font-semibold text-emerald-800">Semua kolom dapat diedit</span>
-                    </div>
-
-            @php
-                $__portalDefaults = \App\Models\PortalSetting::getSettings();
-                $__defaultDesa = $__portalDefaults->getDefaultDesaName();
-                $__defaultKecamatan = $__portalDefaults->getDefaultKecamatanName();
-            @endphp
-            <form method="POST" action="{{ route($wargaRoutePrefix . '.list.action', request()->query()) }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                @csrf
-                <input type="hidden" name="action" value="add">
-                @foreach ($dbFieldOrder as $field)
-                    @if ($field === 'jumlah_jiwa')
-                        <input type="hidden" id="add_jumlah_jiwa" name="{{ $field }}" value="1">
-                        @continue
-                    @endif
-                    <div class="form-group">
-                        <label class="form-label">{{ str_replace('_', ' ', $field) }}</label>
-                        @if ($field === 'no_urut')
-                            <input type="number" name="{{ $field }}" value="{{ $nextNoUrut }}" readonly class="form-control bg-slate-100 font-semibold cursor-not-allowed">
-                        @elseif ($field === 'jenis_kelamin')
-                            <select name="{{ $field }}" class="form-select">
-                                <option value="Laki-laki">Laki-laki</option>
-                                <option value="Perempuan">Perempuan</option>
-                            </select>
-                        @elseif ($field === 'status_dalam_keluarga')
-                            <select name="{{ $field }}" class="form-select">
-                                <option value="KEPALA KELUARGA">KEPALA KELUARGA</option>
-                                <option value="ISTRI">ISTRI</option>
-                                <option value="ANAK">ANAK</option>
-                                <option value="LAINNYA">LAINNYA</option>
-                            </select>
-                        @elseif ($field === 'agama')
-                            <select name="{{ $field }}" class="form-select">
-                                <option value="ISLAM">ISLAM</option>
-                                <option value="KRISTEN">KRISTEN</option>
-                                <option value="KATHOLIK">KATHOLIK</option>
-                                <option value="HINDU">HINDU</option>
-                                <option value="BUDDHA">BUDDHA</option>
-                                <option value="KHONGHUCU">KHONGHUCU</option>
-                                <option value="LAINNYA">LAINNYA</option>
-                            </select>
-                        @elseif ($field === 'pendidikan')
-                            <select name="{{ $field }}" class="form-select">
-                                <option value="TIDAK/BELUM SEKOLAH">TIDAK/BELUM SEKOLAH</option>
-                                <option value="SD/SEDERAJAT">SD/SEDERAJAT</option>
-                                <option value="SLTP/SEDERAJAT">SLTP/SEDERAJAT</option>
-                                <option value="SLTA/SEDERAJAT">SLTA/SEDERAJAT</option>
-                                <option value="DIPLOMA I / II">DIPLOMA I / II</option>
-                                <option value="AKADEMI/ DIPLOMA III/S. MUDA">AKADEMI/ DIPLOMA III/S. MUDA</option>
-                                <option value="DIPLOMA IV/ STRATA I">DIPLOMA IV/ STRATA I</option>
-                                <option value="STRATA II">STRATA II</option>
-                                <option value="STRATA III">STRATA III</option>
-                                <option value="LAINNYA">LAINNYA</option>
-                            </select>
-                        @elseif ($field === 'golongan_darah')
-                            <select name="{{ $field }}" class="form-select">
-                                @foreach (['-', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $optGol)
-                                    <option value="{{ $optGol }}">{{ $optGol }}</option>
-                                @endforeach
-                            </select>
-                        @elseif ($field === 'status_perkawinan')
-                            @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
-                            <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" value="Belum Kawin" :options="$wargaFieldOptions['status_perkawinan']" class="form-select" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
-                        @elseif (in_array($field, ['tempat_lahir', 'pekerjaan', 'agama'], true))
-                            @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
-                            <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" :options="$wargaFieldOptions[$field]" class="form-select" placeholder="Pilih {{ str_replace('_', ' ', $field) }}" custom-placeholder="Ketik {{ str_replace('_', ' ', $field) }}..." />
-                        @elseif ($field === 'tanggal_perkawinan')
-                            <input type="date" name="{{ $field }}" class="form-control">
-                        @elseif ($field === 'kewarganegaraan')
-                            @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
-                            <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" value="WNI" :options="$wargaFieldOptions['kewarganegaraan']" class="form-select" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
-                        @elseif ($field === 'tgl_lahir')
-                            <input type="date" id="add_tgl_lahir" name="{{ $field }}" class="form-control">
-                        @elseif ($field === 'umur')
-                            <input type="number" id="add_umur" name="{{ $field }}" placeholder="Otomatis / Isi Umur" class="form-control font-semibold">
-                        @elseif ($field === 'no_kk')
-                            <input type="text" id="add_no_kk" name="{{ $field }}" oninput="cekJumlahJiwa(this.value)" placeholder="Masukkan No KK" class="form-control">
-                        @elseif ($field === 'kecamatan')
-                            <input type="text" name="{{ $field }}" value="{{ $__defaultKecamatan }}" placeholder="Masukkan kecamatan" class="form-control">
-                        @elseif ($field === 'desa')
-                            <input type="text" name="{{ $field }}" value="{{ $__defaultDesa }}" placeholder="Masukkan nama desa" class="form-control">
-                        @else
-                            <input type="text" name="{{ $field }}" placeholder="Masukkan {{ str_replace('_', ' ', $field) }}" class="form-control">
-                        @endif
-                    </div>
-                @endforeach
-                <div class="col-span-full flex items-center gap-3 mt-2">
-                    <button type="submit" class="btn btn-primary text-xs">Simpan Data Baru</button>
-                    <button type="button" onclick="toggleAddForm()" class="btn btn-secondary text-xs">Batal</button>
-                </div>
-            </form>
-                </div>
-            </div>
-        </div>
-
-        {{-- EDIT RESIDENT FORM PANEL --}}
-        @if ($editData)
-            <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 shadow-sm fade-in">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-base font-bold text-blue-900">Edit Data Penduduk (ID: {{ $editData['id'] }})</h2>
-                    <a href="{{ route($wargaRoutePrefix . '.list') }}" class="text-xs text-blue-600 hover:underline font-semibold">Tutup Form Edit</a>
-                </div>
-                <form method="POST" action="{{ route($wargaRoutePrefix . '.list.action') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    @csrf
-                    <input type="hidden" name="action" value="update">
-                    <input type="hidden" name="id" value="{{ $editData['id'] }}">
-                    @foreach ($dbFieldOrder as $field)
-                        @if ($field === 'jumlah_jiwa')
-                            <input type="hidden" name="{{ $field }}" value="{{ $editData[$field] ?? '1' }}">
-                            @continue
-                        @endif
-                        <div class="form-group">
-                            <label class="form-label">{{ str_replace('_', ' ', $field) }}</label>
-                            @if ($field === 'no_urut')
-                                <input type="number" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" readonly class="form-control bg-slate-100 font-semibold cursor-not-allowed">
-                            @elseif ($field === 'jenis_kelamin')
-                                <select name="{{ $field }}" class="form-select">
-                                    <option value="Laki-laki" {{ ($editData[$field] ?? '') === 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
-                                    <option value="Perempuan" {{ ($editData[$field] ?? '') === 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
-                                </select>
-                            @elseif ($field === 'status_dalam_keluarga')
-                                @php $currentStatus = strtoupper($editData[$field] ?? ''); @endphp
-                                <select name="{{ $field }}" class="form-select">
-                                    <option value="KEPALA KELUARGA" {{ $currentStatus === 'KEPALA KELUARGA' ? 'selected' : '' }}>KEPALA KELUARGA</option>
-                                    <option value="ISTRI" {{ $currentStatus === 'ISTRI' ? 'selected' : '' }}>ISTRI</option>
-                                    <option value="ANAK" {{ $currentStatus === 'ANAK' ? 'selected' : '' }}>ANAK</option>
-                                    <option value="LAINNYA" {{ !in_array($currentStatus, ['KEPALA KELUARGA', 'ISTRI', 'ANAK']) ? 'selected' : '' }}>LAINNYA</option>
-                                </select>
-                            @elseif ($field === 'agama')
-                                @php $currAgama = strtoupper($editData[$field] ?? ''); @endphp
-                                <select name="{{ $field }}" class="form-select">
-                                    @foreach (['ISLAM', 'KRISTEN', 'KATHOLIK', 'HINDU', 'BUDDHA', 'KHONGHUCU', 'LAINNYA'] as $optAgama)
-                                        <option value="{{ $optAgama }}" {{ $currAgama === $optAgama ? 'selected' : '' }}>{{ $optAgama }}</option>
-                                    @endforeach
-                                </select>
-                            @elseif ($field === 'pendidikan')
-                                @php $currPddk = strtoupper($editData[$field] ?? ''); @endphp
-                                <select name="{{ $field }}" class="form-select">
-                                    @foreach (['TIDAK/BELUM SEKOLAH', 'SD/SEDERAJAT', 'SLTP/SEDERAJAT', 'SLTA/SEDERAJAT', 'DIPLOMA I / II', 'AKADEMI/ DIPLOMA III/S. MUDA', 'DIPLOMA IV/ STRATA I', 'STRATA II', 'STRATA III', 'LAINNYA'] as $optPddk)
-                                        <option value="{{ $optPddk }}" {{ $currPddk === $optPddk ? 'selected' : '' }}>{{ $optPddk }}</option>
-                                    @endforeach
-                                </select>
-                            @elseif ($field === 'golongan_darah')
-                                @php $currGol = strtoupper($editData[$field] ?? ''); @endphp
-                                <select name="{{ $field }}" class="form-select">
-                                    @foreach (['-', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $optGol)
-                                        <option value="{{ $optGol }}" {{ $currGol === $optGol ? 'selected' : '' }}>{{ $optGol }}</option>
-                                    @endforeach
-                                </select>
-                            @elseif ($field === 'status_perkawinan')
-                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
-                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? ''" :options="$wargaFieldOptions['status_perkawinan']" class="form-select" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
-                            @elseif (in_array($field, ['tempat_lahir', 'pekerjaan', 'agama'], true))
-                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
-                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? ''" :options="$wargaFieldOptions[$field]" class="form-select" placeholder="Pilih {{ str_replace('_', ' ', $field) }}" custom-placeholder="Ketik {{ str_replace('_', ' ', $field) }}..." />
-                            @elseif ($field === 'tanggal_perkawinan')
-                                <input type="date" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" class="form-control">
-                            @elseif ($field === 'kewarganegaraan')
-                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
-                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? 'WNI'" :options="$wargaFieldOptions['kewarganegaraan']" class="form-select" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
-                            @elseif ($field === 'tgl_lahir')
-                                <input type="date" id="edit_tgl_lahir" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" onchange="hitungUmurEdit()" class="form-control">
-                            @elseif ($field === 'umur')
-                                <input type="number" id="edit_umur" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" readonly class="form-control bg-slate-100 cursor-not-allowed">
-                            @else
-                                <input type="text" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" class="form-control">
-                            @endif
-                        </div>
-                    @endforeach
-                    <div class="col-span-full flex items-center gap-3 mt-2">
-                        <button type="submit" class="btn btn-primary text-xs">Simpan Perubahan</button>
-                        <a href="{{ route($wargaRoutePrefix . '.list') }}" class="btn btn-secondary text-xs">Batal</a>
-                    </div>
-                </form>
-            </div>
-        @endif
-        @endunless
 
         {{-- ADVANCED FILTER & SEARCH PANEL --}}
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
@@ -727,6 +471,333 @@
         </div>
     </div>
 
+    @if($canWargaCreate)
+    {{-- ADD NEW RESIDENT FULL SIDE DRAWER --}}
+    <div id="addFormPanel" class="side-drawer-backdrop hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-end" onclick="if(event.target===this)window.closeSideDrawer(this)">
+        <div class="side-drawer-panel bg-white w-full max-w-[96vw] h-full overflow-hidden shadow-2xl flex flex-col">
+            <div class="g-card-header" style="border-radius:0">
+                <div>
+                    <h3>Form Tambah Data Penduduk Baru &amp; Scan KTP/KK</h3>
+                    <p>Upload foto atau PDF KTP/KK untuk mengisi otomatis, lalu periksa dan koreksi field di sebelah kanan</p>
+                </div>
+                <button type="button" onclick="window.closeSideDrawer('addFormPanel')" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">✕ Tutup</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 lg:p-6 space-y-5 bg-white">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-extrabold text-emerald-900">Isi Otomatis dari Foto / PDF KTP atau KK (OCR Lokal)</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Tanpa API &amp; File Tidak Disimpan</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Upload foto (JPG/PNG/WEBP) atau PDF KTP/KK. File hanya dibaca di browser dan langsung dihapus dari input.</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0f4c2a] hover:bg-emerald-800 text-yellow-300 text-xs font-bold cursor-pointer transition shrink-0">
+                        <input type="file" id="ktp-kk-upload-input" accept=".jpg,.jpeg,.png,.webp,.pdf" class="hidden" onchange="handleKtpKkScan(this)">
+                        <span>Pilih Foto / PDF KTP &amp; KK</span>
+                    </label>
+                </div>
+
+                <div id="ktp-kk-scan-status" class="hidden text-xs font-semibold px-4 py-3 rounded-xl border"></div>
+
+                <div id="ocr-two-panel-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div id="ocr-source-preview-col" class="hidden lg:col-span-5 lg:sticky lg:top-0 rounded-xl overflow-hidden bg-slate-900 shadow-lg">
+                        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-800/90 text-white border-b border-slate-700/70">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold text-slate-200 truncate" id="ocr-preview-filename">Dokumen KTP / KK</p>
+                                <p class="text-[10px] text-slate-400">Preview sementara di browser</p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="adjustOcrPreviewZoom(-0.2)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white cursor-pointer" title="Perkecil">−</button>
+                                <span id="ocr-zoom-label" class="px-1.5 text-[11px] font-mono text-slate-300">100%</span>
+                                <button type="button" onclick="adjustOcrPreviewZoom(0.2)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white cursor-pointer" title="Perbesar">+</button>
+                                <button type="button" onclick="rotateOcrPreview()" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-white cursor-pointer" title="Putar 90°">↻ 90°</button>
+                                <button type="button" onclick="clearOcrPreviewPanels()" class="ml-1 px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600 text-[11px] font-semibold text-white cursor-pointer" title="Tutup Preview">✕</button>
+                            </div>
+                        </div>
+                        <div class="overflow-auto max-h-[72vh] flex items-center justify-center p-3 bg-slate-950/60">
+                            <img id="ocr-source-preview-img" src="" alt="Preview dokumen KTP/KK yang di-scan" class="max-w-full max-h-[68vh] object-contain transition-transform duration-150 origin-center">
+                        </div>
+                    </div>
+
+                    <div id="ocr-form-col" class="lg:col-span-12 space-y-4">
+                        <div id="kk-batch-preview" class="hidden border border-emerald-200 rounded-xl p-4 space-y-3 bg-emerald-50/30">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-emerald-900" id="kk-batch-title">Hasil Pembacaan KK</span>
+                                <button type="button" id="btn-save-kk-batch" onclick="saveKkBatchMembers()" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                                    Simpan Anggota Terpilih ke Data Warga
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold">
+                                        <tr>
+                                            <th class="p-2">Pilih</th>
+                                            <th class="p-2">NIK</th>
+                                            <th class="p-2">Nama</th>
+                                            <th class="p-2">L/P</th>
+                                            <th class="p-2">Tgl Lahir</th>
+                                            <th class="p-2">Status Keluarga</th>
+                                            <th class="p-2">Pekerjaan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="kk-batch-tbody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div id="ocr-result-panel-header" class="hidden flex items-center justify-between pb-2 border-b border-slate-200">
+                            <span class="text-xs font-extrabold text-slate-800">Hasil Scan &amp; Kolom Formulir</span>
+                            <span class="text-[11px] font-semibold text-amber-700">Kolom bertanda kuning masih kosong/perlu dicek</span>
+                        </div>
+
+                        @php
+                            $__portalDefaults = \App\Models\PortalSetting::getSettings();
+                            $__defaultDesa = $__portalDefaults->getDefaultDesaName();
+                            $__defaultKecamatan = $__portalDefaults->getDefaultKecamatanName();
+                            $__ktpOrder = [
+                                'no_nik', 'no_kk', 'nama',
+                                'tempat_lahir', 'tgl_lahir', 'umur',
+                                'jenis_kelamin', 'golongan_darah', 'agama',
+                                'pendidikan', 'pekerjaan', 'status_perkawinan',
+                                'tanggal_perkawinan', 'status_dalam_keluarga', 'kewarganegaraan',
+                                'no_paspor', 'no_kitap', 'ayah', 'ibu',
+                                'dusun', 'desa', 'kecamatan', 'alamat', 'no_urut',
+                            ];
+                            $__orderedAddFields = array_values(array_unique(array_merge(
+                                array_intersect($__ktpOrder, $dbFieldOrder),
+                                $dbFieldOrder
+                            )));
+                        @endphp
+                        <form method="POST" action="{{ route($wargaRoutePrefix . '.list.action', request()->query()) }}" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                            @csrf
+                            <input type="hidden" name="action" value="add">
+                            @foreach ($__orderedAddFields as $field)
+                                @if ($field === 'jumlah_jiwa')
+                                    <input type="hidden" id="add_jumlah_jiwa" name="{{ $field }}" value="1">
+                                    @continue
+                                @endif
+                                <div class="form-group">
+                                    <label class="form-label">{{ str_replace('_', ' ', $field) }}</label>
+                                    @if ($field === 'no_urut')
+                                        <input type="number" name="{{ $field }}" value="{{ $nextNoUrut }}" readonly class="form-control bg-slate-100 font-semibold cursor-not-allowed">
+                                    @elseif ($field === 'jenis_kelamin')
+                                        <select name="{{ $field }}" class="form-select">
+                                            <option value="Laki-laki">Laki-laki</option>
+                                            <option value="Perempuan">Perempuan</option>
+                                        </select>
+                                    @elseif ($field === 'status_dalam_keluarga')
+                                        <select name="{{ $field }}" class="form-select">
+                                            <option value="KEPALA KELUARGA">KEPALA KELUARGA</option>
+                                            <option value="ISTRI">ISTRI</option>
+                                            <option value="ANAK">ANAK</option>
+                                            <option value="LAINNYA">LAINNYA</option>
+                                        </select>
+                                    @elseif ($field === 'agama')
+                                        <select name="{{ $field }}" class="form-select">
+                                            <option value="ISLAM">ISLAM</option>
+                                            <option value="KRISTEN">KRISTEN</option>
+                                            <option value="KATHOLIK">KATHOLIK</option>
+                                            <option value="HINDU">HINDU</option>
+                                            <option value="BUDDHA">BUDDHA</option>
+                                            <option value="KHONGHUCU">KHONGHUCU</option>
+                                            <option value="LAINNYA">LAINNYA</option>
+                                        </select>
+                                    @elseif ($field === 'pendidikan')
+                                        <select name="{{ $field }}" class="form-select">
+                                            <option value="TIDAK/BELUM SEKOLAH">TIDAK/BELUM SEKOLAH</option>
+                                            <option value="SD/SEDERAJAT">SD/SEDERAJAT</option>
+                                            <option value="SLTP/SEDERAJAT">SLTP/SEDERAJAT</option>
+                                            <option value="SLTA/SEDERAJAT">SLTA/SEDERAJAT</option>
+                                            <option value="DIPLOMA I / II">DIPLOMA I / II</option>
+                                            <option value="AKADEMI/ DIPLOMA III/S. MUDA">AKADEMI/ DIPLOMA III/S. MUDA</option>
+                                            <option value="DIPLOMA IV/ STRATA I">DIPLOMA IV/ STRATA I</option>
+                                            <option value="STRATA II">STRATA II</option>
+                                            <option value="STRATA III">STRATA III</option>
+                                            <option value="LAINNYA">LAINNYA</option>
+                                        </select>
+                                    @elseif ($field === 'golongan_darah')
+                                        <select name="{{ $field }}" class="form-select">
+                                            @foreach (['-', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $optGol)
+                                                <option value="{{ $optGol }}">{{ $optGol }}</option>
+                                            @endforeach
+                                        </select>
+                                    @elseif ($field === 'status_perkawinan')
+                                        @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                        <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" value="Belum Kawin" :options="$wargaFieldOptions['status_perkawinan']" class="form-select" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
+                                    @elseif (in_array($field, ['tempat_lahir', 'pekerjaan', 'agama'], true))
+                                        @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                        <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" :options="$wargaFieldOptions[$field]" class="form-select" placeholder="Pilih {{ str_replace('_', ' ', $field) }}" custom-placeholder="Ketik {{ str_replace('_', ' ', $field) }}..." />
+                                    @elseif ($field === 'tanggal_perkawinan')
+                                        <input type="date" name="{{ $field }}" class="form-control">
+                                    @elseif ($field === 'kewarganegaraan')
+                                        @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                        <x-warga-select-field name="{{ $field }}" id="add_{{ $field }}" value="WNI" :options="$wargaFieldOptions['kewarganegaraan']" class="form-select" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
+                                    @elseif ($field === 'tgl_lahir')
+                                        <input type="date" id="add_tgl_lahir" name="{{ $field }}" class="form-control">
+                                    @elseif ($field === 'umur')
+                                        <input type="number" id="add_umur" name="{{ $field }}" placeholder="Otomatis / Isi Umur" class="form-control font-semibold">
+                                    @elseif ($field === 'no_kk')
+                                        <input type="text" id="add_no_kk" name="{{ $field }}" oninput="cekJumlahJiwa(this.value)" placeholder="Masukkan No KK" class="form-control">
+                                    @elseif ($field === 'kecamatan')
+                                        <input type="text" name="{{ $field }}" value="{{ $__defaultKecamatan }}" placeholder="Masukkan kecamatan" class="form-control">
+                                    @elseif ($field === 'desa')
+                                        <input type="text" name="{{ $field }}" value="{{ $__defaultDesa }}" placeholder="Masukkan nama desa" class="form-control">
+                                    @else
+                                        <input type="text" name="{{ $field }}" placeholder="Masukkan {{ str_replace('_', ' ', $field) }}" class="form-control">
+                                    @endif
+                                </div>
+                            @endforeach
+                            <div class="col-span-full sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-200 py-3.5 px-6 -mx-6 mt-2 flex items-center justify-between gap-3 z-10">
+                                <span class="text-[11px] text-slate-500 hidden sm:inline">Pastikan seluruh data sudah sesuai sebelum menyimpan.</span>
+                                <div class="flex items-center gap-3 ml-auto">
+                                    <button type="button" onclick="window.closeSideDrawer('addFormPanel')" class="btn btn-secondary text-sm py-2.5 px-5">Batal</button>
+                                    <button type="submit" class="btn btn-primary text-sm py-2.5 px-5">Simpan Data Baru</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    @if($canWargaCreate && $editData)
+    {{-- EDIT RESIDENT SIDE DRAWER --}}
+    <div id="editFormPanel" class="side-drawer-backdrop hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-end" onclick="if(event.target===this)window.closeSideDrawer(this)">
+        <div class="side-drawer-panel bg-white w-full max-w-4xl h-full overflow-hidden shadow-2xl flex flex-col">
+            <div class="g-card-header" style="border-radius:0">
+                <div>
+                    <h3>Edit Data Penduduk: {{ $editData['nama'] ?? ('ID ' . $editData['id']) }}</h3>
+                    <p>Perbarui data warga lalu klik Simpan Perubahan di bagian bawah</p>
+                </div>
+                <a href="{{ route($wargaRoutePrefix . '.list') }}" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">✕ Tutup</a>
+            </div>
+            <div class="flex-1 overflow-y-auto p-5 lg:p-6 bg-white">
+                <form method="POST" action="{{ route($wargaRoutePrefix . '.list.action') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @csrf
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="id" value="{{ $editData['id'] }}">
+                    @foreach ($dbFieldOrder as $field)
+                        @if ($field === 'jumlah_jiwa')
+                            <input type="hidden" name="{{ $field }}" value="{{ $editData[$field] ?? '1' }}">
+                            @continue
+                        @endif
+                        <div class="form-group">
+                            <label class="form-label">{{ str_replace('_', ' ', $field) }}</label>
+                            @if ($field === 'no_urut')
+                                <input type="number" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" readonly class="form-control bg-slate-100 font-semibold cursor-not-allowed">
+                            @elseif ($field === 'jenis_kelamin')
+                                <select name="{{ $field }}" class="form-select">
+                                    <option value="Laki-laki" {{ ($editData[$field] ?? '') === 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                                    <option value="Perempuan" {{ ($editData[$field] ?? '') === 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+                                </select>
+                            @elseif ($field === 'status_dalam_keluarga')
+                                @php $currentStatus = strtoupper($editData[$field] ?? ''); @endphp
+                                <select name="{{ $field }}" class="form-select">
+                                    <option value="KEPALA KELUARGA" {{ $currentStatus === 'KEPALA KELUARGA' ? 'selected' : '' }}>KEPALA KELUARGA</option>
+                                    <option value="ISTRI" {{ $currentStatus === 'ISTRI' ? 'selected' : '' }}>ISTRI</option>
+                                    <option value="ANAK" {{ $currentStatus === 'ANAK' ? 'selected' : '' }}>ANAK</option>
+                                    <option value="LAINNYA" {{ !in_array($currentStatus, ['KEPALA KELUARGA', 'ISTRI', 'ANAK']) ? 'selected' : '' }}>LAINNYA</option>
+                                </select>
+                            @elseif ($field === 'agama')
+                                @php $currAgama = strtoupper($editData[$field] ?? ''); @endphp
+                                <select name="{{ $field }}" class="form-select">
+                                    @foreach (['ISLAM', 'KRISTEN', 'KATHOLIK', 'HINDU', 'BUDDHA', 'KHONGHUCU', 'LAINNYA'] as $optAgama)
+                                        <option value="{{ $optAgama }}" {{ $currAgama === $optAgama ? 'selected' : '' }}>{{ $optAgama }}</option>
+                                    @endforeach
+                                </select>
+                            @elseif ($field === 'pendidikan')
+                                @php $currPddk = strtoupper($editData[$field] ?? ''); @endphp
+                                <select name="{{ $field }}" class="form-select">
+                                    @foreach (['TIDAK/BELUM SEKOLAH', 'SD/SEDERAJAT', 'SLTP/SEDERAJAT', 'SLTA/SEDERAJAT', 'DIPLOMA I / II', 'AKADEMI/ DIPLOMA III/S. MUDA', 'DIPLOMA IV/ STRATA I', 'STRATA II', 'STRATA III', 'LAINNYA'] as $optPddk)
+                                        <option value="{{ $optPddk }}" {{ $currPddk === $optPddk ? 'selected' : '' }}>{{ $optPddk }}</option>
+                                    @endforeach
+                                </select>
+                            @elseif ($field === 'golongan_darah')
+                                @php $currGol = strtoupper($editData[$field] ?? ''); @endphp
+                                <select name="{{ $field }}" class="form-select">
+                                    @foreach (['-', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $optGol)
+                                        <option value="{{ $optGol }}" {{ $currGol === $optGol ? 'selected' : '' }}>{{ $optGol }}</option>
+                                    @endforeach
+                                </select>
+                            @elseif ($field === 'status_perkawinan')
+                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? ''" :options="$wargaFieldOptions['status_perkawinan']" class="form-select" placeholder="Pilih status perkawinan" custom-placeholder="Ketik status perkawinan..." />
+                            @elseif (in_array($field, ['tempat_lahir', 'pekerjaan', 'agama'], true))
+                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? ''" :options="$wargaFieldOptions[$field]" class="form-select" placeholder="Pilih {{ str_replace('_', ' ', $field) }}" custom-placeholder="Ketik {{ str_replace('_', ' ', $field) }}..." />
+                            @elseif ($field === 'tanggal_perkawinan')
+                                <input type="date" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" class="form-control">
+                            @elseif ($field === 'kewarganegaraan')
+                                @php $wargaFieldOptions = $wargaFieldOptions ?? \App\Models\Penduduk::fieldOptions(); @endphp
+                                <x-warga-select-field name="{{ $field }}" id="edit_{{ $field }}" :value="$editData[$field] ?? 'WNI'" :options="$wargaFieldOptions['kewarganegaraan']" class="form-select" placeholder="Pilih kewarganegaraan" custom-placeholder="Ketik kewarganegaraan..." />
+                            @elseif ($field === 'tgl_lahir')
+                                <input type="date" id="edit_tgl_lahir" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" onchange="hitungUmurEdit()" class="form-control">
+                            @elseif ($field === 'umur')
+                                <input type="number" id="edit_umur" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" readonly class="form-control bg-slate-100 cursor-not-allowed">
+                            @else
+                                <input type="text" name="{{ $field }}" value="{{ $editData[$field] ?? '' }}" class="form-control">
+                            @endif
+                        </div>
+                    @endforeach
+                    <div class="col-span-full sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-200 py-3.5 px-6 -mx-6 mt-2 flex items-center justify-end gap-3 z-10">
+                        <a href="{{ route($wargaRoutePrefix . '.list') }}" class="btn btn-secondary text-sm py-2.5 px-5">Batal</a>
+                        <button type="submit" class="btn btn-primary text-sm py-2.5 px-5">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const editPanel = document.getElementById('editFormPanel');
+            if (editPanel && typeof window.openSideDrawer === 'function') {
+                window.openSideDrawer(editPanel);
+            }
+        });
+    </script>
+    @endif
+
+    @if($canWargaCreate)
+    {{-- IMPORT EXCEL SIDE DRAWER --}}
+    <div id="importExcelDrawer" class="side-drawer-backdrop hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-end" onclick="if(event.target===this)window.closeSideDrawer(this)">
+        <div class="side-drawer-panel bg-white w-full max-w-xl h-full overflow-hidden shadow-2xl flex flex-col">
+            <div class="g-card-header" style="border-radius:0">
+                <div>
+                    <h3>Import Data Warga dari Excel</h3>
+                    <p>Unggah file dataset Excel (.xlsx / .xls) untuk impor massal ke database</p>
+                </div>
+                <button type="button" onclick="window.closeSideDrawer('importExcelDrawer')" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">✕ Tutup</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6 space-y-5 bg-white">
+                <form action="{{ route($wargaRoutePrefix . '.upload.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+                    @csrf
+                    <div class="border-2 border-dashed border-emerald-300 rounded-xl p-6 text-center bg-emerald-50/40 space-y-3">
+                        <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">Pilih File Excel (.xlsx / .xls)</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Bisa memilih satu atau beberapa file sekaligus (maksimal 50MB/file)</p>
+                        </div>
+                        <input type="file" name="excel_files[]" accept=".xlsx,.xls" multiple required class="form-control text-xs">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 pt-2">
+                        <a href="{{ route($wargaRoutePrefix . '.upload') }}" class="text-xs font-semibold text-emerald-700 hover:underline">Buka Halaman Kelola Dataset Excel →</a>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="window.closeSideDrawer('importExcelDrawer')" class="btn btn-secondary text-xs py-2 px-4">Batal</button>
+                            <button type="submit" class="btn btn-primary text-xs py-2 px-4">Unggah &amp; Proses Excel</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endif
+
     @if($canWargaPindah)
     {{-- Side Drawer Tandai Pindah (Fitur Karombo) --}}
     <div id="modal-pindah" class="side-drawer-backdrop hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-end" onclick="if(event.target===this)window.closeSideDrawer(this)">
@@ -773,13 +844,38 @@
     <script>
         let lastExtractedKkMembers = [];
         let activeOcrPreviewUrl = null;
+        let ocrPreviewZoom = 1;
+        let ocrPreviewRotation = 0;
+
+        function applyOcrPreviewTransform() {
+            const imgEl = document.getElementById('ocr-source-preview-img');
+            const zoomLabel = document.getElementById('ocr-zoom-label');
+            if (imgEl) {
+                imgEl.style.transform = `scale(${ocrPreviewZoom}) rotate(${ocrPreviewRotation}deg)`;
+            }
+            if (zoomLabel) {
+                zoomLabel.textContent = Math.round(ocrPreviewZoom * 100) + '%';
+            }
+        }
+
+        function adjustOcrPreviewZoom(delta) {
+            ocrPreviewZoom = Math.max(0.6, Math.min(2.6, +(ocrPreviewZoom + delta).toFixed(2)));
+            applyOcrPreviewTransform();
+        }
+
+        function rotateOcrPreview() {
+            ocrPreviewRotation = (ocrPreviewRotation + 90) % 360;
+            applyOcrPreviewTransform();
+        }
 
         function clearOcrPreviewPanels() {
             if (activeOcrPreviewUrl) {
                 URL.revokeObjectURL(activeOcrPreviewUrl);
                 activeOcrPreviewUrl = null;
             }
-            document.getElementById('ocr-validation-notice')?.classList.add('hidden');
+            ocrPreviewZoom = 1;
+            ocrPreviewRotation = 0;
+            applyOcrPreviewTransform();
             document.getElementById('ocr-source-preview-col')?.classList.add('hidden');
             document.getElementById('ocr-result-panel-header')?.classList.add('hidden');
             const formCol = document.getElementById('ocr-form-col');
@@ -796,11 +892,13 @@
                 URL.revokeObjectURL(activeOcrPreviewUrl);
             }
             activeOcrPreviewUrl = previewUrl;
+            ocrPreviewZoom = 1;
+            ocrPreviewRotation = 0;
+            applyOcrPreviewTransform();
             const imgEl = document.getElementById('ocr-source-preview-img');
             const nameEl = document.getElementById('ocr-preview-filename');
             if (imgEl && previewUrl) imgEl.src = previewUrl;
             if (nameEl) nameEl.textContent = filename || 'Dokumen KTP / KK';
-            document.getElementById('ocr-validation-notice')?.classList.remove('hidden');
             document.getElementById('ocr-source-preview-col')?.classList.remove('hidden');
             document.getElementById('ocr-result-panel-header')?.classList.remove('hidden');
             const formCol = document.getElementById('ocr-form-col');
@@ -810,22 +908,54 @@
             }
         }
 
-        function openKtpKkScanner() {
+        window.toggleAddForm = function() {
             const panel = document.getElementById('addFormPanel');
-            if (panel && panel.classList.contains('hidden')) {
-                panel.classList.remove('hidden');
+            if (!panel) return;
+            if (panel.classList.contains('is-open') && !panel.classList.contains('hidden')) {
+                window.closeSideDrawer(panel);
+            } else {
+                window.openSideDrawer(panel);
+            }
+        };
+
+        window.openKtpKkScanner = function() {
+            const panel = document.getElementById('addFormPanel');
+            if (panel) {
+                window.openSideDrawer(panel);
             }
             document.getElementById('ktp-kk-upload-input')?.click();
-        }
+        };
+
+        window.openImportExcelDrawer = function() {
+            const drawer = document.getElementById('importExcelDrawer');
+            if (drawer && typeof window.openSideDrawer === 'function') {
+                window.openSideDrawer(drawer);
+            }
+        };
 
         function setScanStatus(msg, type = 'info') {
             const el = document.getElementById('ktp-kk-scan-status');
             if (!el) return;
-            el.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800', 'bg-amber-100', 'text-amber-800');
-            if (type === 'success') el.classList.add('bg-emerald-100', 'text-emerald-800');
-            else if (type === 'error') el.classList.add('bg-rose-100', 'text-rose-800');
-            else el.classList.add('bg-amber-100', 'text-amber-800');
+            el.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200', 'bg-amber-50', 'text-amber-900', 'border-amber-300');
+            if (type === 'success') el.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+            else if (type === 'error') el.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-200');
+            else el.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-300');
             el.textContent = msg;
+        }
+
+        function highlightMissingAfterOcr(form) {
+            ['no_nik', 'nama', 'tgl_lahir', 'alamat'].forEach((fname) => {
+                const el = form.querySelector(`[name="${fname}"]`);
+                if (!el) return;
+                const clearFn = () => el.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400', 'bg-amber-50/40');
+                if (!String(el.value || '').trim()) {
+                    el.classList.add('ring-2', 'ring-amber-400', 'border-amber-400', 'bg-amber-50/40');
+                    el.addEventListener('input', clearFn, { once: true });
+                    el.addEventListener('change', clearFn, { once: true });
+                } else {
+                    clearFn();
+                }
+            });
         }
 
         function fillAddFormFromMember(m) {
@@ -850,6 +980,7 @@
                     el.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             });
+            highlightMissingAfterOcr(form);
             if (m.no_kk && typeof cekJumlahJiwa === 'function') {
                 cekJumlahJiwa(m.no_kk);
             }
@@ -922,9 +1053,9 @@
                 if (members.length <= 1) {
                     if (members[0]) fillAddFormFromMember(members[0]);
                     if (json.partial) {
-                        setScanStatus(`Hasil scan ${json.document_type || 'KTP/KK'}${accLabel} sudah diisikan ke kolom yang terbaca (& file langsung dihapus). Silakan lengkapi atau edit field sebelum menyimpan.`, 'info');
+                        setScanStatus(`Pastikan data valid sebelum disimpan — Hasil scan ${json.document_type || 'KTP/KK'}${accLabel} sudah diisikan (file tidak disimpan ke server). Bandingkan dokumen di Panel Kiri lalu lengkapi kolom bertanda kuning.`, 'info');
                     } else {
-                        setScanStatus(`Berhasil membaca ${json.document_type}${accLabel}: kolom form telah diisi otomatis & file langsung dihapus. Silakan periksa atau edit lalu klik Simpan.`, 'success');
+                        setScanStatus(`Pastikan data valid sebelum disimpan — ${json.document_type}${accLabel} berhasil dibaca (file tidak disimpan ke server). Periksa kesesuaian dengan Panel Kiri lalu klik Simpan.`, 'success');
                     }
                 } else {
                     fillAddFormFromMember(members[0]);

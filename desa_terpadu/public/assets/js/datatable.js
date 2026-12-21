@@ -4,11 +4,18 @@
 
 function toggleAddForm() {
   const panel = document.getElementById('addFormPanel');
-  if (panel) {
-    panel.classList.toggle('hidden');
-    if (!panel.classList.contains('hidden')) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!panel) return;
+  if (panel.classList.contains('side-drawer-backdrop') && typeof window.openSideDrawer === 'function') {
+    if (panel.classList.contains('is-open') && !panel.classList.contains('hidden')) {
+      window.closeSideDrawer(panel);
+    } else {
+      window.openSideDrawer(panel);
     }
+    return;
+  }
+  panel.classList.toggle('hidden');
+  if (!panel.classList.contains('hidden')) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
 
