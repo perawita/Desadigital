@@ -150,33 +150,71 @@
                 </div>
 
                 <div id="ktp-kk-scan-status" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
+            </div>
 
-                {{-- Preview Tabel Multi-Anggota KK --}}
-                <div id="kk-batch-preview" class="hidden space-y-3 pt-2 border-t border-emerald-100">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold text-emerald-900" id="kk-batch-title">Hasil Pembacaan KK</span>
-                        <button type="button" id="btn-save-kk-batch" onclick="saveKkBatchMembers()" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
-                            Simpan Anggota Terpilih ke Data Warga
-                        </button>
-                    </div>
-                    <div class="overflow-x-auto rounded-lg border border-slate-200">
-                        <table class="w-full text-left text-xs">
-                            <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold">
-                                <tr>
-                                    <th class="p-2">Pilih</th>
-                                    <th class="p-2">NIK</th>
-                                    <th class="p-2">Nama</th>
-                                    <th class="p-2">L/P</th>
-                                    <th class="p-2">Tgl Lahir</th>
-                                    <th class="p-2">Status Keluarga</th>
-                                    <th class="p-2">Pekerjaan</th>
-                                </tr>
-                            </thead>
-                            <tbody id="kk-batch-tbody" class="divide-y divide-slate-100"></tbody>
-                        </table>
+            {{-- Banner Peringatan Validasi Data di Atas 2 Panel --}}
+            <div id="ocr-validation-notice" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 flex items-start justify-between gap-3">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-amber-600 text-base leading-none mt-0.5">&#9888;</span>
+                    <div>
+                        <p class="text-xs font-extrabold text-amber-900">Pastikan Data Valid Sebelum Disimpan — Perlu Dikoreksi</p>
+                        <p class="text-[11px] text-amber-800 mt-0.5">Hasil scan OCR lokal dapat memiliki kekeliruan pembacaan (mis. digit NIK, No. KK, atau ejaan nama). Bandingkan dokumen di <strong>Panel Kiri</strong> dengan hasil isian di <strong>Panel Kanan</strong>, lalu perbaiki kolom yang kurang tepat sebelum menyimpan.</p>
                     </div>
                 </div>
+                <button type="button" onclick="clearOcrPreviewPanels()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold shrink-0 cursor-pointer">
+                    Tutup Preview
+                </button>
             </div>
+
+            {{-- 2 Panel: Kiri = File yang Di-scan, Kanan = Hasil Scan (Editable) --}}
+            <div id="ocr-two-panel-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                {{-- Panel 1 (Kiri): File yang Di-scan --}}
+                <div id="ocr-source-preview-col" class="hidden lg:col-span-5 lg:sticky lg:top-4 bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-extrabold text-slate-800">Panel 1: File yang Di-scan</h3>
+                            <p id="ocr-preview-filename" class="text-[11px] text-slate-500 truncate max-w-[260px]">Dokumen KTP / KK</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Preview Lokal</span>
+                    </div>
+                    <div class="rounded-lg border border-slate-200 bg-slate-50 overflow-hidden">
+                        <img id="ocr-source-preview-img" src="" alt="Preview dokumen KTP/KK yang di-scan" class="w-full h-auto max-h-[520px] object-contain mx-auto">
+                    </div>
+                    <p class="text-[10px] text-slate-400">Preview hanya tampil sementara di browser untuk membantu koreksi dan tidak disimpan ke server.</p>
+                </div>
+
+                {{-- Panel 2 (Kanan): Hasil Scan & Form Koreksi --}}
+                <div id="ocr-form-col" class="lg:col-span-12 space-y-4">
+                    {{-- Preview Tabel Multi-Anggota KK --}}
+                    <div id="kk-batch-preview" class="hidden bg-white border border-emerald-200 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-emerald-900" id="kk-batch-title">Hasil Pembacaan KK</span>
+                            <button type="button" id="btn-save-kk-batch" onclick="saveKkBatchMembers()" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                                Simpan Anggota Terpilih ke Data Warga
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto rounded-lg border border-slate-200">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold">
+                                    <tr>
+                                        <th class="p-2">Pilih</th>
+                                        <th class="p-2">NIK</th>
+                                        <th class="p-2">Nama</th>
+                                        <th class="p-2">L/P</th>
+                                        <th class="p-2">Tgl Lahir</th>
+                                        <th class="p-2">Status Keluarga</th>
+                                        <th class="p-2">Pekerjaan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kk-batch-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="ocr-result-panel-header" class="hidden flex items-center justify-between px-3.5 py-2 rounded-lg bg-emerald-100/70 border border-emerald-200">
+                        <span class="text-xs font-extrabold text-emerald-900">Panel 2: Hasil Scan (Silakan Periksa &amp; Koreksi)</span>
+                        <span class="text-[11px] font-semibold text-emerald-800">Semua kolom dapat diedit</span>
+                    </div>
 
             @php
                 $__portalDefaults = \App\Models\PortalSetting::getSettings();
@@ -267,6 +305,8 @@
                     <button type="button" onclick="toggleAddForm()" class="btn btn-secondary text-xs">Batal</button>
                 </div>
             </form>
+                </div>
+            </div>
         </div>
 
         {{-- EDIT RESIDENT FORM PANEL --}}
@@ -732,6 +772,43 @@
     @vite('resources/js/ktp-kk-ocr.js')
     <script>
         let lastExtractedKkMembers = [];
+        let activeOcrPreviewUrl = null;
+
+        function clearOcrPreviewPanels() {
+            if (activeOcrPreviewUrl) {
+                URL.revokeObjectURL(activeOcrPreviewUrl);
+                activeOcrPreviewUrl = null;
+            }
+            document.getElementById('ocr-validation-notice')?.classList.add('hidden');
+            document.getElementById('ocr-source-preview-col')?.classList.add('hidden');
+            document.getElementById('ocr-result-panel-header')?.classList.add('hidden');
+            const formCol = document.getElementById('ocr-form-col');
+            if (formCol) {
+                formCol.classList.remove('lg:col-span-7');
+                formCol.classList.add('lg:col-span-12');
+            }
+            const imgEl = document.getElementById('ocr-source-preview-img');
+            if (imgEl) imgEl.src = '';
+        }
+
+        function showOcrTwoPanels(previewUrl, filename) {
+            if (activeOcrPreviewUrl && activeOcrPreviewUrl !== previewUrl) {
+                URL.revokeObjectURL(activeOcrPreviewUrl);
+            }
+            activeOcrPreviewUrl = previewUrl;
+            const imgEl = document.getElementById('ocr-source-preview-img');
+            const nameEl = document.getElementById('ocr-preview-filename');
+            if (imgEl && previewUrl) imgEl.src = previewUrl;
+            if (nameEl) nameEl.textContent = filename || 'Dokumen KTP / KK';
+            document.getElementById('ocr-validation-notice')?.classList.remove('hidden');
+            document.getElementById('ocr-source-preview-col')?.classList.remove('hidden');
+            document.getElementById('ocr-result-panel-header')?.classList.remove('hidden');
+            const formCol = document.getElementById('ocr-form-col');
+            if (formCol) {
+                formCol.classList.remove('lg:col-span-12');
+                formCol.classList.add('lg:col-span-7');
+            }
+        }
 
         function openKtpKkScanner() {
             const panel = document.getElementById('addFormPanel');
@@ -813,10 +890,14 @@
                 return;
             }
 
-            setScanStatus('Memulai pembacaan foto KTP/KK secara lokal...', 'info');
+            setScanStatus('Memulai pembacaan dokumen KTP/KK secara lokal...', 'info');
             document.getElementById('kk-batch-preview')?.classList.add('hidden');
 
             try {
+                if (window.KtpKkLocalOcr?.createDocumentPreviewUrl) {
+                    const previewUrl = await window.KtpKkLocalOcr.createDocumentPreviewUrl(file);
+                    if (previewUrl) showOcrTwoPanels(previewUrl, file.name);
+                }
                 const ocrText = await window.KtpKkLocalOcr.runLocalKtpKkOcr(file, (msg) => setScanStatus(msg, 'info'));
                 input.value = '';
 

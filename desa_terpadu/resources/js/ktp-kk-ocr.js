@@ -227,6 +227,27 @@ export async function runLocalKtpKkOcr(file, onProgress = () => {}) {
     }
 }
 
+export async function createDocumentPreviewUrl(file) {
+    if (!file) return null;
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+        return URL.createObjectURL(file);
+    }
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 1.8 });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    const ctx = canvas.getContext('2d');
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    return await new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), 'image/png');
+    });
+}
+
 window.KtpKkLocalOcr = {
     runLocalKtpKkOcr,
+    createDocumentPreviewUrl,
 };
