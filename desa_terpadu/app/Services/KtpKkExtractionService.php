@@ -41,12 +41,12 @@ class KtpKkExtractionService
         }
 
         $ktpMember = $this->parseKtpLines($lines, $rawText);
-        if (empty($ktpMember['nama']) && empty($ktpMember['no_nik'])) {
-            throw new Exception('Field KTP/KK tidak terbaca dengan jelas. Coba foto ulang dengan pencahayaan lebih merata.');
-        }
+        $isPartial = empty($ktpMember['nama']) || empty($ktpMember['no_nik']);
 
         return [
             'document_type' => $isKk ? 'KK' : 'KTP',
+            'partial'       => $isPartial,
+            'raw_ocr_text'  => $rawText,
             'members'       => [$ktpMember],
         ];
     }
@@ -54,20 +54,40 @@ class KtpKkExtractionService
     private function parseKtpLines(array $lines, string $rawText): array
     {
         $nik = '';
-        if (preg_match('/\bNIK\b\s*[:;\.\-]?\s*([0-9OlIBSG\s]{14,22})/i', $rawText, $m)) {
+        if (preg_match('/\b(?:NIK|N1K|HIK)\b\s*[:;\.\-]?\s*([0-9OlIBSGZzq|\s\-]{14,24})/i', $rawText, $m)) {
             $nik = $this->fixOcrDigits($m[1]);
         }
-        if (strlen($nik) !== 16 && preg_match('/\b([0-9OlIBSG]{16})\b/', $rawText, $m)) {
+        if (strlen($nik) !== 16 && preg_match('/([0-9OlIBSG|]{4}[\s\-]?[0-9OlIBSG|]{4}[\s\-]?[0-9OlIBSG|]{4}[\s\-]?[0-9OlIBSG|]{4})/', $rawText, $m)) {
+            $cand = $this->fixOcrDigits($m[1]);
+            if (strlen($cand) === 16) {
+                $nik = $cand;
+            }
+        }
+        if (strlen($nik) !== 16 && preg_match('/([0-9OlIBSG|]{14,18})/', $rawText, $m)) {
             $nik = $this->fixOcrDigits($m[1]);
         }
 
-        $nama = $this->extractAfterLabel($lines, ['Nama', 'Narna']);
-        $ttlRaw = $this->extractAfterLabel($lines, ['Tempat/Tgl Lahir', 'Tempat/Tgi Lahir', 'Tempat / Tgl Lahir', 'Tgl Lahir']);
+        $nama = $this->extractAfterLabel($lines, ['Nama', 'Narna', 'Nana', 'Nema']);
+        $ttlRaw = $this->extractAfterLabel($lines, [
+            'Tempat/Tgl Lahir', 'Tempat/Tgi Lahir', 'Tempat / Tgl Lahir',
+            'Tempat Tgl Lahir', 'Tgl Lahir', 'TempatLahir',
+        ]);
         [$tempatLahir, $tglLahir] = $this->parseTempatTanggalLahir($ttlRaw);
 
-        $jkRaw = $this->extractAfterLabel($lines, ['Jenis Kelamin', 'Jenis kelamin']);
+        $jkRaw = $this->extractAfterLabel($lines, ['Jenis Kelamin', 'Jenis kelamin', 'Kelamin']);
         if ($jkRaw === '' && preg_match('/\b(LAKI[\s\-]*LAKI|PEREMPUAN)\b/i', $rawText, $m)) {
             $jkRaw = $m[1];
+        }
+
+        // Derive tgl_lahir & jenis_kelamin from valid 16-digit Indonesian NIK if OCR missed them
+        if (strlen($nik) === 16) {
+            [$nikTgl, $nikJk] = $this->deriveFromNik($nik);
+            if (!$tglLahir && $nikTgl) {
+                $tglLahir = $nikTgl;
+            }
+            if ($jkRaw === '' && $nikJk !== '') {
+                $jkRaw = $nikJk;
+            }
         }
 
         $golDarah = '-';
@@ -75,17 +95,17 @@ class KtpKkExtractionService
             $golDarah = strtoupper($m[1]);
         }
 
-        $alamat = $this->extractAfterLabel($lines, ['Alamat']);
-        $rtRw = $this->extractAfterLabel($lines, ['RT/RW', 'RT / RW']);
+        $alamat = $this->extractAfterLabel($lines, ['Alamat', 'Alarnat']);
+        $rtRw = $this->extractAfterLabel($lines, ['RT/RW', 'RT / RW', 'RTIRW']);
         if ($rtRw !== '' && $alamat !== '' && !str_contains($alamat, $rtRw)) {
             $alamat .= ' RT/RW ' . $rtRw;
         }
-        $desa = $this->extractAfterLabel($lines, ['Kel/Desa', 'Kel / Desa', 'Desa/Kelurahan']);
-        $kecamatan = $this->extractAfterLabel($lines, ['Kecamatan']);
-        $agama = $this->extractAfterLabel($lines, ['Agama']);
-        $statusKawin = $this->extractAfterLabel($lines, ['Status Perkawinan', 'Status Kawin']);
-        $pekerjaan = $this->extractAfterLabel($lines, ['Pekerjaan']);
-        $kwn = $this->extractAfterLabel($lines, ['Kewarganegaraan']);
+        $desa = $this->extractAfterLabel($lines, ['Kel/Desa', 'Kel / Desa', 'Desa/Kelurahan', 'Kelurahan']);
+        $kecamatan = $this->extractAfterLabel($lines, ['Kecamatan', 'Kecamalan']);
+        $agama = $this->extractAfterLabel($lines, ['Agama', 'Aqama']);
+        $statusKawin = $this->extractAfterLabel($lines, ['Status Perkawinan', 'Status Kawin', 'Perkawinan']);
+        $pekerjaan = $this->extractAfterLabel($lines, ['Pekerjaan', 'Pekeriaan']);
+        $kwn = $this->extractAfterLabel($lines, ['Kewarganegaraan', 'Warganegara']);
 
         return $this->normalizeMember([
             'no_nik'                => substr($nik, 0, 16),
@@ -177,15 +197,47 @@ class KtpKkExtractionService
 
     private function extractAfterLabel(array $lines, array $labels): string
     {
-        foreach ($lines as $line) {
+        foreach ($lines as $idx => $line) {
             foreach ($labels as $label) {
-                $pattern = '/^' . preg_quote($label, '/') . '\s*[:;\.\-]?\s*(.+)$/i';
+                $pattern = '/(?:^|[\s\|\.\-\*])' . preg_quote($label, '/') . '\s*[:;\.\-]?\s*(.*)$/i';
                 if (preg_match($pattern, $line, $m)) {
-                    return trim($m[1]);
+                    $val = trim($m[1], " :;.-|");
+                    if ($val !== '') {
+                        return $val;
+                    }
+                    // Fallback: jika nilai berada di baris berikutnya
+                    $next = trim((string) ($lines[$idx + 1] ?? ''));
+                    if ($next !== '' && !str_contains($next, ':')) {
+                        return $next;
+                    }
                 }
             }
         }
         return '';
+    }
+
+    private function deriveFromNik(string $nik): array
+    {
+        if (strlen($nik) !== 16 || !ctype_digit($nik)) {
+            return [null, ''];
+        }
+        $day = (int) substr($nik, 6, 2);
+        $month = (int) substr($nik, 8, 2);
+        $year2 = (int) substr($nik, 10, 2);
+        $jk = 'Laki-laki';
+        if ($day > 40) {
+            $day -= 40;
+            $jk = 'Perempuan';
+        }
+        if ($day < 1 || $day > 31 || $month < 1 || $month > 12) {
+            return [null, ''];
+        }
+        $curYear2 = (int) date('y');
+        $year = $year2 <= $curYear2 ? (2000 + $year2) : (1900 + $year2);
+        if (!checkdate($month, $day, $year)) {
+            return [null, $jk];
+        }
+        return [sprintf('%04d-%02d-%02d', $year, $month, $day), $jk];
     }
 
     private function parseTempatTanggalLahir(string $raw): array
@@ -203,7 +255,15 @@ class KtpKkExtractionService
 
     private function fixOcrDigits(string $val): string
     {
-        $map = ['O' => '0', 'o' => '0', 'I' => '1', 'l' => '1', 'B' => '8', 'S' => '5', 'G' => '6'];
+        $map = [
+            'O' => '0', 'o' => '0', 'D' => '0',
+            'I' => '1', 'l' => '1', '|' => '1',
+            'Z' => '2', 'z' => '2',
+            'S' => '5', 's' => '5',
+            'G' => '6',
+            'B' => '8',
+            'q' => '9',
+        ];
         $replaced = strtr($val, $map);
         return preg_replace('/\D+/', '', $replaced) ?? '';
     }

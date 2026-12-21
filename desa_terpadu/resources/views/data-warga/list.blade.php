@@ -766,8 +766,12 @@
                 if (val === undefined || val === null || val === '') return;
                 const el = form.querySelector(`[name="${f}"]`);
                 if (!el) return;
-                el.value = val;
-                el.dispatchEvent(new Event('change', { bubbles: true }));
+                if (el.type === 'hidden' && el.id && typeof window.setWargaFieldValue === 'function') {
+                    window.setWargaFieldValue(el.id, val);
+                } else {
+                    el.value = val;
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                }
             });
             if (m.no_kk && typeof cekJumlahJiwa === 'function') {
                 cekJumlahJiwa(m.no_kk);
@@ -833,13 +837,17 @@
                 }
 
                 const members = json.members || [];
-                if (members.length === 1) {
-                    fillAddFormFromMember(members[0]);
-                    setScanStatus(`Berhasil membaca ${json.document_type}: kolom form telah diisi otomatis & foto langsung dihapus. Silakan periksa lalu klik Simpan.`, 'success');
+                if (members.length <= 1) {
+                    if (members[0]) fillAddFormFromMember(members[0]);
+                    if (json.partial) {
+                        setScanStatus(`Hasil scan ${json.document_type || 'KTP/KK'} sudah diisikan ke kolom yang terbaca (& foto langsung dihapus). Silakan lengkapi atau edit field secara manual sebelum menyimpan.`, 'info');
+                    } else {
+                        setScanStatus(`Berhasil membaca ${json.document_type}: kolom form telah diisi otomatis & foto langsung dihapus. Silakan periksa atau edit lalu klik Simpan.`, 'success');
+                    }
                 } else {
                     fillAddFormFromMember(members[0]);
                     renderKkBatchPreview(members);
-                    setScanStatus(`Berhasil membaca KK (${members.length} anggota) & foto langsung dihapus. Periksa tabel di bawah lalu klik Simpan Anggota Terpilih.`, 'success');
+                    setScanStatus(`Berhasil membaca KK (${members.length} anggota) & foto langsung dihapus. Periksa/edit tabel di bawah lalu klik Simpan Anggota Terpilih.`, 'success');
                 }
             } catch (err) {
                 setScanStatus(err?.message || 'Gagal membaca foto KTP/KK secara lokal.', 'error');

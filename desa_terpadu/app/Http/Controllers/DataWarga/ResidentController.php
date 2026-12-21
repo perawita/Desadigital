@@ -197,6 +197,8 @@ class ResidentController extends Controller
             return response()->json([
                 'success'            => true,
                 'document_type'      => $result['document_type'],
+                'partial'            => $result['partial'] ?? false,
+                'raw_ocr_text'       => $result['raw_ocr_text'] ?? '',
                 'members'            => $result['members'],
                 'deleted_after_scan' => true,
             ]);
