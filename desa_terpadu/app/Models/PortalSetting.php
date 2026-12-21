@@ -748,6 +748,42 @@ class PortalSetting extends Model
         return $result;
     }
 
+    public function getDefaultDesaName(): string
+    {
+        $raw = trim((string) ($this->nama_desa ?? ''));
+        $clean = preg_replace('/^(kantor\s+desa|pemerintah\s+desa|desa)\s+/i', '', $raw) ?? $raw;
+        $clean = trim($clean);
+        return $clean !== '' ? mb_strtoupper($clean) : 'DESA';
+    }
+
+    public function getDefaultKecamatanName(): string
+    {
+        try {
+            $kop = KopSurat::getSettings();
+            $b2 = trim((string) ($kop->baris_2 ?? ''));
+            if ($b2 !== '') {
+                $clean = preg_replace('/^kecamatan\s+/i', '', $b2) ?? $b2;
+                $clean = trim($clean);
+                if ($clean !== '' && !str_contains(mb_strtoupper($clean), 'CONTOH')) {
+                    return mb_strtoupper($clean);
+                }
+            }
+        } catch (\Throwable) {
+            // Abaikan jika tabel kop_surats belum tersedia
+        }
+
+        foreach ([$this->lokasi_alamat ?? '', $this->footer_alamat ?? ''] as $addr) {
+            if (preg_match('/Kec(?:amatan)?\.?\s+([^,\n]+)/i', (string) $addr, $m)) {
+                $cand = trim($m[1]);
+                if ($cand !== '') {
+                    return mb_strtoupper($cand);
+                }
+            }
+        }
+
+        return '';
+    }
+
     public function getHeroSlides(): array
     {
         $namaDesa = $this->nama_desa ?: 'Desa';

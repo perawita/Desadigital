@@ -570,13 +570,18 @@
                         <label class="form-label text-xs font-bold">Dusun</label>
                         <input type="text" name="dusun" placeholder="Nama Dusun" class="form-control text-xs">
                     </div>
+                    @php
+                        $__portalDashDefaults = \App\Models\PortalSetting::getSettings();
+                        $__dashDefaultDesa = $__portalDashDefaults->getDefaultDesaName();
+                        $__dashDefaultKec = $__portalDashDefaults->getDefaultKecamatanName();
+                    @endphp
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Desa</label>
-                        <input type="text" name="desa" value="GEGERUNG" class="form-control text-xs font-semibold">
+                        <input type="text" name="desa" value="{{ $__dashDefaultDesa }}" class="form-control text-xs font-semibold">
                     </div>
                     <div class="form-group">
                         <label class="form-label text-xs font-bold">Kecamatan</label>
-                        <input type="text" name="kecamatan" value="LINGSAR" class="form-control text-xs font-semibold">
+                        <input type="text" name="kecamatan" value="{{ $__dashDefaultKec }}" class="form-control text-xs font-semibold">
                     </div>
                 </div>
 

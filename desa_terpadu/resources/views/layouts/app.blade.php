@@ -47,7 +47,14 @@
             outline: 2px solid #fde047;
             outline-offset: -2px;
         }
-        .side-drawer-panel { overscroll-behavior: contain; }
+        .side-drawer-panel {
+            overscroll-behavior: contain;
+            transition: max-width 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .side-drawer-panel.is-expanded {
+            max-width: min(96vw, 1120px) !important;
+            width: min(96vw, 1120px) !important;
+        }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             *, *::before, *::after {
@@ -783,6 +790,42 @@ window.openSideDrawer = function(target) {
     if (window.syncCustomTextareas) {
         window.syncCustomTextareas(el);
     }
+    if (window.ensureSideDrawerResizeToggle) {
+        window.ensureSideDrawerResizeToggle(el);
+    }
+};
+
+window.ensureSideDrawerResizeToggle = function(backdrop) {
+    const panel = backdrop?.querySelector('.side-drawer-panel');
+    if (!panel || panel.querySelector('.sd-resize-toggle')) return;
+    const header = panel.firstElementChild;
+    if (!header) return;
+    const closeBtn = header.querySelector('button');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sd-resize-toggle inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer';
+    btn.title = 'Perbesar pop-up';
+    btn.setAttribute('aria-label', 'Perbesar atau perkecil pop-up');
+    btn.innerHTML = '&#x26F6;';
+    btn.addEventListener('click', function() {
+        const expanded = panel.classList.toggle('is-expanded');
+        btn.title = expanded ? 'Perkecil pop-up' : 'Perbesar pop-up';
+        btn.innerHTML = expanded ? '&#x2750;' : '&#x26F6;';
+    });
+    if (closeBtn && closeBtn.parentElement) {
+        let wrap = closeBtn.parentElement;
+        if (wrap === header) {
+            wrap = document.createElement('div');
+            wrap.className = 'flex items-center gap-2 shrink-0';
+            header.insertBefore(wrap, closeBtn);
+            wrap.appendChild(btn);
+            wrap.appendChild(closeBtn);
+        } else {
+            wrap.insertBefore(btn, closeBtn);
+        }
+    } else {
+        header.appendChild(btn);
+    }
 };
 
 window.closeSideDrawer = function(target) {
@@ -1437,6 +1480,42 @@ window.addEventListener('resize', function() {
     el.classList.add('is-open');
     if (window.syncCustomTextareas) {
         window.syncCustomTextareas(el);
+    }
+    if (window.ensureSideDrawerResizeToggle) {
+        window.ensureSideDrawerResizeToggle(el);
+    }
+};
+
+window.ensureSideDrawerResizeToggle = function(backdrop) {
+    const panel = backdrop?.querySelector('.side-drawer-panel');
+    if (!panel || panel.querySelector('.sd-resize-toggle')) return;
+    const header = panel.firstElementChild;
+    if (!header) return;
+    const closeBtn = header.querySelector('button');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sd-resize-toggle inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer';
+    btn.title = 'Perbesar pop-up';
+    btn.setAttribute('aria-label', 'Perbesar atau perkecil pop-up');
+    btn.innerHTML = '&#x26F6;';
+    btn.addEventListener('click', function() {
+        const expanded = panel.classList.toggle('is-expanded');
+        btn.title = expanded ? 'Perkecil pop-up' : 'Perbesar pop-up';
+        btn.innerHTML = expanded ? '&#x2750;' : '&#x26F6;';
+    });
+    if (closeBtn && closeBtn.parentElement) {
+        let wrap = closeBtn.parentElement;
+        if (wrap === header) {
+            wrap = document.createElement('div');
+            wrap.className = 'flex items-center gap-2 shrink-0';
+            header.insertBefore(wrap, closeBtn);
+            wrap.appendChild(btn);
+            wrap.appendChild(closeBtn);
+        } else {
+            wrap.insertBefore(btn, closeBtn);
+        }
+    } else {
+        header.appendChild(btn);
     }
 };
 

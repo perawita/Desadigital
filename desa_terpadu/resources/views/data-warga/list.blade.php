@@ -178,6 +178,11 @@
                 </div>
             </div>
 
+            @php
+                $__portalDefaults = \App\Models\PortalSetting::getSettings();
+                $__defaultDesa = $__portalDefaults->getDefaultDesaName();
+                $__defaultKecamatan = $__portalDefaults->getDefaultKecamatanName();
+            @endphp
             <form method="POST" action="{{ route($wargaRoutePrefix . '.list.action', request()->query()) }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 @csrf
                 <input type="hidden" name="action" value="add">
@@ -249,9 +254,9 @@
                         @elseif ($field === 'no_kk')
                             <input type="text" id="add_no_kk" name="{{ $field }}" oninput="cekJumlahJiwa(this.value)" placeholder="Masukkan No KK" class="form-control">
                         @elseif ($field === 'kecamatan')
-                            <input type="text" name="{{ $field }}" value="LINGSAR" class="form-control">
+                            <input type="text" name="{{ $field }}" value="{{ $__defaultKecamatan }}" placeholder="Masukkan kecamatan" class="form-control">
                         @elseif ($field === 'desa')
-                            <input type="text" name="{{ $field }}" value="GEGERUNG" class="form-control">
+                            <input type="text" name="{{ $field }}" value="{{ $__defaultDesa }}" placeholder="Masukkan nama desa" class="form-control">
                         @else
                             <input type="text" name="{{ $field }}" placeholder="Masukkan {{ str_replace('_', ' ', $field) }}" class="form-control">
                         @endif
