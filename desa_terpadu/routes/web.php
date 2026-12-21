@@ -431,13 +431,20 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
     // ── Dashboard Admin (Sistem Surat Karombo) ──
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // ── Data Warga (Read-Only untuk Admin; Pengelolaan Penuh oleh Staf Desa) ──
+    // ── Data Warga (Admin & Staf Desa) ──
     Route::prefix('warga')->name('warga.')->group(function () {
         Route::get('/', [WargaDashboardController::class, 'index'])->name('dashboard');
+        Route::post('/', [WargaDashboardController::class, 'action'])->name('dashboard.action');
         Route::get('/data', [WargaResidentController::class, 'index'])->name('list');
         Route::post('/data', [WargaResidentController::class, 'action'])->name('list.action');
         Route::post('/data/extract-document', [WargaResidentController::class, 'extractDocument'])->name('list.extract_document');
         Route::post('/data/import-extracted', [WargaResidentController::class, 'importExtracted'])->name('list.import_extracted');
+        Route::post('/data/{id}/pindah', [WargaResidentController::class, 'tandaiPindah'])->name('pindah');
+        Route::patch('/data/{id}/batalkan-pindah', [WargaResidentController::class, 'batalkanPindah'])->name('batalkan-pindah');
+        Route::get('/upload', [WargaUploadController::class, 'index'])->name('upload');
+        Route::post('/upload', [WargaUploadController::class, 'store'])->name('upload.store');
+        Route::get('/dataset', [WargaDatasetController::class, 'show'])->name('dataset');
+        Route::post('/dataset', [WargaDatasetController::class, 'action'])->name('dataset.action');
         Route::get('/export', [WargaExportController::class, 'export'])->name('export');
     });
 
